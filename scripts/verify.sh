@@ -15,6 +15,9 @@ rm -rf .next .open-next
 echo "==> npm run lint"
 npm run lint
 
+echo "==> npx tsc --noEmit"
+npx tsc --noEmit -p .
+
 if [[ "${MODE}" == "quick" ]]; then
   echo "==> npm run test:run (excluding ${LONG_MIGRATION_TEST})"
   npm run test:run -- --exclude "${LONG_MIGRATION_TEST}"
