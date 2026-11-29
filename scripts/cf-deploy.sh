@@ -22,4 +22,10 @@ node "${REPO_ROOT}/scripts/migrations.mjs" apply \
   --config "${CONFIG_PATH}" \
   --candidate "${CANDIDATE_ID}"
 
-npx opennextjs-cloudflare deploy -c "${CONFIG_PATH}"
+DEPLOY_MODE="$(node "${REPO_ROOT}/scripts/open-next-deploy-mode.mjs")"
+if [[ "${DEPLOY_MODE}" == "wrangler" ]]; then
+  echo "==> uploading with Wrangler (no OpenNext cache population or skew protection configured)"
+  OPEN_NEXT_DEPLOY=true npx wrangler deploy -c "${CONFIG_PATH}"
+else
+  npx opennextjs-cloudflare deploy -c "${CONFIG_PATH}"
+fi
