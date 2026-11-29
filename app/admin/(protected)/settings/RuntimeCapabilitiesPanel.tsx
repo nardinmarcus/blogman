@@ -33,7 +33,6 @@ function FeatureBadge({ enabled }: { enabled: boolean }) {
 export function RuntimeCapabilitiesPanel({ capabilities }: { capabilities: RuntimeCapabilities }) {
   const bindingItems = [
     { key: 'd1', label: 'D1', active: capabilities.bindings.d1 },
-    { key: 'cache', label: 'KV Cache', active: capabilities.bindings.cache },
     { key: 'images', label: 'R2 Images', active: capabilities.bindings.images },
     { key: 'queue', label: 'Queues', active: capabilities.bindings.queue },
     { key: 'workersAI', label: 'Workers AI', active: capabilities.bindings.workersAI },

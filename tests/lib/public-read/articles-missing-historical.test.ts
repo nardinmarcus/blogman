@@ -15,7 +15,6 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { bootstrapSlugAddressState, createDatabase, query } from '@/tests/lib/slug-address/helpers'
-import { backfillCurrentAddresses } from '@/lib/slug-address'
 import { createFormalArticle } from '@/tests/lib/publish-revision/helpers'
 import { resolvePublicArticle } from '@/lib/public-read'
 
@@ -36,7 +35,6 @@ afterAll(async () => {
 describe('lib/public-read — #244 articles-missing historical matrix case', { timeout: 600_000 }, () => {
   it('仅缺 articles + 历史 slug：live=true, slug=current, redirectSlug=current, id=0', async () => {
     const created = await createFormalArticle(`hist-${Date.now()}`, '历史标题', '历史正文')
-    await backfillCurrentAddresses(createDatabase())
     const oldSlug = created.slug
     const newSlug = `${oldSlug}-renamed`
 
