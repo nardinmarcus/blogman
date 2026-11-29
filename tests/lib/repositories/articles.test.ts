@@ -54,7 +54,7 @@ describe('lib/repositories/articles', () => {
     applyLedger(state)
     runD1(state, "INSERT INTO articles (post_ref) VALUES (101)")
     const db = createDatabase(state)
-    const articleId = runD1(state, 'SELECT id FROM articles WHERE post_ref = 101').at(-1)?.results?.[0]?.id as number
+    const articleId = query<{ id: number }>(state, 'SELECT id FROM articles WHERE post_ref = 101')[0].id
 
     const v1 = await appendVersion(db, articleId, {
       operationId: 'op-a',
