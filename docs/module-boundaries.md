@@ -44,4 +44,4 @@ Verification combines the public coordinator interface (`tests/lib/settings-save
 
 ## Fixture runtime
 
-Run browser-fixture tests with the Node version used by CI as well as the local runtime. Explicitly install JSDOM's `window`, `document`, `navigator` and `history` before importing code that needs them: newer Node globals can hide missing fixture setup on Node 20. Assert captured window errors are empty; passing assertions alone do not prove event handlers completed. Cleanup must preserve the original setup failure rather than replace it with an uninitialized-root error.
+Run browser-fixture tests with the Node version used by CI as well as the local runtime. Explicitly install JSDOM's `window`, `document`, `navigator` and `history` before importing code that needs them: Node's built-in globals can hide missing fixture setup. CI runs Node 22 (Wrangler 4.166 requires Node 22.12 or later). Assert captured window errors are empty; passing assertions alone do not prove event handlers completed. Cleanup must preserve the original setup failure rather than replace it with an uninitialized-root error.
