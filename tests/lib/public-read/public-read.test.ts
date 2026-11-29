@@ -12,7 +12,6 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { bootstrapSlugAddressState, createDatabase, freshOp, query } from '@/tests/lib/slug-address/helpers'
-import { backfillCurrentAddresses } from '@/lib/slug-address'
 import { create } from '@/lib/article-commands'
 import { confirmPublish, preparePublish } from '@/lib/first-publish'
 import { unpublish } from '@/lib/article-lifecycle'
@@ -104,7 +103,6 @@ async function createFormal(s = slug(), overrides: Partial<ArticleCommandSnapsho
 describe('lib/public-read — canonical public read model', { timeout: 600_000 }, () => {
   it('详情读取 canonical 事实：生命周期/首次发布时间/content 来自版本快照', async () => {
     const article = await createFormal()
-    await backfillCurrentAddresses(createDatabase())
 
     const resolved = await resolvePublicArticle(createDatabase(), article.slug)
     expect(resolved.redirectSlug).toBeNull()
@@ -127,7 +125,6 @@ describe('lib/public-read — canonical public read model', { timeout: 600_000 }
 
   it('未注册地址解析为 404', async () => {
     const article = await createFormal()
-    await backfillCurrentAddresses(createDatabase())
 
     // unknown → null (not a live single-hop target)
     expect((await resolvePublicArticle(createDatabase(), 'definitely-not-a-slug')).article).toBeNull()
@@ -137,7 +134,6 @@ describe('lib/public-read — canonical public read model', { timeout: 600_000 }
 
   it('历史地址永久单跳：解析 old → current，redirect=老地址', async () => {
     const article = await createFormal()
-    await backfillCurrentAddresses(createDatabase())
     const oldSlug = article.slug
     const newSlug = `${oldSlug}-renamed`
 
@@ -169,7 +165,6 @@ describe('lib/public-read — canonical public read model', { timeout: 600_000 }
     await createFormal(slug(), { title: '普通一', published_at: 100 })
     await createFormal(slug(), { title: '置顶文', is_pinned: 1, published_at: 90 })
     const c = await createFormal(slug(), { title: '隐藏文', is_hidden: 1 })
-    await backfillCurrentAddresses(createDatabase())
 
     const list = await listPublicArticles(createDatabase())
     const titles = list.map((a) => a.title)
@@ -189,7 +184,6 @@ describe('lib/public-read — canonical public read model', { timeout: 600_000 }
   it('访问控制从版本快照表达：hidden 默认排除、详情可解析 live；密码为空', async () => {
     const hidden = await createFormal(slug(), { title: '隐藏文', is_hidden: 1 })
     const open = await createFormal(slug(), { title: '公开文' })
-    await backfillCurrentAddresses(createDatabase())
 
     // default public list excludes hidden (unlisted)
     const titles = (await listPublicArticles(createDatabase())).map((a) => a.title)
@@ -207,7 +201,6 @@ describe('lib/public-read — canonical public read model', { timeout: 600_000 }
 
   it('生命周期表达：unpublish 后不再在公开列表、详情不可见', async () => {
     const article = await createFormal(slug(), { title: '下线文' })
-    await backfillCurrentAddresses(createDatabase())
 
     const result = await unpublish(createDatabase(), {
       articleId: article.articleId,
@@ -231,7 +224,6 @@ describe('lib/public-read — canonical public read model', { timeout: 600_000 }
     await createFormal(slug(), { title: '可见甲', category: '甲' })
     await createFormal(slug(), { title: '可见乙', category: '甲' })
     await createFormal(slug(), { title: '隐藏丙', category: '甲', is_hidden: 1 })
-    await backfillCurrentAddresses(createDatabase())
     // Categories are header-registry rows; ensure the category exists.
     await query(`INSERT OR IGNORE INTO categories (name, slug) VALUES ('甲', 'jia')`)
 
@@ -245,7 +237,6 @@ describe('lib/public-read — canonical public read model', { timeout: 600_000 }
   it('搜索投影可重建：命中后回锚 canonical 列表并按访问控制过滤', async () => {
     await createFormal(slug(), { title: '可搜索关键词', content: 'alpha beta gamma' })
     await createFormal(slug(), { title: '另一篇', content: 'unrelated content' })
-    await backfillCurrentAddresses(createDatabase())
 
     const hits = await searchPublicArticles(createDatabase(), 'beta')
     expect(hits.length).toBe(1)

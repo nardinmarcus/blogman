@@ -21,7 +21,7 @@ import {
   parseJsonBody,
 } from '@/lib/server/route-helpers'
 import { migrationRequiredResponse } from '@/lib/database-errors'
-import { enqueueBackgroundJob } from '@/lib/background-jobs'
+import { aiProcessPostOperationId, enqueueBackgroundJob } from '@/lib/background-jobs'
 
 
 export async function POST(req: NextRequest) {
@@ -55,7 +55,13 @@ export async function POST(req: NextRequest) {
           if (!r.existing) {
             await enqueueBackgroundJob(
               env,
-              { type: 'process-post-ai', postId: r.postRef },
+              {
+                type: 'process-post-ai',
+                postId: r.postRef,
+                articleId: r.articleId,
+                expectedVersion: r.version,
+                operationId: aiProcessPostOperationId(r.postRef, r.version),
+              },
               { waitUntil: ctx?.waitUntil?.bind(ctx) },
             )
           }
