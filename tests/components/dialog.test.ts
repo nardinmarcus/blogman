@@ -37,12 +37,12 @@ async function clickBackdrop(target: Element, downOn: Element = target) {
 }
 
 function Basic({ onClose, dismissible }: { onClose: () => void; dismissible?: boolean }) {
-  return h(Dialog, { open: true, onClose, dismissible }, h(DialogHeader, { title: '标题', onClose }), h('p', null, '正文'))
+  return h(Dialog, { open: true, onClose, dismissible, children: [h(DialogHeader, { key: 'header', title: '标题', onClose }), h('p', { key: 'body' }, '正文')] })
 }
 
 describe('Dialog', () => {
   it('renders nothing while closed', async () => {
-    await render(h(Dialog, { open: false, onClose: () => {} }, '内容'))
+    await render(h(Dialog, { open: false, onClose: () => {}, children: '内容' }))
     expect(dialog()).toBeNull()
   })
 
@@ -54,7 +54,7 @@ describe('Dialog', () => {
   })
 
   it('uses an explicit label when there is no visible title', async () => {
-    await render(h(Dialog, { open: true, onClose: () => {}, label: '搜索文章' }, h('input')))
+    await render(h(Dialog, { open: true, onClose: () => {}, label: '搜索文章', children: h('input') }))
     expect(dialog().getAttribute('aria-label')).toBe('搜索文章')
     expect(dialog().hasAttribute('aria-labelledby')).toBe(false)
   })
@@ -99,7 +99,7 @@ describe('Dialog', () => {
     const onClose = vi.fn()
     function Harness() {
       const [open, setOpen] = useState(true)
-      return h(Dialog, { open, onClose: () => { onClose(); setOpen(false) } }, '内容')
+      return h(Dialog, { open, onClose: () => { onClose(); setOpen(false) }, children: '内容' })
     }
     await render(h(Harness))
     expect(dialog().open).toBe(true)
@@ -140,7 +140,7 @@ describe('Dialog effect re-run', () => {
       setTimeout(() => this.dispatchEvent(new DomEvent('close')), 0)
     }
     const onClose = vi.fn()
-    await render(h(React.StrictMode, null, h(Dialog, { open: true, onClose }, '内容')))
+    await render(h(React.StrictMode, null, h(Dialog, { open: true, onClose, children: '内容' })))
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)) })
     expect(dialog().open).toBe(true)
     expect(onClose).not.toHaveBeenCalled()
