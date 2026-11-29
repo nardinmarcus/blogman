@@ -32,6 +32,7 @@ describe('Verify workflow test partition', () => {
     expect(script).toContain('if [[ "${MODE}" == "quick" ]]')
     expect(scriptLines).toContain('  npm run test:run -- --exclude "${LONG_MIGRATION_TEST}"')
     expect(script).toContain('npm run lint')
+    expect(script.split('\n')).toContain('npx tsc --noEmit -p .')
     expect(script).toContain('npm run build')
     expect(script.match(/--exclude/g)).toHaveLength(1)
     expect(script.match(/tests\/migrations\/migration-runner\.test\.ts/g)).toHaveLength(1)
