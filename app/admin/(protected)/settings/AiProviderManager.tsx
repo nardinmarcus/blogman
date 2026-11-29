@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useId } from 'react'
 import { useToast } from '@/components/Toast'
 import { Modal } from '@/components/Modal'
 import { AI_PROVIDER_CATEGORIES, AI_PROVIDER_MAP, AI_PROVIDER_PRESETS } from '@/lib/ai-provider-presets'
@@ -71,6 +71,7 @@ function mapProfileToForm(profile: ProviderProfile): ProviderFormState {
 }
 
 export function AiProviderManager({ usageCounts }: { usageCounts?: Record<number, number> }) {
+  const fieldId = useId()
   const toast = useToast()
 
   const [profiles, setProfiles] = useState<ProviderProfile[]>([])
@@ -419,7 +420,7 @@ export function AiProviderManager({ usageCounts }: { usageCounts?: Record<number
         <button
           type="button"
           onClick={openCreate}
-          className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-white transition hover:brightness-105"
+          className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105"
         >
           + 新增配置
         </button>
@@ -462,8 +463,8 @@ export function AiProviderManager({ usageCounts }: { usageCounts?: Record<number
 
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Temperature</label>
-                <input
+                <label htmlFor={`${fieldId}-0`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Temperature</label>
+                <input id={`${fieldId}-0`}
                   type="number"
                   min={0}
                   max={2}
@@ -474,8 +475,8 @@ export function AiProviderManager({ usageCounts }: { usageCounts?: Record<number
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Max Tokens</label>
-                <input
+                <label htmlFor={`${fieldId}-2`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Max Tokens</label>
+                <input id={`${fieldId}-2`}
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
@@ -533,7 +534,7 @@ export function AiProviderManager({ usageCounts }: { usageCounts?: Record<number
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="rounded-lg bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-white hover:brightness-105 disabled:opacity-50"
+                className="rounded-lg bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
               >
                 {saving ? '保存中…' : '保存'}
               </button>

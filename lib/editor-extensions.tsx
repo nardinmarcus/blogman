@@ -1018,14 +1018,14 @@ export function EditorFooter({ saveStatus }: { saveStatus: DraftSaveStatus }) {
 
   return (
     <div className="pointer-events-none absolute right-4 top-3 flex items-center gap-2 z-10">
-      <span className="rounded-full bg-[var(--editor-soft)] px-2.5 py-1 text-[11px] tabular-nums text-[var(--stone-gray)]">
+      <span className="rounded-full bg-[var(--editor-soft)] px-2.5 py-1 text-[11px] tabular-nums text-[var(--editor-muted)]">
         {chars.toLocaleString()} 字
       </span>
       <span className={`rounded-full px-2.5 py-1 text-[11px] transition-opacity duration-300 ${
         saveStatus === 'idle' ? 'opacity-0' : 'opacity-100'
       } ${
         saveStatus === 'saving'
-          ? 'bg-[var(--editor-soft)] text-[var(--stone-gray)]'
+          ? 'bg-[var(--editor-soft)] text-[var(--editor-muted)]'
           : 'bg-emerald-50 text-emerald-600'
       }`}>
         {saveStatus === 'saving' ? '正在保存…' : '已保存'}

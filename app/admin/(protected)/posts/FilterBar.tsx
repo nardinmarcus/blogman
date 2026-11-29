@@ -165,13 +165,13 @@ export function FilterBar({
                 onClick={() => updateFilter('status', item.value)}
                 className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors ${
                   activeStatus === item.value
-                    ? 'bg-[var(--editor-accent)] text-white font-medium'
+                    ? 'bg-[var(--editor-accent)] text-[var(--editor-accent-ink)] font-medium'
                     : 'bg-[var(--editor-panel)] text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] hover:text-[var(--editor-ink)]'
                 }`}
               >
                 <span>{item.label}</span>
                 <span className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${
-                  activeStatus === item.value ? 'bg-white/15 text-white' : 'bg-[var(--background)] text-[var(--editor-muted)]'
+                  activeStatus === item.value ? 'bg-[var(--editor-accent-ink)]/15 text-[var(--editor-accent-ink)]' : 'bg-[var(--background)] text-[var(--editor-muted)]'
                 }`}>
                   {item.count}
                 </span>

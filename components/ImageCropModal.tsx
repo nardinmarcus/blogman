@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useId } from 'react'
 import Cropper, { type Area } from 'react-easy-crop'
 import { Crop, Loader2, Move, Search } from 'lucide-react'
 import { Dialog, DialogHeader } from '@/components/Dialog'
@@ -43,6 +43,7 @@ export function ImageCropModal({
   onClose,
   onApply,
 }: ImageCropModalProps) {
+  const fieldId = useId()
   const [crop, setCrop] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1)
   const [aspectPreset, setAspectPreset] = useState<CropAspectPreset>('free')
@@ -170,8 +171,8 @@ export function ImageCropModal({
                   <span>拖动下方滑块控制缩放</span>
                 </div>
                 <div className="mt-4">
-                  <label className="mb-2 block text-xs font-medium text-[var(--editor-muted)]">缩放</label>
-                  <input
+                  <label htmlFor={`${fieldId}-0`} className="mb-2 block text-xs font-medium text-[var(--editor-muted)]">缩放</label>
+                  <input id={`${fieldId}-0`}
                     type="range"
                     min={1}
                     max={3}
@@ -224,7 +225,7 @@ export function ImageCropModal({
                       setSubmitting(false)
                     }
                   }}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crop className="h-4 w-4" />}
                   {placementMode === 'replace' ? '裁剪并替换' : '裁剪并插入'}

@@ -37,9 +37,9 @@ export function Modal({
   }, [isOpen])
 
   const buttonColor = {
-    danger: 'bg-rose-500 hover:bg-rose-600 text-white',
-    warning: 'bg-amber-500 hover:bg-amber-600 text-white',
-    info: 'bg-[var(--editor-accent)] hover:brightness-105 text-white',
+    danger: 'bg-rose-600 hover:bg-rose-700 text-white',
+    warning: 'bg-amber-700 hover:bg-amber-800 text-white',
+    info: 'bg-[var(--editor-accent)] hover:brightness-105 text-[var(--editor-accent-ink)]',
   }[type]
 
   const handleConfirm = async () => {

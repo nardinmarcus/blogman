@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useId } from 'react'
 import { Dropdown } from '@/components/Dropdown'
 import { useToast } from '@/components/Toast'
 import { Modal } from '@/components/Modal'
@@ -44,6 +44,7 @@ interface AiActionsManagerProps {
 }
 
 export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: AiActionsManagerProps) {
+  const fieldId = useId()
   const toast = useToast()
   const [actions, setActions] = useState<AiAction[]>([])
   const [profiles, setProfiles] = useState<AiProfile[]>([])
@@ -213,7 +214,7 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
             setEditAction({ ...emptyAction, profile_id: defaultProfile?.id ?? null })
             setIsNew(true)
           }}
-          className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-white transition hover:brightness-105"
+          className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105"
         >
           + 新增操作
         </button>
@@ -310,8 +311,8 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
 
           <div className="space-y-3">
             <div>
-              <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">操作标识 *</label>
-              <input
+              <label htmlFor={`${fieldId}-0`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">操作标识 *</label>
+              <input id={`${fieldId}-0`}
                 type="text"
                 value={editAction.action_key || ''}
                 onChange={e => setEditAction({ ...editAction, action_key: e.target.value })}
@@ -320,8 +321,8 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">操作名称 *</label>
-              <input
+              <label htmlFor={`${fieldId}-2`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">操作名称 *</label>
+              <input id={`${fieldId}-2`}
                 type="text"
                 value={editAction.label || ''}
                 onChange={e => setEditAction({ ...editAction, label: e.target.value })}
@@ -330,8 +331,8 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">描述 *</label>
-              <input
+              <label htmlFor={`${fieldId}-4`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">描述 *</label>
+              <input id={`${fieldId}-4`}
                 type="text"
                 value={editAction.description || ''}
                 onChange={e => setEditAction({ ...editAction, description: e.target.value })}
@@ -340,8 +341,8 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">提示词 *</label>
-              <textarea
+              <label htmlFor={`${fieldId}-6`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">提示词 *</label>
+              <textarea id={`${fieldId}-6`}
                 rows={5}
                 value={editAction.prompt || ''}
                 onChange={e => setEditAction({ ...editAction, prompt: e.target.value })}
@@ -351,8 +352,8 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">温度</label>
-                <input
+                <label htmlFor={`${fieldId}-8`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">温度</label>
+                <input id={`${fieldId}-8`}
                   type="number"
                   min={0}
                   max={2}
@@ -363,8 +364,8 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">模型配置</label>
-                <Dropdown
+                <label htmlFor={`${fieldId}-10`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">模型配置</label>
+                <Dropdown id={`${fieldId}-10`}
                   options={[
                     { value: '', label: '未绑定' },
                     ...profileOptions.map((profile) => ({
@@ -394,7 +395,7 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="rounded-lg bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-white hover:brightness-105 disabled:opacity-50"
+              className="rounded-lg bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
             >
               {saving ? '保存中…' : '保存'}
             </button>

@@ -402,7 +402,7 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
             type="button"
             onClick={() => void handleSave('published')}
             disabled={saving}
-            className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-white hover:brightness-105 disabled:opacity-50"
+            className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
           >
             <Check className="h-3.5 w-3.5" />
             {editSlugRef.current ? '更新' : '发布'}
@@ -519,7 +519,7 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
             type="button"
             onClick={() => void handleSave('published')}
             disabled={saving}
-            className="flex-1 rounded-lg bg-[var(--editor-accent)] py-2.5 text-sm font-semibold text-white hover:brightness-105 disabled:opacity-50"
+            className="flex-1 rounded-lg bg-[var(--editor-accent)] py-2.5 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
           >
             {saving ? '保存中…' : editSlugRef.current ? '更新文章' : '发布文章'}
           </button>
@@ -619,7 +619,7 @@ function MobileSuggestionRow({
             <button
               type="button"
               onClick={() => onAction('apply', suggestion.suggestionId)}
-              className="rounded-md bg-[var(--editor-accent)] px-2.5 py-1 text-xs font-medium text-white"
+              className="rounded-md bg-[var(--editor-accent)] px-2.5 py-1 text-xs font-medium text-[var(--editor-accent-ink)]"
             >
               应用
             </button>

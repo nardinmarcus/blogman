@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useId } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
@@ -60,6 +60,7 @@ export function MobileScheduleManager({
   initial: MobileScheduleView
   scheduleId: string
 }) {
+  const fieldId = useId()
   const router = useRouter()
   const [view, setView] = useState<MobileScheduleView>(initial)
   const [hasUnsavedLocalDraft, setHasUnsavedLocalDraft] = useState(false)
@@ -297,8 +298,8 @@ export function MobileScheduleManager({
       {/* reschedule inline input */}
       {rescheduleOpen && (
         <section className="rounded-2xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-4 space-y-3">
-          <label className="text-sm text-[var(--editor-ink)]">改期到（{SCHEDULE_DISPLAY_TIMEZONE}）</label>
-          <input
+          <label htmlFor={`${fieldId}-0`} className="text-sm text-[var(--editor-ink)]">改期到（{SCHEDULE_DISPLAY_TIMEZONE}）</label>
+          <input id={`${fieldId}-0`}
             type="datetime-local"
             value={rescheduleValue}
             onChange={(e) => setRescheduleValue(e.target.value)}
@@ -317,7 +318,7 @@ export function MobileScheduleManager({
               type="button"
               onClick={() => void run('reschedule', { newScheduledAt: rescheduleValue })}
               disabled={inFlight !== null}
-              className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-[var(--editor-accent)] py-2.5 text-sm font-semibold text-white hover:brightness-105 disabled:opacity-50"
+              className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-[var(--editor-accent)] py-2.5 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
             >
               {inFlight === 'reschedule' ? '提交中…' : '确认改期'}
             </button>
@@ -368,7 +369,7 @@ function ActionButton({
             : <X className="h-4 w-4" />
   const tone =
     action === 'publish_now'
-      ? 'text-white bg-[var(--editor-accent)] hover:brightness-105'
+      ? 'text-[var(--editor-accent-ink)] bg-[var(--editor-accent)] hover:brightness-105'
       : action === 'cancel'
         ? 'border border-rose-200 text-rose-600 hover:bg-rose-50'
         : 'border border-[var(--editor-line)] text-[var(--editor-ink)] hover:bg-[var(--editor-soft)]'
