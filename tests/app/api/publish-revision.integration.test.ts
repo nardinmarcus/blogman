@@ -95,7 +95,7 @@ async function revisionGet(payload: string) {
 }
 
 /** The live formal content — materialized from the frozen formal version (canonical). */
-async function livePostRow(postRef: number) {
+async function livePostRow(postRef: number): Promise<(Record<string, unknown> & { content: string | null }) | null> {
   const rows = await query<Record<string, unknown>>(
     `SELECT v.snapshot_json FROM articles a
      JOIN formal_publications f ON f.article_id = a.id

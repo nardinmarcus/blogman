@@ -80,7 +80,9 @@ function snapshot(overrides: Partial<ArticleCommandSnapshot> = {}): ArticleComma
 }
 
 /** The live formal content — materialized from the FROZEN FORMAL version (canonical). */
-async function livePost(postRef: number) {
+type LiveSnapshot = Record<string, unknown> & { content: string | null; html: string | null }
+
+async function livePost(postRef: number): Promise<LiveSnapshot | null> {
   const rows = await query<Record<string, unknown>>(
     `SELECT v.snapshot_json FROM articles a
      JOIN formal_publications f ON f.article_id = a.id
