@@ -105,12 +105,12 @@ export function ApiTokensManager() {
 
       {/* 新 Token 提示（只显示一次） */}
       {newToken && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 space-y-2">
-          <p className="text-sm font-medium text-amber-800">
+        <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 space-y-2">
+          <p className="text-sm font-medium text-warning">
             Token 已创建！请立即复制保存，此后不再显示完整 Token。
           </p>
           <div className="flex items-center gap-2">
-            <code className="flex-1 text-sm bg-[var(--background)] border border-amber-200 rounded px-3 py-2 break-all font-mono text-[var(--editor-ink)]">
+            <code className="flex-1 text-sm bg-[var(--background)] border border-warning/30 rounded px-3 py-2 break-all font-mono text-[var(--editor-ink)]">
               {newToken}
             </code>
             <button
@@ -122,7 +122,7 @@ export function ApiTokensManager() {
           </div>
           <button
             onClick={() => setNewToken(null)}
-            className="text-xs text-amber-600 hover:underline"
+            className="text-xs text-warning hover:underline"
           >
             我已保存，关闭此提示
           </button>
@@ -177,7 +177,7 @@ export function ApiTokensManager() {
               </div>
               <button
                 onClick={() => setDeleteTarget(t)}
-                className="text-xs text-rose-500 hover:text-rose-700 shrink-0 ml-4"
+                className="text-xs text-danger hover:text-danger shrink-0 ml-4"
               >
                 删除
               </button>

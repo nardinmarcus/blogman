@@ -104,7 +104,7 @@ export function ImageCropModal({
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
               <div className="space-y-2">
                 <div className="text-xs font-medium text-[var(--editor-muted)]">原图预览</div>
-                <div className="overflow-hidden rounded-2xl border border-[var(--editor-line)] bg-white">
+                <div className="overflow-hidden rounded-2xl border border-[var(--editor-line)] bg-[var(--background)]">
                   <img
                     src={imageUrl}
                     alt={imageAlt || '待裁剪图片'}
@@ -141,7 +141,7 @@ export function ImageCropModal({
                     onClick={() => setPlacementMode('replace')}
                     className={`rounded-xl px-3 py-2 text-sm font-medium transition ${
                       placementMode === 'replace'
-                        ? 'bg-white text-[var(--editor-ink)] shadow-sm'
+                        ? 'bg-[var(--editor-panel)] text-[var(--editor-ink)] shadow-sm'
                         : 'text-[var(--editor-muted)] hover:text-[var(--editor-ink)]'
                     }`}
                   >
@@ -152,7 +152,7 @@ export function ImageCropModal({
                     onClick={() => setPlacementMode('insert')}
                     className={`rounded-xl px-3 py-2 text-sm font-medium transition ${
                       placementMode === 'insert'
-                        ? 'bg-white text-[var(--editor-ink)] shadow-sm'
+                        ? 'bg-[var(--editor-panel)] text-[var(--editor-ink)] shadow-sm'
                         : 'text-[var(--editor-muted)] hover:text-[var(--editor-ink)]'
                     }`}
                   >
@@ -187,7 +187,7 @@ export function ImageCropModal({
 
             <div className="border-t border-[var(--editor-line)] px-5 py-4">
               {error ? (
-                <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+                <div className="mb-3 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
                   {error}
                 </div>
               ) : null}

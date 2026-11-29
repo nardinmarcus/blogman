@@ -25,7 +25,7 @@ export function RuntimeStatusStrip({ capabilities }: { capabilities: RuntimeCapa
         className="flex w-full items-center gap-2.5 rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)] px-4 py-2.5 text-left text-sm text-[var(--editor-muted)] transition-colors hover:text-[var(--editor-ink)]"
       >
         <span
-          className={`h-2 w-2 shrink-0 rounded-full ${degradedCount > 0 ? 'bg-amber-500' : 'bg-emerald-600'}`}
+          className={`h-2 w-2 shrink-0 rounded-full ${degradedCount > 0 ? 'bg-warning' : 'bg-success'}`}
           aria-hidden="true"
         />
         {degradedCount > 0

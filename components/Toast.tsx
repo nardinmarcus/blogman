@@ -97,9 +97,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
   const accentColor = {
-    success: 'var(--editor-accent)',
-    error: '#c65b5b',
-    warning: '#b8873a',
+    success: 'var(--status-success)',
+    error: 'var(--status-danger)',
+    warning: 'var(--status-warning)',
     info: 'var(--stone-gray)',
   }[toast.type]
 

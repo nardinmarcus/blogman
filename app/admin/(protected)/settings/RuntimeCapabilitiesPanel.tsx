@@ -7,8 +7,8 @@ function StatusBadge({ active }: { active: boolean }) {
     <span
       className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
         active
-          ? 'bg-emerald-500/10 text-emerald-700'
-          : 'bg-slate-500/10 text-slate-600'
+          ? 'bg-success/10 text-success'
+          : 'bg-[var(--editor-soft)] text-[var(--editor-muted)]'
       }`}
     >
       {active ? '可用' : '未绑定'}
@@ -22,7 +22,7 @@ function FeatureBadge({ enabled }: { enabled: boolean }) {
       className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
         enabled
           ? 'bg-[var(--editor-accent)]/10 text-[var(--editor-accent)]'
-          : 'bg-amber-500/10 text-amber-700'
+          : 'bg-warning/10 text-warning'
       }`}
     >
       {enabled ? '已启用' : '已降级'}

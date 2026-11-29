@@ -145,7 +145,7 @@ export function ProviderListTable<T extends BaseProviderProfile>({
                 <button
                   type="button"
                   onClick={() => onDelete(profile)}
-                  className="ml-2 text-xs text-rose-500 hover:underline"
+                  className="ml-2 text-xs text-danger hover:underline"
                 >
                   删除
                 </button>
@@ -221,7 +221,7 @@ export function ProviderTemplateModal({
                   <div className="text-sm font-semibold text-[var(--editor-ink)]">
                     {preset.name}
                     {preset.recommended ? (
-                      <span className="ml-2 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-600">推荐</span>
+                      <span className="ml-2 rounded bg-success/10 px-1.5 py-0.5 text-[10px] text-success">推荐</span>
                     ) : null}
                   </div>
                   <div className="mt-1 text-xs text-[var(--editor-muted)]">{preset.description}</div>

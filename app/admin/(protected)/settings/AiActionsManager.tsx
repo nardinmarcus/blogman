@@ -277,7 +277,7 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
                   <button
                     type="button"
                     onClick={() => toggleEnabled(action)}
-                    className={`inline-block h-4 w-4 rounded-full transition ${action.is_enabled ? 'bg-emerald-500' : 'bg-[var(--editor-line)]'}`}
+                    className={`inline-block h-4 w-4 rounded-full transition ${action.is_enabled ? 'bg-success' : 'bg-[var(--editor-line)]'}`}
                     title={action.is_enabled ? '已启用（点击禁用）' : '已禁用（点击启用）'}
                   />
                 </td>
@@ -290,7 +290,7 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(action)}
-                    className="ml-2 text-xs text-rose-500 hover:underline"
+                    className="ml-2 text-xs text-danger hover:underline"
                   >删除</button>
                 </td>
               </tr>

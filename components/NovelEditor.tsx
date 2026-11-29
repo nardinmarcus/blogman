@@ -921,9 +921,9 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
     saveState === 'conflict' ? '版本冲突，待处理' :
     saveState === 'dirty' ? '未保存' : saveState === 'saving' ? '保存中…' : '保存失败'
 
-  const saveStatusColor = saveState === 'saved' ? 'text-emerald-600' :
-    saveState === 'conflict' ? 'text-amber-600' :
-    saveState === 'error' ? 'text-orange-500' : 'text-[var(--stone-gray)]'
+  const saveStatusColor = saveState === 'saved' ? 'text-success' :
+    saveState === 'conflict' ? 'text-warning' :
+    saveState === 'error' ? 'text-warning' : 'text-[var(--stone-gray)]'
 
   const showSidebar = sidebarOpen
   const wechatSourceUrl = useMemo(() => {
@@ -952,10 +952,10 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className={`flex items-center gap-1.5 text-sm min-w-[140px] ${saveStatusColor}`}>
               <span className={`inline-block h-2 w-2 rounded-full shrink-0 ${
-                saveState === 'saved' ? 'bg-emerald-500' :
-                saveState === 'conflict' ? 'bg-amber-500' :
-                saveState === 'dirty' ? 'bg-gray-300' :
-                saveState === 'saving' ? 'bg-gray-400 animate-pulse' : 'bg-orange-500'
+                saveState === 'saved' ? 'bg-success' :
+                saveState === 'conflict' ? 'bg-warning' :
+                saveState === 'dirty' ? 'bg-[var(--stone-gray)]/50' :
+                saveState === 'saving' ? 'bg-[var(--stone-gray)] animate-pulse' : 'bg-warning'
               }`} />
               <span className="truncate">{saveStatusText}</span>
             </div>
@@ -1118,7 +1118,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
         {feedback && (
           <div className="border-t border-[var(--editor-line)] px-4 py-2">
             <div className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm ${
-              feedback.type === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'
+              feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
             }`}>
               <span>{feedback.message}</span>
               {feedback.slug && (
@@ -1393,7 +1393,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
                           setCoverImage('')
                           markDirty({ coverImage: '' })
                         }}
-                        className="flex items-center justify-center w-9 h-9 rounded-full bg-[var(--editor-panel)] text-rose-600 hover:bg-[var(--editor-soft)] transition"
+                        className="flex items-center justify-center w-9 h-9 rounded-full bg-[var(--editor-panel)] text-danger hover:bg-[var(--editor-soft)] transition"
                         title="删除封面"
                       >
                         <X className="h-4 w-4" />

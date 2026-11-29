@@ -560,7 +560,7 @@ export function InlineArticleEditor({
           </button>
         </div>
         {feedback ? (
-          <span className={`font-medium ${feedback.type === 'success' ? 'text-emerald-600' : 'text-rose-600'}`}>
+          <span className={`font-medium ${feedback.type === 'success' ? 'text-success' : 'text-danger'}`}>
             {feedback.message}
           </span>
         ) : dirty ? (

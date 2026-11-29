@@ -165,16 +165,16 @@ export function MobilePublishConfirm({
               <p className="truncate text-sm font-semibold text-[var(--editor-ink)]">发布确认</p>
             </div>
             <span className={`shrink-0 inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full ${
-              conf.canConfirm ? 'bg-emerald-500/10 text-emerald-700' : 'bg-amber-500/10 text-amber-700'
+              conf.canConfirm ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'
             }`}>
               {pathLabel}
             </span>
           </div>
           {feedback && (
             <div className={`flex items-center gap-2 border-t border-[var(--editor-line)] py-2 text-sm ${
-              feedback.type === 'success' ? 'bg-emerald-50 text-emerald-800'
-              : feedback.type === 'error' ? 'bg-rose-50 text-rose-800'
-              : 'bg-amber-50 text-amber-800'
+              feedback.type === 'success' ? 'bg-success/10 text-success'
+              : feedback.type === 'error' ? 'bg-danger/10 text-danger'
+              : 'bg-warning/10 text-warning'
             }`}>
               <span className="truncate">{feedback.message}</span>
               <button type="button" onClick={() => setFeedback(null)} className="ml-auto shrink-0 px-1">✕</button>
@@ -217,11 +217,11 @@ export function MobilePublishConfirm({
             {blockers.map(([key, ok]) => (
               <div key={key} className="flex items-start gap-2 text-sm">
                 {ok ? (
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                 ) : (
-                  <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                  <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
                 )}
-                <span className={ok ? 'text-[var(--editor-ink)]' : 'text-rose-600'}>{CONFIRM_BLOCKER_LABELS[key]}</span>
+                <span className={ok ? 'text-[var(--editor-ink)]' : 'text-danger'}>{CONFIRM_BLOCKER_LABELS[key]}</span>
               </div>
             ))}
           </section>
@@ -286,40 +286,40 @@ export function MobilePublishConfirm({
 
           {/* receipt — successful publish */}
           {receipt && receiptFacts && (
-            <section className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 space-y-3">
+            <section className="rounded-2xl border border-success/40 bg-success/10 p-4 space-y-3">
               <div className="flex items-center gap-2">
-                <Check className="h-5 w-5 text-emerald-700" />
-                <h3 className="text-base font-semibold text-emerald-800">发布回执</h3>
+                <Check className="h-5 w-5 text-success" />
+                <h3 className="text-base font-semibold text-success">发布回执</h3>
               </div>
               <dl className="space-y-1.5 text-sm">
                 <div className="flex gap-2">
-                  <dt className="w-16 shrink-0 text-emerald-700/70">版本</dt>
-                  <dd className="font-mono text-emerald-900">v{receiptFacts.version}</dd>
+                  <dt className="w-16 shrink-0 text-success/70">版本</dt>
+                  <dd className="font-mono text-success">v{receiptFacts.version}</dd>
                 </div>
                 {receiptFacts.publishedAt > 0 && (
                   <div className="flex gap-2">
-                    <dt className="w-16 shrink-0 text-emerald-700/70">时间</dt>
-                    <dd className="font-mono text-emerald-900">{formatPublishTime(receiptFacts.publishedAt)}</dd>
+                    <dt className="w-16 shrink-0 text-success/70">时间</dt>
+                    <dd className="font-mono text-success">{formatPublishTime(receiptFacts.publishedAt)}</dd>
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <dt className="w-16 shrink-0 text-emerald-700/70">地址</dt>
-                  <dd className="break-all font-mono text-xs text-emerald-900">{receiptFacts.publicUrl}</dd>
+                  <dt className="w-16 shrink-0 text-success/70">地址</dt>
+                  <dd className="break-all font-mono text-xs text-success">{receiptFacts.publicUrl}</dd>
                 </div>
               </dl>
               <div className="space-y-1.5">
                 {receipt.map((s) => (
-                  <div key={s.key} className="flex items-center gap-2 rounded-xl bg-white/60 px-3 py-2 text-sm">
-                    <span className="w-10 shrink-0 font-medium text-emerald-800">{s.label}</span>
-                    <span className="min-w-0 flex-1 truncate text-emerald-900">{s.state}</span>
-                    {s.url && <span className="max-w-[40%] truncate font-mono text-[11px] text-emerald-600">{s.url}</span>}
+                  <div key={s.key} className="flex items-center gap-2 rounded-xl bg-[var(--editor-panel)]/60 px-3 py-2 text-sm">
+                    <span className="w-10 shrink-0 font-medium text-success">{s.label}</span>
+                    <span className="min-w-0 flex-1 truncate text-success">{s.state}</span>
+                    {s.url && <span className="max-w-[40%] truncate font-mono text-[11px] text-success">{s.url}</span>}
                   </div>
                 ))}
               </div>
               <button
                 type="button"
                 onClick={() => router.push('/admin/today')}
-                className="w-full rounded-lg border border-emerald-300 py-2.5 text-sm font-medium text-emerald-800 hover:bg-emerald-100"
+                className="w-full rounded-lg border border-success/40 py-2.5 text-sm font-medium text-success hover:bg-success/15"
               >
                 返回工作台
               </button>

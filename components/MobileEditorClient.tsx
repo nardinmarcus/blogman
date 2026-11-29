@@ -378,15 +378,15 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className={`flex items-center gap-1.5 text-xs min-w-0 flex-1 ${
-            saveState === 'saved' ? 'text-emerald-600' :
-            saveState === 'conflict' ? 'text-amber-600' :
-            saveState === 'error' ? 'text-orange-500' : 'text-[var(--stone-gray)]'
+            saveState === 'saved' ? 'text-success' :
+            saveState === 'conflict' ? 'text-warning' :
+            saveState === 'error' ? 'text-warning' : 'text-[var(--stone-gray)]'
           }`}>
             <span className={`inline-block h-2 w-2 rounded-full shrink-0 ${
-              saveState === 'saved' ? 'bg-emerald-500' :
-              saveState === 'conflict' ? 'bg-amber-500' :
-              saveState === 'dirty' ? 'bg-gray-300' :
-              saveState === 'saving' ? 'bg-gray-400 animate-pulse' : 'bg-orange-500'
+              saveState === 'saved' ? 'bg-success' :
+              saveState === 'conflict' ? 'bg-warning' :
+              saveState === 'dirty' ? 'bg-[var(--stone-gray)]/50' :
+              saveState === 'saving' ? 'bg-[var(--stone-gray)] animate-pulse' : 'bg-warning'
             }`} />
             <span className="truncate font-medium">{mobileSaveStatusLabel(saveState)}</span>
           </div>
@@ -409,7 +409,7 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
           </button>
         </div>
         {feedback && (
-          <div className={`border-t border-[var(--editor-line)] px-3 py-2 text-sm ${feedback.type === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}`}>
+          <div className={`border-t border-[var(--editor-line)] px-3 py-2 text-sm ${feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
             <div className="flex items-center gap-2">
               <span className="truncate">{feedback.message}</span>
               <button type="button" onClick={() => setFeedback(null)} className="ml-auto shrink-0">✕</button>
@@ -575,7 +575,7 @@ function MobileSuggestionPanel({
       {(open || error) && (
         <div className="border-t border-[var(--editor-line)] px-3 py-2.5 space-y-2">
           {error && (
-            <p className="text-xs text-rose-600">{error}</p>
+            <p className="text-xs text-danger">{error}</p>
           )}
           {actions.length === 0 && !error && (
             <p className="text-xs text-[var(--editor-muted)]">
@@ -608,7 +608,7 @@ function MobileSuggestionRow({
         <span className="rounded bg-[var(--editor-accent)]/10 px-1.5 py-0.5 text-[11px] font-medium text-[var(--editor-accent)]">
           {suggestion.field === 'content' ? '正文' : suggestion.field}
         </span>
-        <span className={`text-[11px] ${suggestion.status === 'stale' ? 'text-amber-600' : 'text-[var(--editor-muted)]'}`}>
+        <span className={`text-[11px] ${suggestion.status === 'stale' ? 'text-warning' : 'text-[var(--editor-muted)]'}`}>
           {suggestionStatusLabel(suggestion.status)} · v{suggestion.boundVersion}
         </span>
       </div>

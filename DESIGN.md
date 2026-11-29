@@ -1,6 +1,6 @@
 # Design System Inspired by Claude (Anthropic)
 
-> **Scope**: this document defines the warm parchment visual world used by Blogman's original `default` / `editorial` direction. It is not a global ban on other site themes. Complete sibling themes such as `porcelain` and `mist` own their own token sets and may deliberately use cooler neutral or pale-cyan palettes.
+> **Scope**: this document defines the warm parchment visual world used by Blogman's original `default` / `editorial` direction. It is not a global ban on other site themes. Complete sibling themes such as `porcelain` and `mist` own their own token sets and may deliberately use cooler neutral or pale-cyan palettes. The implemented token system, its dark-mode exception and the accessibility floor are in [§10](#10-blogman-implementation-themes-tokens-and-dark-mode); where a hex value below differs from §10, §10 is what ships.
 
 ## 1. Visual Theme & Atmosphere
 
@@ -312,3 +312,33 @@ What makes Claude's design truly distinctive is its warm neutral palette. Every 
 5. For shadows, use "ring shadow (0px 0px 0px 1px)" or "whisper shadow" — never generic "drop shadow"
 6. Specify the warm background — "on Parchment (#f5f4ed)" or "on Near Black (#141413)"
 7. Keep illustrations organic and conceptual — describe "hand-drawn-feeling" style
+
+## 10. Blogman Implementation: Themes, Tokens and Dark Mode
+
+Sections 1–9 describe the reference world. This section records what the code ships; `app/globals.css` is the source of truth.
+
+### Themes
+- `data-theme` on `<html>` selects one of six public themes defined in `lib/themes.ts`: `default`, `refined`, `porcelain`, `mist`, `editorial` (fixed light) and `terminal` (fixed dark).
+- `default`, `refined`, `porcelain` and `mist` follow `prefers-color-scheme` and each has a full dark token set.
+- The admin workbench (`data-theme-scope="workbench"` in `app/admin/(protected)/layout.tsx`) is always the light parchment palette, whatever the public theme is. `/editor` and `/admin/login` follow the public theme.
+
+### Dark mode exception
+Dark variants use **cool blue-gray neutrals** (for example `#0f1115` background, `#2a3243` lines, `#a5b0c5` muted text) with a warm accent. This is a deliberate exception to the warm-neutrals rule in §7, which applies to the light parchment world only. `terminal` is likewise cool by design.
+
+### Accessibility floor
+- In every theme block, `--editor-ink`, `--editor-muted`, `--stone-gray`, `--editor-accent`, `--editor-link` and the four `--status-*` tokens are at least 4.5:1 against both `--background` and `--editor-panel`.
+- Text on an accent fill uses `--editor-accent-ink`, never `text-white`. Text on an ink fill uses `--background`.
+- `tests/components/theme-contrast.test.ts` recomputes these pairs from `globals.css` and fails the build when a token change breaks them.
+- To meet this floor, the UI accent in `default`, `refined` and the workbench is `#b15230`. `#c96442` remains the reference terracotta of §2.
+
+### Status colours
+- Use `--status-success`, `--status-warning`, `--status-danger` and `--status-info`. They are registered as Tailwind colours: `text-danger`, `bg-success/10`, `border-warning/30`.
+- Solid status fills carry `text-on-status` (`--status-on`).
+- Do not use the Tailwind palette (`emerald-*`, `rose-*`, `amber-*` and so on) in components; it does not follow the theme.
+
+### Surfaces
+- Do not use `bg-white`. Floating menus and popovers use `--editor-panel`. Inputs, cards and chips inside a panel use `--background`. The active segment of a segmented control uses `--editor-panel` on an `--editor-soft` track.
+
+### Overlays
+- Every modal goes through `components/Dialog.tsx` (native `<dialog>`, top layer). Do not hand-roll `fixed inset-0` overlays or z-index values for modals.
+- Toasts are a manual popover, so they stay above an open dialog.

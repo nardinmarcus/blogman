@@ -195,15 +195,15 @@ export function SearchBar() {
         {results.length > 0 && (
           <div className="flex items-center gap-4 px-5 py-2.5 border-t border-[var(--editor-line)] bg-[var(--editor-panel)]/50">
             <div className="flex items-center gap-1.5 text-[11px] text-[var(--stone-gray)]">
-              <kbd className="px-1 py-0.5 bg-white border border-[var(--editor-line)] rounded text-[10px] font-mono">↑↓</kbd>
+              <kbd className="px-1 py-0.5 bg-[var(--background)] border border-[var(--editor-line)] rounded text-[10px] font-mono">↑↓</kbd>
               <span>选择</span>
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-[var(--stone-gray)]">
-              <kbd className="px-1 py-0.5 bg-white border border-[var(--editor-line)] rounded text-[10px] font-mono">↵</kbd>
+              <kbd className="px-1 py-0.5 bg-[var(--background)] border border-[var(--editor-line)] rounded text-[10px] font-mono">↵</kbd>
               <span>打开</span>
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-[var(--stone-gray)]">
-              <kbd className="px-1 py-0.5 bg-white border border-[var(--editor-line)] rounded text-[10px] font-mono">esc</kbd>
+              <kbd className="px-1 py-0.5 bg-[var(--background)] border border-[var(--editor-line)] rounded text-[10px] font-mono">esc</kbd>
               <span>关闭</span>
             </div>
           </div>
