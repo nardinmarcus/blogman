@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, useCallback, ReactNode } from 'react'
 import { X } from 'lucide-react'
 
 interface ToastAction {
@@ -35,6 +35,24 @@ export function useToast() {
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
+  const stackRef = useRef<HTMLDivElement>(null)
+  const shownCount = useRef(0)
+
+  // The stack is a manual popover so it lives in the top layer; re-showing it
+  // on every new toast keeps it above any modal Dialog opened in the meantime.
+  useEffect(() => {
+    const stack = stackRef.current
+    const grew = toasts.length > shownCount.current
+    shownCount.current = toasts.length
+    if (!stack || typeof stack.showPopover !== 'function') return
+    const isOpen = stack.matches(':popover-open')
+    if (toasts.length === 0) {
+      if (isOpen) stack.hidePopover()
+    } else if (grew || !isOpen) {
+      if (isOpen) stack.hidePopover()
+      stack.showPopover()
+    }
+  }, [toasts])
 
   const addToast = useCallback((message: string, type: Toast['type'], duration = 3000, action?: ToastAction) => {
     const id = Math.random().toString(36).substring(2, 9)
@@ -63,7 +81,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite">
+      <div
+        ref={stackRef}
+        popover="manual"
+        className="fixed inset-auto top-4 right-4 z-50 m-0 flex flex-col gap-2 overflow-visible border-0 bg-transparent p-0 pointer-events-none"
+        aria-live="polite"
+      >
         {toasts.map(toast => (
           <ToastItem key={toast.id} toast={toast} onClose={() => removeToast(toast.id)} />
         ))}
@@ -82,7 +105,7 @@ function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
 
   return (
     <div
-      className="pointer-events-auto flex min-w-[220px] max-w-sm items-start gap-3 rounded-xl border px-3.5 py-3 shadow-[0_12px_28px_rgba(0,0,0,0.12)] backdrop-blur-md animate-in slide-in-from-right-full duration-300"
+      className="pointer-events-auto flex min-w-[220px] max-w-sm items-start gap-3 rounded-xl border px-3.5 py-3 shadow-[0_12px_28px_rgba(0,0,0,0.12)] backdrop-blur-md toast-in"
       style={{
         background: 'color-mix(in srgb, var(--editor-panel) 94%, transparent)',
         borderColor: 'var(--editor-line)',

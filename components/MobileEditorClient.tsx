@@ -16,6 +16,7 @@ import {
 } from '@/lib/editor-save-coordinator'
 import { createCommandTransport, createLocalDraftStore } from '@/lib/editor-command-transport'
 import { normalizePostSlug } from '@/lib/post-utils'
+import { SaveConflictDialog } from '@/components/SaveConflictDialog'
 import {
   desktopHandoffUrl,
   hasComplexBlock,
@@ -526,37 +527,13 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
       </div>
 
       {/* B2-04 three-way conflict modal (reused protocol). */}
-      {conflictOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-6 shadow-2xl">
-            <div className="flex items-center gap-2">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
-              <h3 className="text-base font-semibold text-[var(--editor-ink)]">保存冲突</h3>
-            </div>
-            <p className="mt-3 text-sm text-[var(--editor-muted)]">
-              这篇文章已在其他设备上被更新（服务器版本{' '}
-              <span className="font-semibold text-[var(--editor-ink)] tabular-nums">
-                {coordinatorUI?.conflict?.serverVersion ?? '?'}
-              </span>
-              ）。自动保存已暂停，请选择如何处理：
-            </p>
-            <div className="mt-5 space-y-2">
-              <button type="button" onClick={() => void handleAdoptServer()} className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--editor-soft)] px-4 py-3 text-left text-sm text-[var(--editor-ink)] hover:border-[var(--editor-accent)]/40 transition">
-                <span className="font-semibold">采用服务器版本</span>
-                <span className="mt-0.5 block text-xs text-[var(--editor-muted)]">放弃本机的未确认修改，加载最新服务器内容</span>
-              </button>
-              <button type="button" onClick={() => void handleResubmitLocal()} className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--editor-soft)] px-4 py-3 text-left text-sm text-[var(--editor-ink)] hover:border-[var(--editor-accent)]/40 transition">
-                <span className="font-semibold">用本机版本重新提报</span>
-                <span className="mt-0.5 block text-xs text-[var(--editor-muted)]">以当前服务端版本为基础安全覆盖</span>
-              </button>
-              <button type="button" onClick={() => void handleSaveAsNew()} className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--editor-soft)] px-4 py-3 text-left text-sm text-[var(--editor-ink)] hover:border-[var(--editor-accent)]/40 transition">
-                <span className="font-semibold">另存为新草稿</span>
-                <span className="mt-0.5 block text-xs text-[var(--editor-muted)]">不碰服务器版本，把本机内容保存为独立新文章</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <SaveConflictDialog
+        open={conflictOpen}
+        serverVersion={coordinatorUI?.conflict?.serverVersion}
+        onAdoptServer={handleAdoptServer}
+        onResubmitLocal={handleResubmitLocal}
+        onSaveAsNew={handleSaveAsNew}
+      />
     </div>
   )
 }
