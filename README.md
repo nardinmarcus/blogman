@@ -44,7 +44,7 @@ Blogman gives you a complete blog you own end to end: write in a Notion-style ed
 
 ## Quick start
 
-Requires Node.js 20+ and npm.
+Requires Node.js 22.12+ and npm.
 
 ```bash
 git clone https://github.com/nardinmarcus/blogman.git
