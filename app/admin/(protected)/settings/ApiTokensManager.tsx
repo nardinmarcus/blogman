@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useToast } from '@/components/Toast'
+import { Modal } from '@/components/Modal'
 
 interface Token {
   id: number
@@ -25,6 +26,7 @@ export function ApiTokensManager() {
   const [newName, setNewName] = useState('')
   const [creating, setCreating] = useState(false)
   const [newToken, setNewToken] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<Token | null>(null)
   const toast = useToast()
 
   const loadTokens = async () => {
@@ -61,8 +63,7 @@ export function ApiTokensManager() {
     }
   }
 
-  const deleteToken = async (id: number, name: string) => {
-    if (!confirm(`确定删除 Token "${name}"？`)) return
+  const deleteToken = async (id: number) => {
     try {
       const res = await fetch('/api/admin/tokens', {
         method: 'DELETE',
@@ -175,7 +176,7 @@ export function ApiTokensManager() {
                 </div>
               </div>
               <button
-                onClick={() => deleteToken(t.id, t.name)}
+                onClick={() => setDeleteTarget(t)}
                 className="text-xs text-rose-500 hover:text-rose-700 shrink-0 ml-4"
               >
                 删除
@@ -184,6 +185,16 @@ export function ApiTokensManager() {
           ))}
         </div>
       )}
+
+      <Modal
+        isOpen={deleteTarget !== null}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => deleteTarget ? deleteToken(deleteTarget.id) : undefined}
+        title="删除 Token"
+        description={deleteTarget ? `确定删除 Token "${deleteTarget.name}"？` : undefined}
+        confirmText="删除"
+        type="danger"
+      />
     </div>
   )
 }

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { Dropdown } from '@/components/Dropdown'
+import { Dialog, DialogTitle } from '@/components/Dialog'
 
 export interface BaseProviderProfile {
   id: number
@@ -173,18 +174,13 @@ interface ProviderDialogProps {
 
 export function ProviderDialog({ title, onClose, headerAction, children }: ProviderDialogProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={onClose}>
-      <div
-        className="mx-4 w-full max-w-2xl rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-6 shadow-xl"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-[var(--editor-ink)]">{title}</h3>
-          {headerAction}
-        </div>
-        {children}
+    <Dialog open onClose={onClose} size="lg" className="p-6">
+      <div className="mb-4 flex items-center justify-between">
+        <DialogTitle>{title}</DialogTitle>
+        {headerAction}
       </div>
-    </div>
+      {children}
+    </Dialog>
   )
 }
 
@@ -204,50 +200,47 @@ export function ProviderTemplateModal({
   onSelect,
 }: ProviderTemplateModalProps) {
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30" onClick={onClose}>
-      <div
-        className="mx-4 flex max-h-[80vh] w-full max-w-xl flex-col rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-6 shadow-xl"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <h3 className="mb-4 text-lg font-semibold text-[var(--editor-ink)]">快捷模板</h3>
-        <div className="space-y-4 overflow-y-auto pr-1">
-          {groups.map((group) => (
-            <div key={group.category}>
-              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--editor-muted)]">
-                {group.category}
-              </div>
-              <div className="space-y-2">
-                {group.presets.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => onSelect(preset.id)}
-                    className="w-full rounded-lg border border-[var(--editor-line)] px-4 py-3 text-left hover:bg-[var(--editor-soft)]"
-                  >
-                    <div className="text-sm font-semibold text-[var(--editor-ink)]">
-                      {preset.name}
-                      {preset.recommended ? (
-                        <span className="ml-2 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-600">推荐</span>
-                      ) : null}
-                    </div>
-                    <div className="mt-1 text-xs text-[var(--editor-muted)]">{preset.description}</div>
-                    <div className="mt-1 text-xs text-[var(--editor-muted)]">{preset.defaultModel}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() => onSelect('custom')}
-            className="w-full rounded-lg border border-dashed border-[var(--editor-line)] px-4 py-3 text-left hover:bg-[var(--editor-soft)]"
-          >
-            <div className="text-sm font-semibold text-[var(--editor-ink)]">{customOptionLabel}</div>
-            <div className="mt-1 text-xs text-[var(--editor-muted)]">{customOptionDescription}</div>
-          </button>
-        </div>
+    <Dialog open onClose={onClose} size="lg" className="flex max-h-[80vh] flex-col p-6">
+      <div className="mb-4">
+        <DialogTitle>快捷模板</DialogTitle>
       </div>
-    </div>
+      <div className="space-y-4 overflow-y-auto pr-1">
+        {groups.map((group) => (
+          <div key={group.category}>
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--editor-muted)]">
+              {group.category}
+            </div>
+            <div className="space-y-2">
+              {group.presets.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => onSelect(preset.id)}
+                  className="w-full rounded-lg border border-[var(--editor-line)] px-4 py-3 text-left hover:bg-[var(--editor-soft)]"
+                >
+                  <div className="text-sm font-semibold text-[var(--editor-ink)]">
+                    {preset.name}
+                    {preset.recommended ? (
+                      <span className="ml-2 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-600">推荐</span>
+                    ) : null}
+                  </div>
+                  <div className="mt-1 text-xs text-[var(--editor-muted)]">{preset.description}</div>
+                  <div className="mt-1 text-xs text-[var(--editor-muted)]">{preset.defaultModel}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => onSelect('custom')}
+          className="w-full rounded-lg border border-dashed border-[var(--editor-line)] px-4 py-3 text-left hover:bg-[var(--editor-soft)]"
+        >
+          <div className="text-sm font-semibold text-[var(--editor-ink)]">{customOptionLabel}</div>
+          <div className="mt-1 text-xs text-[var(--editor-muted)]">{customOptionDescription}</div>
+        </button>
+      </div>
+    </Dialog>
   )
 }
 
