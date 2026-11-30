@@ -363,8 +363,13 @@ export async function create(
     }
   }
 
-  // Fast slug-conflict return.
+  // Fast slug-conflict return. A concurrent create with the same creationId
+  // may have taken the slug since the lookup above; converge onto it.
   if (await slugTaken(db, snapshot.slug)) {
+    const byCreation = await findArticleByCreationId(db, creationId)
+    if (byCreation) {
+      return existingResult(db, byCreation, operationId, sourceUrl, creationId, sourceRole)
+    }
     return { outcome: 'slug-conflict', slug: snapshot.slug }
   }
 
