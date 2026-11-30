@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/Toast'
 import { Modal } from '@/components/Modal'
@@ -12,6 +12,7 @@ interface Category {
 }
 
 export function CategoryManager({ initialCategories }: { initialCategories: Category[] }) {
+  const fieldId = useId()
   const [categories, setCategories] = useState(initialCategories)
   const [name, setName] = useState('')
   const [slug, setSlug] = useState('')
@@ -151,8 +152,8 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
         <h2 className="text-sm font-semibold text-[var(--editor-ink)] mb-3">添加分类</h2>
         <div className="flex gap-3 items-end">
           <div className="flex-1">
-            <label className="text-xs text-[var(--editor-muted)] mb-1 block">名称</label>
-            <input
+            <label htmlFor={`${fieldId}-0`} className="text-xs text-[var(--editor-muted)] mb-1 block">名称</label>
+            <input id={`${fieldId}-0`}
               type="text"
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
@@ -161,8 +162,8 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
             />
           </div>
           <div className="flex-1">
-            <label className="text-xs text-[var(--editor-muted)] mb-1 block">Slug</label>
-            <input
+            <label htmlFor={`${fieldId}-2`} className="text-xs text-[var(--editor-muted)] mb-1 block">Slug</label>
+            <input id={`${fieldId}-2`}
               type="text"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
@@ -173,7 +174,7 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
           <button
             type="submit"
             disabled={loading || !name.trim() || !slug.trim()}
-            className="px-4 py-2 text-sm rounded-lg bg-[var(--editor-ink)] text-white font-medium hover:brightness-110 transition disabled:opacity-50"
+            className="px-4 py-2 text-sm rounded-lg bg-[var(--editor-ink)] text-[var(--background)] font-medium hover:brightness-110 transition disabled:opacity-50"
           >
             {loading ? '添加中…' : '添加'}
           </button>

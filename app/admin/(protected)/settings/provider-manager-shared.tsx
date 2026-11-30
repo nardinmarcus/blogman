@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Dropdown } from '@/components/Dropdown'
 import { Dialog, DialogTitle } from '@/components/Dialog'
 
@@ -267,11 +267,12 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
   onFetchModels,
   fetchModelsLabel = '拉取模型列表',
 }: ProviderBasicFieldsProps<T>) {
+  const fieldId = useId()
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div>
-        <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">配置名称</label>
-        <input
+        <label htmlFor={`${fieldId}-0`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">配置名称</label>
+        <input id={`${fieldId}-0`}
           type="text"
           value={editing.name}
           onChange={(event) => onChange({ name: event.target.value } as Partial<T>)}
@@ -279,8 +280,8 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
         />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">平台</label>
-        <input
+        <label htmlFor={`${fieldId}-2`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">平台</label>
+        <input id={`${fieldId}-2`}
           type="text"
           value={editing.provider_name || editing.provider}
           onChange={(event) => onChange({ provider_name: event.target.value } as Partial<T>)}
@@ -289,8 +290,8 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
       </div>
 
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Base URL</label>
-        <input
+        <label htmlFor={`${fieldId}-4`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Base URL</label>
+        <input id={`${fieldId}-4`}
           type="url"
           value={editing.base_url}
           onChange={(event) => onChange({ base_url: event.target.value } as Partial<T>)}
@@ -300,7 +301,7 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
 
       <div className="sm:col-span-2">
         <div className="mb-1 flex items-center justify-between gap-2">
-          <label className="block text-sm font-medium text-[var(--editor-ink)]">API Key</label>
+          <label htmlFor={`${fieldId}-6`} className="block text-sm font-medium text-[var(--editor-ink)]">API Key</label>
           {editing.api_key_url ? (
             <a
               href={editing.api_key_url}
@@ -312,7 +313,7 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
             </a>
           ) : null}
         </div>
-        <input
+        <input id={`${fieldId}-6`}
           type="password"
           value={editing.api_key}
           onChange={(event) => onChange({ api_key: event.target.value } as Partial<T>)}
@@ -325,7 +326,7 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
 
       <div className="sm:col-span-2">
         <div className="mb-1 flex items-center justify-between gap-2">
-          <label className="block text-sm font-medium text-[var(--editor-ink)]">模型</label>
+          <label htmlFor={`${fieldId}-8`} className="block text-sm font-medium text-[var(--editor-ink)]">模型</label>
           <button
             type="button"
             onClick={onFetchModels}
@@ -335,7 +336,7 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
             {loadingModels ? '拉取中…' : fetchModelsLabel}
           </button>
         </div>
-        <input
+        <input id={`${fieldId}-8`}
           type="text"
           value={editing.model}
           onChange={(event) => onChange({ model: event.target.value } as Partial<T>)}

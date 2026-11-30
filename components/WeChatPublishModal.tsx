@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useId } from 'react'
 import { useToast } from '@/components/Toast'
 import { Dialog, DialogHeader } from '@/components/Dialog'
 import {
@@ -40,6 +40,7 @@ export function WeChatPublishModal({
   defaultSourceUrl = '',
   defaultCoverImageUrl = '',
 }: WeChatPublishModalProps) {
+  const fieldId = useId()
   const toast = useToast()
 
   const [loadingAccounts, setLoadingAccounts] = useState(false)
@@ -158,11 +159,11 @@ export function WeChatPublishModal({
       <div className="space-y-4 px-5 py-5">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2 md:col-span-2">
-            <label className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
+            <label htmlFor={`${fieldId}-0`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               公众号账号
             </label>
             <div className="flex gap-2">
-              <select
+              <select id={`${fieldId}-0`}
                 value={selectedAccountId}
                 onChange={(event) => setSelectedAccountId(event.target.value)}
                 disabled={loadingAccounts || accounts.length === 0}
@@ -188,10 +189,10 @@ export function WeChatPublishModal({
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
+            <label htmlFor={`${fieldId}-2`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               作者
             </label>
-            <input
+            <input id={`${fieldId}-2`}
               type="text"
               value={author}
               onChange={(event) => setAuthor(event.target.value)}
@@ -201,10 +202,10 @@ export function WeChatPublishModal({
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
+            <label htmlFor={`${fieldId}-4`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               原文链接
             </label>
-            <input
+            <input id={`${fieldId}-4`}
               type="url"
               value={sourceUrl}
               onChange={(event) => setSourceUrl(event.target.value)}
@@ -214,10 +215,10 @@ export function WeChatPublishModal({
           </div>
 
           <div className="space-y-2 md:col-span-2">
-            <label className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
+            <label htmlFor={`${fieldId}-6`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               摘要
             </label>
-            <textarea
+            <textarea id={`${fieldId}-6`}
               value={digest}
               onChange={(event) => setDigest(trimWechatDigest(event.target.value))}
               maxLength={WECHAT_DIGEST_MAX_LENGTH}
@@ -231,10 +232,10 @@ export function WeChatPublishModal({
           </div>
 
           <div className="space-y-2 md:col-span-2">
-            <label className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
+            <label htmlFor={`${fieldId}-8`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               封面图 URL
             </label>
-            <input
+            <input id={`${fieldId}-8`}
               type="url"
               value={coverImageUrl}
               onChange={(event) => setCoverImageUrl(event.target.value)}
@@ -297,7 +298,7 @@ export function WeChatPublishModal({
           type="button"
           onClick={() => void handleSubmit()}
           disabled={submitting || loadingAccounts || accounts.length === 0}
-          className="rounded-lg bg-[var(--editor-accent)] px-3 py-2 text-sm font-semibold text-white transition hover:brightness-105 disabled:opacity-50"
+          className="rounded-lg bg-[var(--editor-accent)] px-3 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:opacity-50"
         >
           {submitting ? '提交中…' : publishNow ? '提交发布' : '创建草稿'}
         </button>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useToast } from './Toast'
 import { Dialog, DialogHeader } from './Dialog'
 import { useArticleCommand } from '@/lib/article-command-client'
@@ -26,6 +26,7 @@ export function PasswordModal({
   currentPassword,
   articleUrl,
 }: PasswordModalProps) {
+  const fieldId = useId()
   const [password, setPassword] = useState(currentPassword || '')
   const [copied, setCopied] = useState<'url' | 'password' | null>(null)
   const toast = useToast()
@@ -81,11 +82,11 @@ export function PasswordModal({
         {isEncrypted ? (
           <>
             <div>
-              <label className="block text-xs font-medium text-[var(--editor-muted)] mb-2">
+              <label htmlFor={`${fieldId}-0`} className="block text-xs font-medium text-[var(--editor-muted)] mb-2">
                 访问密码
               </label>
               <div className="flex gap-2">
-                <input
+                <input id={`${fieldId}-0`}
                   type="text"
                   value={password}
                   readOnly
@@ -102,11 +103,11 @@ export function PasswordModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[var(--editor-muted)] mb-2">
+              <label htmlFor={`${fieldId}-2`} className="block text-xs font-medium text-[var(--editor-muted)] mb-2">
                 分享链接（含密码）
               </label>
               <div className="flex gap-2">
-                <input
+                <input id={`${fieldId}-2`}
                   type="text"
                   value={fullUrl}
                   readOnly
@@ -143,7 +144,7 @@ export function PasswordModal({
               type="button"
               onClick={handleToggleEncryption}
               disabled={loading}
-              className="w-full px-4 py-2 text-sm font-semibold bg-[var(--editor-accent)] text-white rounded-lg hover:brightness-105 transition-all disabled:opacity-50"
+              className="w-full px-4 py-2 text-sm font-semibold bg-[var(--editor-accent)] text-[var(--editor-accent-ink)] rounded-lg hover:brightness-105 transition-all disabled:opacity-50"
             >
               {loading ? '处理中...' : '启用密码保护'}
             </button>

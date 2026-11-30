@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useId } from 'react'
 import { Dropdown } from '@/components/Dropdown'
 import { useToast } from '@/components/Toast'
 import { Modal } from '@/components/Modal'
@@ -57,6 +57,7 @@ interface AiImageActionsManagerProps {
 }
 
 export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter }: AiImageActionsManagerProps) {
+  const fieldId = useId()
   const toast = useToast()
   const [actions, setActions] = useState<AiImageAction[]>([])
   const [profiles, setProfiles] = useState<AiImageProfile[]>([])
@@ -235,7 +236,7 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
             setEditAction({ ...emptyAction, profile_id: defaultProfile?.id ?? null })
             setIsNew(true)
           }}
-          className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-white transition hover:brightness-105"
+          className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105"
         >
           + 新增提示
         </button>
@@ -347,8 +348,8 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
 
           <div className="space-y-3">
             <div>
-              <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">提示标识 *</label>
-              <input
+              <label htmlFor={`${fieldId}-0`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">提示标识 *</label>
+              <input id={`${fieldId}-0`}
                 type="text"
                 value={editAction.action_key || ''}
                 onChange={(event) => setEditAction({ ...editAction, action_key: event.target.value })}
@@ -357,8 +358,8 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">名称 *</label>
-              <input
+              <label htmlFor={`${fieldId}-2`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">名称 *</label>
+              <input id={`${fieldId}-2`}
                 type="text"
                 value={editAction.label || ''}
                 onChange={(event) => setEditAction({ ...editAction, label: event.target.value })}
@@ -367,8 +368,8 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">描述 *</label>
-              <input
+              <label htmlFor={`${fieldId}-4`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">描述 *</label>
+              <input id={`${fieldId}-4`}
                 type="text"
                 value={editAction.description || ''}
                 onChange={(event) => setEditAction({ ...editAction, description: event.target.value })}
@@ -377,8 +378,8 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">风格提示词 *</label>
-              <textarea
+              <label htmlFor={`${fieldId}-6`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">风格提示词 *</label>
+              <textarea id={`${fieldId}-6`}
                 rows={6}
                 value={editAction.prompt || ''}
                 onChange={(event) => setEditAction({ ...editAction, prompt: event.target.value })}
@@ -391,12 +392,13 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
 
             <div className="space-y-2 rounded-xl border border-[var(--editor-line)] bg-[var(--editor-soft)]/60 p-3">
               <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--editor-ink)]">图片比例</label>
-                <div className="flex flex-wrap gap-2">
+                <div id={`${fieldId}-aspect`} className="mb-2 block text-sm font-medium text-[var(--editor-ink)]">图片比例</div>
+                <div role="group" aria-labelledby={`${fieldId}-aspect`} className="flex flex-wrap gap-2">
                   {AI_IMAGE_ASPECT_RATIO_OPTIONS.map((option) => (
                     <button
                       key={option.value}
                       type="button"
+                      aria-pressed={(editAction.aspect_ratio || 'auto') === option.value}
                       onClick={() => setEditAction({ ...editAction, aspect_ratio: option.value })}
                       className={`rounded-full border px-3 py-1.5 text-sm transition ${
                         (editAction.aspect_ratio || 'auto') === option.value
@@ -412,8 +414,8 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">分辨率</label>
-                  <select
+                  <label htmlFor={`${fieldId}-8`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">分辨率</label>
+                  <select id={`${fieldId}-8`}
                     value={editAction.resolution || 'auto'}
                     onChange={(event) => setEditAction({ ...editAction, resolution: event.target.value as AIImageResolution })}
                     className="w-full rounded-lg border border-[var(--editor-line)] bg-white px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
@@ -424,8 +426,8 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">模型配置</label>
-                  <Dropdown
+                  <label htmlFor={`${fieldId}-10`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">模型配置</label>
+                  <Dropdown id={`${fieldId}-10`}
                     options={[
                       { value: '', label: '未绑定' },
                       ...profileOptions.map((profile) => ({
@@ -460,7 +462,7 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="rounded-lg bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-white hover:brightness-105 disabled:opacity-50"
+              className="rounded-lg bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
             >
               {saving ? '保存中…' : '保存'}
             </button>

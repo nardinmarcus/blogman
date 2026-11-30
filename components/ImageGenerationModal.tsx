@@ -1,7 +1,7 @@
 'use client'
 /* eslint-disable @next/next/no-img-element */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useId } from 'react'
 import {
   Check,
   ChevronDown,
@@ -116,6 +116,7 @@ export function ImageGenerationModal({
   onClose,
   onInsert,
 }: ImageGenerationModalProps) {
+  const fieldId = useId()
   const toast = useToast()
   const promptRef = useRef<HTMLTextAreaElement>(null)
   const templatesRef = useRef<HTMLDivElement>(null)
@@ -499,8 +500,8 @@ export function ImageGenerationModal({
                 <div className="mb-3 text-xs font-medium text-[var(--editor-muted)]">生成设置</div>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[var(--editor-muted)]">图片比例</label>
-                    <select
+                    <label htmlFor={`${fieldId}-0`} className="mb-1 block text-xs font-medium text-[var(--editor-muted)]">图片比例</label>
+                    <select id={`${fieldId}-0`}
                       value={selectedAspectRatio}
                       onChange={(event) => setSelectedAspectRatio(event.target.value as AIImageAspectRatio)}
                       className="w-full rounded-xl border border-[var(--editor-line)] bg-white px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
@@ -511,8 +512,8 @@ export function ImageGenerationModal({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[var(--editor-muted)]">分辨率</label>
-                    <select
+                    <label htmlFor={`${fieldId}-2`} className="mb-1 block text-xs font-medium text-[var(--editor-muted)]">分辨率</label>
+                    <select id={`${fieldId}-2`}
                       value={selectedResolution}
                       onChange={(event) => setSelectedResolution(event.target.value as AIImageResolution)}
                       className="w-full rounded-xl border border-[var(--editor-line)] bg-white px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
@@ -523,8 +524,8 @@ export function ImageGenerationModal({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[var(--editor-muted)]">模型</label>
-                    <Dropdown
+                    <label htmlFor={`${fieldId}-4`} className="mb-1 block text-xs font-medium text-[var(--editor-muted)]">模型</label>
+                    <Dropdown id={`${fieldId}-4`}
                       options={modelOptions}
                       value={selectedProfileId ? String(selectedProfileId) : ''}
                       onChange={(value) => {
@@ -611,7 +612,7 @@ export function ImageGenerationModal({
                   type="button"
                   onClick={() => void handleGenerate()}
                   disabled={!canGenerate || generating}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                   {result ? '重新生成' : '开始生成'}
@@ -743,7 +744,7 @@ export function ImageGenerationModal({
                     <button
                       type="button"
                       onClick={() => onInsert(result.url, result.alt, placementMode)}
-                      className="rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-105"
+                      className="rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105"
                     >
                       {placementMode === 'replace' ? '替换当前图' : '插入正文'}
                     </button>

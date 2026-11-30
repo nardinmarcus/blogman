@@ -335,8 +335,8 @@ export function MobilePublishConfirm({
               type="button"
               disabled={inFlight || !ready}
               onClick={() => void confirm()}
-              className={`w-full inline-flex items-center justify-center gap-2 rounded-xl py-3.5 text-base font-semibold text-white disabled:opacity-50 ${
-                ready ? 'bg-[var(--editor-accent)] hover:brightness-105' : 'bg-[var(--editor-muted)]'
+              className={`w-full inline-flex items-center justify-center gap-2 rounded-xl py-3.5 text-base font-semibold disabled:opacity-50 ${
+                ready ? 'bg-[var(--editor-accent)] text-[var(--editor-accent-ink)] hover:brightness-105' : 'bg-[var(--editor-muted)] text-[var(--background)]'
               }`}
             >
               {inFlight ? (

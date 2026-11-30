@@ -130,7 +130,7 @@ export function SearchBar() {
                 <path d="M21 12a9 9 0 1 1-6.219-8.56" />
               </svg>
             ) : (
-              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] text-[var(--stone-gray)] bg-[var(--editor-soft)] border border-[var(--editor-line)] rounded font-mono">
+              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] text-[var(--editor-muted)] bg-[var(--editor-soft)] border border-[var(--editor-line)] rounded font-mono">
                 ESC
               </kbd>
             )}

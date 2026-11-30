@@ -578,7 +578,7 @@ export function InlineArticleEditor({
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="px-2 py-1 rounded-md bg-[var(--editor-ink)] text-white font-medium hover:brightness-110 transition disabled:opacity-50"
+              className="px-2 py-1 rounded-md bg-[var(--editor-ink)] text-[var(--background)] font-medium hover:brightness-110 transition disabled:opacity-50"
             >
               {saving ? '保存中…' : '保存'}
             </button>
