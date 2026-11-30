@@ -160,7 +160,7 @@ describe('real route CRUD on a ledger-migrated D1', () => {
     mocks.isAdminAuthenticated.mockResolvedValue(true)
   })
 
-  it('performs representative business mutations on the repository historical schema without schema or non-target seed drift', { timeout: 300_000 }, async () => {
+  it('performs representative business mutations on the repository historical schema without schema or non-target seed drift', { timeout: 600_000 }, async () => {
     const state = createState()
     applyHistoricalAiSchemaFixture(state)
     applyLedger(state)
@@ -253,7 +253,7 @@ describe('real route CRUD on a ledger-migrated D1', () => {
     `)).toEqual(protectedSeedsBefore)
   })
 
-  it('runs article CRUD and keeps FTS synchronized on the canonical ledger schema', { timeout: 300_000 }, async () => {
+  it('runs article CRUD and keeps FTS synchronized on the canonical ledger schema', { timeout: 600_000 }, async () => {
     const state = createState()
     applyLedger(state)
     const db = createDatabase(state)

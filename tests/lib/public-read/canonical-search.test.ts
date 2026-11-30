@@ -426,12 +426,12 @@ describe('canonical address and error contracts', { timeout: 600_000 }, () => {
     expect((await searchPostsWithStrategy(db, vectorEnv([target.slug]), 'noftsmarker')).results).toEqual([])
   })
 
-  it('keeps repository search schema errors strict and standalone FTS errors lenient', async () => {
+  it('keeps search schema errors strict on both repository and standalone FTS paths', async () => {
     const db = createDatabase()
     // Last case in this isolated database: real missing FTS table, no SQL mock.
     await db.prepare('DROP TABLE article_fts').run()
     await expect(searchPosts(db, 'missingftsmarker')).rejects.toMatchObject({ code: 'DATABASE_MIGRATION_REQUIRED' })
     await expect(searchPosts(db, 'missingftsmarker', 20, true, true, true, true)).rejects.toMatchObject({ code: 'DATABASE_MIGRATION_REQUIRED' })
-    expect(await searchPublicArticles(db, 'missingftsmarker')).toEqual([])
+    await expect(searchPublicArticles(db, 'missingftsmarker')).rejects.toMatchObject({ code: 'DATABASE_MIGRATION_REQUIRED' })
   })
 })

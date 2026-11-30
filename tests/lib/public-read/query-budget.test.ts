@@ -5,7 +5,7 @@
  * used to execute six sequential SELECTs (schema probe, registry address,
  * formal row, formal version, post_ref, latest version). On a canonical DB
  * with a registered current address the whole resolution must collapse into
- * at most TWO roundtrips (schema probe + one joined fact read).
+ * ONE roundtrip (one joined fact read; #279 retired the schema probe).
  *
  * The counter wraps the REAL Miniflare D1 binding — every SQL statement that
  * leaves the process is counted, so the budget is a true wire budget.
@@ -118,7 +118,7 @@ function countSelects(db: Database): Counted {
 }
 
 describe('lib/public-read — #244 detail resolution query budget', { timeout: 600_000 }, () => {
-  it('current slug 详情解析最多 2 次 SELECT（schema probe + 1 次合并事实读）', async () => {
+  it('current slug 详情解析只需 1 次 SELECT（合并事实读，无 schema probe）', async () => {
     const s = await createFormal()
 
     const { db, selects } = countSelects(createDatabase())
@@ -132,8 +132,8 @@ describe('lib/public-read — #244 detail resolution query budget', { timeout: 6
 
     expect(
       selects.length,
-      `expected <=2 SELECTs, saw ${selects.length}:\n${selects.map((q) => q.sql).join('\n')}`,
-    ).toBeLessThanOrEqual(2)
+      `expected 1 SELECT, saw ${selects.length}:\n${selects.map((q) => q.sql).join('\n')}`,
+    ).toBe(1)
   })
 
   it('unknown slug 仍然解析为空且预算受控', async () => {
@@ -141,6 +141,6 @@ describe('lib/public-read — #244 detail resolution query budget', { timeout: 6
     const resolved = await resolvePublicArticle(db, 'definitely-not-a-budget-slug')
     expect(resolved.article).toBeNull()
     expect(resolved.redirectSlug).toBeNull()
-    expect(selects.length).toBeLessThanOrEqual(3)
+    expect(selects.length).toBe(1)
   })
 })

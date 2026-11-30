@@ -9,7 +9,7 @@
  *
  * Assertions:
  *   - one request render → the two same-slug calls collapse into ≤2 SELECTs
- *     (schema probe + one fact read),
+ *     (one fact read; no schema probe),
  *   - a second independent render re-executes the reads (no cross-request
  *     stale cache bleed).
  */
@@ -87,25 +87,25 @@ describe('lib/public-request-data — real RSC render dedup (#244)', { timeout: 
 
     // Slice 4 (rev): the WHOLE request chain — layout settings (3 keys) +
     // header (nav_links/default_theme/categories incl. category_order) +
-    // canonical probes + article detail — costs ONE parameterized settings
-    // SELECT, ONE schema probe, ONE categories SELECT, ONE detail read.
-    expect(parsed.render1Selects).toBeLessThanOrEqual(4)
+    // article detail — costs ONE parameterized settings SELECT, ONE
+    // categories SELECT, ONE detail read, and no schema probe.
+    expect(parsed.render1Selects).toBeLessThanOrEqual(3)
     expect(parsed.render1SettingSelects).toBe(1)
-    expect(parsed.render1ProbeSelects).toBe(1)
+    expect(parsed.render1ProbeSelects).toBe(0)
     // And the second render re-reads settings (no cross-request bleed).
     expect(parsed.render2SettingSelects).toBe(1)
     // Same DB binding, changed data → render 2 re-executes the reads and
     // shows the NEW title (no cross-request stale cache, no per-DB cache).
     expect(parsed.render2Selects).toBeGreaterThanOrEqual(1)
-    expect(parsed.render2Selects).toBeLessThanOrEqual(4)
+    expect(parsed.render2Selects).toBeLessThanOrEqual(3)
     expect(parsed.title2).toBe('再见')
     // A different DB binding in the same render resolved independently.
     expect(parsed.dbBSelects).toBeGreaterThanOrEqual(1)
     // Slice 4 (rev): the WHOLE request chain — layout settings (3 keys) +
-    // header (nav_links/default_theme/categories) + canonical probes — costs
-    // exactly ONE parameterized settings SELECT and ONE schema probe.
+    // header (nav_links/default_theme/categories) — costs exactly ONE
+    // parameterized settings SELECT and no schema probe.
     expect(parsed.render1SettingSelects).toBe(1)
-    expect(parsed.render1ProbeSelects).toBe(1)
+    expect(parsed.render1ProbeSelects).toBe(0)
     // And the second render re-reads settings (no cross-request bleed).
     expect(parsed.render2SettingSelects).toBe(1)
   })

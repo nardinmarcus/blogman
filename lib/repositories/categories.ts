@@ -47,7 +47,6 @@ export async function getCategories(db: Database): Promise<CategoryRow[]> {
 
 export async function getPublicCategories(db: Database): Promise<CategoryRow[]> {
   const results = await listPublicCategoryMembership(db)
-  if (results === null) return []
 
   return applyCategoryOrder(results, await getCategoryOrder(db, true))
 }

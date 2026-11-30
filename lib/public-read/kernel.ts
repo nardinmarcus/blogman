@@ -11,8 +11,8 @@
  */
 
 import type { Database } from '@/lib/repositories/schema'
+import { throwDatabaseMigrationRequired } from '@/lib/database-errors'
 import {
-  canonicalFactsAvailableForRequest,
   articleFromCanonicalRow,
   CANONICAL_ROW_COLUMNS,
   CANONICAL_LATEST_JOIN,
@@ -35,22 +35,6 @@ interface FormalRow {
   lifecycle: PublicLifecycle
   first_published_at: number
   published_at: number
-}
-
-/* ------------------------------------------------------------------ */
-/* degraded behavior (canonical tables absent)                         */
-/* ------------------------------------------------------------------ */
-
-/**
- * True when the canonical fact tables exist on this DB. Canonical read paths
- * DEGRADE rather than soft-switch: when the migration/DDL is not yet applied
- * (or the tables were dropped after retirement) the legacy `posts` projection
- * is NOT queried anymore (posts is retired from the public runtime). Readers
- * return empty / degraded results so they never 500 on a missing table.
- */
-async function canonicalAvailable(db: Database): Promise<boolean> {
-  // #244 P1 — shared request-scoped probe (swallow semantics preserved).
-  return canonicalFactsAvailableForRequest(db)
 }
 
 /* ------------------------------------------------------------------ */
@@ -120,90 +104,6 @@ LEFT JOIN articles a ON a.id = f.article_id
 WHERE f.slug = ?
   AND NOT EXISTS (SELECT 1 FROM article_slug_addresses WHERE slug = ?)`
 
-/** Formal-only branch — the pre-DDL fallback when the registry is absent. */
-const FORMAL_ONLY_QUERY = `
-SELECT
-  NULL AS reg_kind, NULL AS reg_article_id, NULL AS reg_current_slug,
-  f.article_id, f.version, f.slug AS slug, f.lifecycle,
-  f.first_published_at, f.published_at,
-  v.snapshot_json,
-  lv.snapshot_json AS latest_snapshot_json,
-  COALESCE(a.post_ref, 0) AS post_ref
-FROM formal_publications f
-JOIN article_versions v ON v.article_id = f.article_id AND v.version = f.version
-${CANONICAL_LATEST_JOIN}
-LEFT JOIN articles a ON a.id = f.article_id
-WHERE f.slug = ?`
-
-/** Formal-only WITHOUT the articles join but WITH the registry columns —
- * `articles` pre-DDL fallback; the legacy post_ref lookup failed silently
- * (id → 0) while registry resolution/redirect still worked. */
-const REGISTRY_NO_REF_QUERY = `
-SELECT
-  reg.kind AS reg_kind,
-  reg.article_id AS reg_article_id,
-  regcur.slug AS reg_current_slug,
-  f.article_id, f.version, f.slug AS slug, f.lifecycle,
-  f.first_published_at, f.published_at,
-  v.snapshot_json,
-  lv.snapshot_json AS latest_snapshot_json,
-  0 AS post_ref
-FROM article_slug_addresses reg
-LEFT JOIN article_slug_addresses regcur
-  ON regcur.article_id = reg.article_id AND regcur.kind = 'current'
-JOIN formal_publications f ON f.article_id = reg.article_id
-JOIN article_versions v ON v.article_id = f.article_id AND v.version = f.version
-${CANONICAL_LATEST_JOIN}
-WHERE reg.slug = ?`
-
-/** Formal-only WITHOUT the articles join — registry AND articles both absent;
- * post_ref degrades to 0 and no registry resolution exists. */
-const FORMAL_ONLY_NO_REF_QUERY = `
-SELECT
-  NULL AS reg_kind, NULL AS reg_article_id, NULL AS reg_current_slug,
-  f.article_id, f.version, f.slug AS slug, f.lifecycle,
-  f.first_published_at, f.published_at,
-  v.snapshot_json,
-  lv.snapshot_json AS latest_snapshot_json,
-  0 AS post_ref
-FROM formal_publications f
-JOIN article_versions v ON v.article_id = f.article_id AND v.version = f.version
-${CANONICAL_LATEST_JOIN}
-WHERE f.slug = ?`
-
-/** True ONLY for a missing-table error naming EXACTLY `table` (full-name
- * match — `articles_archive` must not count as `articles`); any other
- * failure is a real DB fault that must propagate. */
-function isMissingTableError(error: unknown, table: string): boolean {
-  const message = error instanceof Error ? error.message : String(error)
-  return new RegExp(`no such table:? ${table}(?![\\w])`, 'i').test(message)
-}
-
-/**
- * Terminal degraded resolution for a missing fact table (mirrors the base
- * per-read silent catches):
- *   - `article_versions` absent → the article is not observable; a
- *     historical address still redirects through the registry read.
- *   - any other KNOWN fact table absent → unresolvable, no redirect.
- * Unknown faults PROPAGATE.
- */
-async function degradeDetail(
-  db: Database,
-  slug: string,
-  error: unknown,
-): Promise<{ row: DetailRow | null; redirectSlug: string | null }> {
-  if (isMissingTableError(error, 'article_versions')) {
-    const address = await resolveArticleAddress(db, slug).catch(() => null)
-    return { row: null, redirectSlug: address?.redirect ? address.currentSlug : null }
-  }
-  for (const table of ['formal_publications', 'article_slug_addresses', 'articles'] as const) {
-    if (isMissingTableError(error, table)) {
-      return { row: null, redirectSlug: null }
-    }
-  }
-  throw error
-}
-
 /**
  * Resolve a requested public address to its CANONICAL article:
  *
@@ -220,21 +120,10 @@ export async function resolvePublicArticle(
   db: Database,
   slug: string,
 ): Promise<PublicArticleResolution> {
-  // Degraded: without the canonical fact tables the address is unresolvable
-  // (posts is retired from the public runtime — no legacy read).
-  if (!(await canonicalAvailable(db))) {
-    return { article: null, redirectSlug: null }
-  }
-
   // Single collapsed fact read: registry resolution + formal row + formal
-  // version + latest version + post_ref (#244 P0 query budget), with the
-  // base implementation's per-table silent-catch semantics preserved when an
-  // individual fact table is absent (pre-DDL DB):
-  //   registry missing → formal fallback; articles missing → post_ref 0;
-  //   versions missing → not observable; formal missing → unresolvable.
-  // ANY other error propagates.
+  // version + latest version + post_ref (#244 P0 query budget). A missing
+  // canonical table surfaces DATABASE_MIGRATION_REQUIRED.
   let row: DetailRow | null = null
-  let degradedRedirectSlug: string | null = null
   try {
     const { results } = await db
       .prepare(DETAIL_QUERY)
@@ -242,55 +131,10 @@ export async function resolvePublicArticle(
       .all<DetailRow>()
     row = results?.[0] ?? null
   } catch (error) {
-    if (isMissingTableError(error, 'article_slug_addresses')) {
-      try {
-        const { results } = await db.prepare(FORMAL_ONLY_QUERY).bind(slug).all<DetailRow>()
-        row = results?.[0] ?? null
-      } catch (fallbackError) {
-        if (isMissingTableError(fallbackError, 'articles')) {
-          try {
-            const { results } = await db.prepare(FORMAL_ONLY_NO_REF_QUERY).bind(slug).all<DetailRow>()
-            row = results?.[0] ?? null
-          } catch (noRefError) {
-            const degraded = await degradeDetail(db, slug, noRefError)
-            row = degraded.row
-            degradedRedirectSlug = degraded.redirectSlug
-          }
-        } else {
-          const degraded = await degradeDetail(db, slug, fallbackError)
-          row = degraded.row
-          degradedRedirectSlug = degraded.redirectSlug
-        }
-      }
-    } else if (isMissingTableError(error, 'articles')) {
-      try {
-        const { results } = await db.prepare(REGISTRY_NO_REF_QUERY).bind(slug).all<DetailRow>()
-        row = results?.[0] ?? null
-      } catch (regNoRefError) {
-        if (isMissingTableError(regNoRefError, 'article_slug_addresses')) {
-          // Registry absent too → no address resolution at all.
-          try {
-            const { results } = await db.prepare(FORMAL_ONLY_NO_REF_QUERY).bind(slug).all<DetailRow>()
-            row = results?.[0] ?? null
-          } catch (noRefError) {
-            const degraded = await degradeDetail(db, slug, noRefError)
-            row = degraded.row
-            degradedRedirectSlug = degraded.redirectSlug
-          }
-        } else {
-          const degraded = await degradeDetail(db, slug, regNoRefError)
-          row = degraded.row
-          degradedRedirectSlug = degraded.redirectSlug
-        }
-      }
-    } else {
-      const degraded = await degradeDetail(db, slug, error)
-      row = degraded.row
-      degradedRedirectSlug = degraded.redirectSlug
-    }
+    throwDatabaseMigrationRequired(error)
   }
   if (!row) {
-    return { article: null, redirectSlug: degradedRedirectSlug }
+    return { article: null, redirectSlug: null }
   }
 
   const regKind = row.reg_kind
@@ -367,10 +211,6 @@ export async function listPublicArticles(
     category,
   } = options
 
-  // Degraded: posts is retired from the public runtime — empty list.
-  if (!(await canonicalAvailable(db))) {
-    return []
-  }
 
   const conditions = discoveryConditions({ includePassword, includeHidden })
   const params: unknown[] = []
@@ -402,10 +242,6 @@ export async function countPublicArticles(
 ): Promise<number> {
   const { includePassword = false, includeHidden = false, category } = options
 
-  // Degraded: posts is retired from the public runtime — zero count.
-  if (!(await canonicalAvailable(db))) {
-    return 0
-  }
   const conditions = discoveryConditions({ includePassword, includeHidden })
   const params: unknown[] = []
   if (category && category.trim()) {
@@ -422,6 +258,7 @@ export async function countPublicArticles(
     )
     .bind(...params)
     .first<{ n: number }>()
+    .catch(throwDatabaseMigrationRequired)
   return row?.n ?? 0
 }
 
@@ -439,10 +276,6 @@ export async function searchPublicArticles(
 ): Promise<PublicArticle[]> {
   if (!query.trim()) return []
 
-  // Degraded: posts is retired from the public runtime — no search results.
-  if (!(await canonicalAvailable(db))) {
-    return []
-  }
 
   let candidates: { post_ref: number }[] = []
   try {
@@ -456,9 +289,12 @@ export async function searchPublicArticles(
       .bind(query, limit * 4)
       .all<{ post_ref: number }>()
     candidates = results ?? []
-  } catch {
-    // FTS missing/parse error → fall back to a LIKE scan is NOT canonical-safe
-    // here; return empty (search remains a rebuildable, best-effort surface).
+  } catch (error) {
+    // A missing FTS table is a migration fault; an FTS parse error stays a
+    // best-effort empty result (a LIKE scan is NOT canonical-safe here).
+    if (/no such table:/i.test(error instanceof Error ? error.message : String(error))) {
+      throwDatabaseMigrationRequired(error)
+    }
     return []
   }
   if (candidates.length === 0) return []

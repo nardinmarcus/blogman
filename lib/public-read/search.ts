@@ -4,7 +4,6 @@ import { rethrowIfDatabaseMigrationRequired } from '@/lib/database-errors'
 import {
   CANONICAL_ROW_COLUMNS,
   CANONICAL_LATEST_JOIN,
-  canonicalFactsAvailable,
   postFromCanonicalRow,
   postFromAdminRow,
   LIVE_SLUG,
@@ -47,7 +46,7 @@ async function searchCanonical(
   conditions: string[],
   audience: 'public' | 'admin',
 ): Promise<PostWithTags[]> {
-  if (!query.trim() || !(await canonicalFactsAvailable(db))) return []
+  if (!query.trim()) return []
   // FTS5 safety: a raw user query containing ':' (e.g. a title "in 2026: 12
   // steps") makes FTS5 parse "2026:" as a column filter → "no such column".
   // Quote the whole query as one phrase and escape embedded quotes, so the
@@ -77,7 +76,7 @@ async function searchCanonical(
     return results.map(audience === 'admin' ? postFromAdminRow : postFromCanonicalRow)
   } catch (error) {
     rethrowIfDatabaseMigrationRequired(error)
-    // Schema faults above remain strict; other FTS faults degrade to empty.
+    // Schema faults above remain strict; FTS query faults return empty.
     return []
   }
 }
