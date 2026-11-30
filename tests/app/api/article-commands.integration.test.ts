@@ -41,6 +41,7 @@ vi.mock('@/lib/background-jobs', () => ({
 }))
 
 import { GET, POST } from '@/app/api/article-commands/route'
+import { create as createArticle } from '@/lib/article-commands'
 
 let state: string
 const cleanup: string[] = []
@@ -279,5 +280,40 @@ describe('app/api/article-commands — real kernel + D1', { timeout: 600_000 }, 
     expect(conflict.outcome).toBe('conflict')
     expect(conflict.serverVersion).toBe(2)
     expect((await versions(articleId)).map((r) => r.version)).toEqual([1, 2])
+  })
+
+  // #288 — auto slugs used to be `${date}-${nanoid(6)}` (mixed case) while every
+  // admin lookup lowercases, so such articles could not be targeted at all.
+  it('a blank editor create gets a lowercase auto slug (#288)', async () => {
+    mocks.parseJsonBody.mockResolvedValue({ action: 'create', creationId: fresh('auto-slug'), snapshot: snapshot('', '无 slug') })
+    const created = (await (await POST({} as never)).json()) as { outcome: string; slug?: string }
+    expect(created.outcome).toBe('created')
+    expect(created.slug).toMatch(/^\d{4}-\d{2}-\d{2}-[0-9a-z]{6}$/)
+  })
+
+  it('article-level commands, GET and editor saves keep working on a legacy mixed-case slug (#288)', async () => {
+    const slug = `2026-11-30-${fresh('MiXeD').replace(/[^0-9A-Za-z]/g, '')}`
+    const created = await createArticle(createDatabase(), {
+      creationId: fresh('mixed-create'),
+      snapshot: { ...snapshot(slug, '旧文章'), description: null, category: null, tags: null, status: 'draft', password: null, is_pinned: 0, is_hidden: 0, cover_image: null, deleted_at: null, published_at: null, updated_at: null },
+    }) as { articleId: number; version: number }
+    const articleId = created.articleId
+
+    mocks.parseJsonBody.mockResolvedValue({ action: 'setPassword', slug, articleId, expectedVersion: 1, operationId: fresh('op-pw'), password: 'AB12' })
+    const pw = (await (await POST({} as never)).json()) as { outcome: string; version: number }
+    expect(pw.outcome).toBe('applied')
+    expect(pw.version).toBe(2)
+
+    const got = (await (await GET(new Request(`http://localhost/api/article-commands?slug=${encodeURIComponent(slug)}`) as never)).json()) as { articleId: number | null }
+    expect(got.articleId).toBe(articleId)
+
+    // The editor sends the slug through the route, which lowercases it; the
+    // save must keep the stored address instead of queueing a new lowercase one.
+    mocks.parseJsonBody.mockResolvedValue({ action: 'save', articleId, expectedVersion: 2, operationId: fresh('op-save'), snapshot: snapshot(slug, '旧文章 改') })
+    const saved = (await (await POST({} as never)).json()) as { outcome: string; slug?: string }
+    expect(saved.outcome).toBe('applied')
+    expect(saved.slug).toBe(slug)
+    const addresses = await query<{ slug: string }>(`SELECT slug FROM article_slug_addresses WHERE article_id = ${articleId}`)
+    expect(addresses.map(row => row.slug)).toEqual([slug])
   })
 })

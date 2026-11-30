@@ -29,8 +29,7 @@ import {
 } from '@/lib/server/route-helpers'
 import { migrationRequiredResponse } from '@/lib/database-errors'
 import { enqueueBackgroundJob, aiProcessPostOperationId } from '@/lib/background-jobs'
-import { normalizePostSlug } from '@/lib/post-utils'
-import { nanoid } from 'nanoid'
+import { autoPostSlug, normalizePostSlug } from '@/lib/post-utils'
 import { getByPostRef, latestAppliedFacts, latestVersionAuthority, listVersions } from '@/lib/repositories/articles'
 import { resolveArticleIdBySlug } from '@/lib/server/resolve-article'
 import { getSiteUrl } from '@/lib/site-config'
@@ -68,12 +67,6 @@ function coerceSnapshot(raw: unknown): ArticleCommandSnapshot {
     published_at: typeof p.published_at === 'number' ? p.published_at : null,
     updated_at: null,
   }
-}
-
-/** Same auto-slug shape as the legacy POST /api/posts (date + nanoid suffix). */
-function autoSlug(): string {
-  const date = new Date().toISOString().split('T')[0]
-  return `${date}-${nanoid(6)}`
 }
 
 /** Out-of-transaction projections: cache + background index jobs, best-effort. */
@@ -291,7 +284,7 @@ export async function POST(req: NextRequest) {
       if (!creationId) return jsonError('create: creationId 不能为空', 400)
       const snapshot = coerceSnapshot(payload.snapshot)
       // The kernel requires a slug; a blank editor auto-assigns one (as legacy POST did).
-      if (!snapshot.slug) snapshot.slug = autoSlug()
+      if (!snapshot.slug) snapshot.slug = autoPostSlug()
       const result = await create(db, { creationId, snapshot, projections })
       return jsonOk(await attachFacts(db, result))
     }
@@ -377,7 +370,7 @@ export async function GET(req: NextRequest) {
         .first<{ id: number; post_ref: number }>()
     } else if (slug) {
       // Slug resolution through the address registry (ADR 0009).
-      const resolvedId = await resolveArticleIdBySlug(db, normalizePostSlug(slug))
+      const resolvedId = await resolveArticleIdBySlug(db, slug)
       if (resolvedId) {
         article = await db
           .prepare('SELECT id, post_ref FROM articles WHERE id = ?')
