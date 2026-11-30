@@ -1,15 +1,10 @@
 /**
- * L4 — degraded public read when canonical tables are absent (issue #69).
+ * L4 — public read on a ledger-only DB (issues #69, #279).
  *
- * posts is RETIRED from the public runtime: when the canonical fact tables
- * (formal_publications / article_versions) are absent — e.g. a pre-migration /
- * ledger-only DB, or after the posts tables were dropped under gate+backup —
- * every public read path must DEGRADE (empty / unresolvable / zero) and must
- * NEVER fall back to the legacy `posts` projection.
- *
- * This is the regression guard for request-db-readonly: the site header reads
- * canonical public categories, and getSiteHeaderData must keep working (return
- * an empty category set) on a ledger-only DB.
+ * posts is RETIRED from the public runtime, and a database without the
+ * canonical fact tables is a migration fault rather than an empty site: every
+ * public read path surfaces DATABASE_MIGRATION_REQUIRED (HTTP 503 at the
+ * routes) and NEVER falls back to the legacy `posts` projection.
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -24,7 +19,7 @@ let state = ''
 const cleanup: string[] = []
 
 beforeAll(async () => {
-  state = mkdtempSync(join(tmpdir(), 'blogman-b69-public-read-degraded-'))
+  state = mkdtempSync(join(tmpdir(), 'blogman-b69-public-read-ledger-only-'))
   cleanup.push(state)
   await bootstrapState(state, { ledgerOnly: true })
 }, 300_000)
@@ -34,41 +29,24 @@ afterAll(async () => {
   for (const dir of cleanup) rmSync(dir, { recursive: true, force: true })
 })
 
-describe('lib/public-read — degraded (no posts fallback) on a ledger-only DB', { timeout: 600_000 }, () => {
-  it('canonical tables absent → detail/list/search/count degrade to empty, never read posts', async () => {
-    // ledger-only DB: no formal_publications / slug-address / lifecycle tables,
-    // but a legacy posts row exists — it must NOT surface through the readers.
+async function expectMigrationRequired(read: Promise<unknown>): Promise<void> {
+  await expect(read).rejects.toMatchObject({ code: 'DATABASE_MIGRATION_REQUIRED' })
+}
+
+describe('lib/public-read — ledger-only DB requires migration (no posts fallback)', { timeout: 600_000 }, () => {
+  it('canonical tables absent → detail/list/count/search/categories surface migration required', async () => {
+    // A legacy posts row exists on the ledger-only DB; no reader may surface it.
     await query(
       `INSERT INTO posts (slug, title, content, html, description, category, tags, status, is_pinned, is_hidden, published_at)
        VALUES ('legacy_ro', 'Legacy Readonly', 'legacy body', '<p>legacy body</p>', 'desc', 'AI', '["x"]', 'published', 0, 0, 1700000000)`,
     )
     await query(`INSERT OR IGNORE INTO categories (name, slug) VALUES ('AI', 'ai')`)
 
-    // detail degrades: unknown address, no legacy read
-    const resolved = await resolvePublicArticle(createDatabase(), 'legacy_ro')
-    expect(resolved.redirectSlug).toBeNull()
-    expect(resolved.article).toBeNull()
-
-    // list / count degrade to empty / zero
-    expect(await listPublicArticles(createDatabase())).toEqual([])
-    expect(await countPublicArticles(createDatabase())).toBe(0)
-
-    // search degrades to empty (no `posts` / posts_fts fallback)
-    expect(await searchPublicArticles(createDatabase(), 'legacy')).toEqual([])
-
-    // public categories degrade to empty (the request-db-readonly regression)
-    const cats = await getPublicCategories(createDatabase())
-    expect(cats.some((c) => c.name === 'AI')).toBe(false)
+    await expectMigrationRequired(resolvePublicArticle(createDatabase(), 'legacy_ro'))
+    await expectMigrationRequired(listPublicArticles(createDatabase()))
+    await expectMigrationRequired(countPublicArticles(createDatabase()))
+    await expectMigrationRequired(searchPublicArticles(createDatabase(), 'legacy'))
+    await expectMigrationRequired(searchPosts(createDatabase(), 'legacy', 20))
+    await expectMigrationRequired(getPublicCategories(createDatabase()))
   })
-
-  it('searchPosts degrades: ledger-only DB returns zero results (posts retired)', async () => {
-    const hits = await searchPosts(createDatabase(), 'legacy', 20)
-    expect(hits).toEqual([])
-  })
-
-  it('unavailable canonical categories do not require a settings table', async () => {
-    await query('DROP TABLE site_settings')
-    expect(await getPublicCategories(createDatabase())).toEqual([])
-  })
-
 })

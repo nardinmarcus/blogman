@@ -7,13 +7,13 @@ These implementation boundaries use the language in [CONTEXT.md](../CONTEXT.md) 
 The `lib/public-read` module owns public selection and materialization from Canonical Facts. Its interface separates public discovery from the management compatibility adapter:
 
 - Formal snapshots supply body, HTML, title, description, tags and cover. Latest snapshots supply management fields such as category, password, hidden, pinned and deletion state; lifecycle remains a formal-publication fact.
-- Public addresses resolve through the Slug Address Registry, with the existing formal-slug fallback when registry data is unavailable.
+- Public addresses resolve through the Slug Address Registry, with a formal-slug fallback for a formal publication that has no registry row. The registry table itself is required schema.
 - Discovery visibility is not direct-address visibility: hidden articles remain directly addressable; password gates and historical redirects retain their own contracts.
 - `canon.ts` owns shared fact selection/materialization; `search.ts`, `categories.ts` and `related.ts` apply the relevant discovery policy. Callers retain ranking, vector order and presentation.
 - Admin search deliberately retains `postFromAdminRow`: latest display metadata and latest snapshot slug with formal-slug fallback. It is not interchangeable with the public interface.
-- Missing-schema degradation, propagation of unrelated failures, query budgets, request-scoped caching and streaming remain distinct tested contracts. The Compat Projection is not a fallback authority.
+- A missing canonical table is a migration fault: public readers surface `DATABASE_MIGRATION_REQUIRED` (HTTP 503 at the routes) instead of degrading to an empty or partial view, and no request probes the schema. Propagation of unrelated failures, query budgets, request-scoped caching and streaming remain distinct tested contracts. The Compat Projection is not a fallback authority.
 
-The depth comes from owning these decisions, not from adding another forwarding function. Verification crosses the interface in `tests/lib/public-read/`, including canonical search, category/related fallback and registry-missing cases.
+The depth comes from owning these decisions, not from adding another forwarding function. Verification crosses the interface in `tests/lib/public-read/`, including canonical search, category/related fallback and migration-required cases.
 
 ## Configured navigation
 

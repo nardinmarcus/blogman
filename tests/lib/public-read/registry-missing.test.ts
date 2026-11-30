@@ -1,17 +1,10 @@
 /**
- * #244 regression — slug-address registry table missing.
+ * #279 — a database missing any canonical fact table is a migration fault.
  *
- * When canonical formal/identity facts exist but individual fact tables are
- * absent (pre-DDL DB), the detail resolver must DEGRADE exactly like the
- * base implementation did (per-read silent catches):
- *
- *   - `article_slug_addresses` missing → formal-slug fallback, article live;
- *   - `articles` missing             → post_ref degrades to 0, article live;
- *   - `article_versions` missing     → article NOT observable (null, no body);
- *   - `formal_publications` missing  → unresolvable (null).
- *
- * Any OTHER DB failure must propagate — never swallowed to fake a pass.
- * Normal-path budget is unaffected (≤2 SELECTs, query-budget.test.ts).
+ * The public read module no longer degrades per missing table (the #244
+ * formal-slug / post_ref-0 / unobservable fallbacks are retired): every
+ * public reader surfaces DATABASE_MIGRATION_REQUIRED, which routes map to
+ * HTTP 503. It never fabricates an empty or partial public view.
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -91,57 +84,27 @@ async function createFormal(s = slug()): Promise<string> {
   return s
 }
 
-describe('lib/public-read — #244 missing-fact-table degradation', { timeout: 600_000 }, () => {
-  // ALL fixtures are created while every fact table is still present; the
+async function expectMigrationRequired(read: Promise<unknown>): Promise<void> {
+  await expect(read).rejects.toMatchObject({ code: 'DATABASE_MIGRATION_REQUIRED' })
+}
+
+describe('lib/public-read — #279 missing fact table → migration required', { timeout: 600_000 }, () => {
+  // The fixture is created while every fact table is still present; the
   // tables are then dropped one by one across the sequential cases below.
   let s1 = ''
-  let s2 = ''
-  let s3 = ''
 
-  it('fixture: three formal articles + address backfill', async () => {
+  it('fixture: a formal article resolves while the schema is complete', async () => {
     s1 = await createFormal()
-    s2 = await createFormal()
-    s3 = await createFormal()
-    expect(
-      (await resolvePublicArticle(createDatabase(), s1)).article?.live,
-    ).toBe(true)
+    expect((await resolvePublicArticle(createDatabase(), s1)).article?.live).toBe(true)
   })
 
-  it('registry 表缺失 → formal-slug fallback 仍返回 live 文章', async () => {
-    await query('DROP TABLE article_slug_addresses')
-    const resolved = await resolvePublicArticle(createDatabase(), s1)
-    expect(resolved.redirectSlug).toBeNull()
-    expect(resolved.article).toBeTruthy()
-    expect(resolved.article!.live).toBe(true)
-    expect(resolved.article!.slug).toBe(s1)
-    expect(resolved.article!.title).toBe('无表标题')
-    expect(resolved.article!.content).toContain('无表正文')
-    expect((await listPublicArticles(createDatabase())).map((p) => p.slug)).toContain(s1)
-    expect((await searchPublicPosts(createDatabase(), '无表标题')).map((p) => p.slug)).toContain(s1)
-    expect((await recallPublicPosts(createDatabase(), [s1])).map((p) => p.slug)).toEqual([s1])
-  })
-
-  it('缺 articles 表 → post_ref 降为 0，文章仍 live（base 语义）', async () => {
-    await query('DROP TABLE articles')
-    const resolved = await resolvePublicArticle(createDatabase(), s3)
-    expect(resolved.redirectSlug).toBeNull()
-    expect(resolved.article).toBeTruthy()
-    expect(resolved.article!.live).toBe(true)
-    expect(resolved.article!.slug).toBe(s3)
-    expect(resolved.article!.id).toBe(0)
-  })
-
-  it('缺 article_versions 表 → article 不可观察（base 语义 null，无正文）', async () => {
-    await query('DROP TABLE article_versions')
-    const resolved = await resolvePublicArticle(createDatabase(), s2)
-    expect(resolved.article).toBeNull()
-    expect(resolved.redirectSlug).toBeNull()
-  })
-
-  it('缺 formal_publications 表 → 完全不可解析', async () => {
-    await query('DROP TABLE formal_publications')
-    const resolved = await resolvePublicArticle(createDatabase(), 'whatever')
-    expect(resolved.article).toBeNull()
-    expect(resolved.redirectSlug).toBeNull()
-  })
+  for (const table of ['article_slug_addresses', 'articles', 'article_versions', 'formal_publications']) {
+    it(`缺 ${table} 表 → 公开读取一律 DATABASE_MIGRATION_REQUIRED`, async () => {
+      await query(`DROP TABLE ${table}`)
+      await expectMigrationRequired(resolvePublicArticle(createDatabase(), s1))
+      await expectMigrationRequired(listPublicArticles(createDatabase()))
+      await expectMigrationRequired(searchPublicPosts(createDatabase(), '无表标题'))
+      await expectMigrationRequired(recallPublicPosts(createDatabase(), [s1]))
+    })
+  }
 })

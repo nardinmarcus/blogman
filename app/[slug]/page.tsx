@@ -118,7 +118,7 @@ export default async function PostPage({
   // allSettled attaches the rejection handler immediately (no unhandled
   // rejection); a header failure is re-thrown VERBATIM after the article
   // gates — parallelization must not downgrade real DB faults to an empty
-  // navigation. Missing-schema degradation stays inside getSiteHeaderData.
+  // navigation. getSiteHeaderData itself rethrows migration-required faults.
   const headerSettled = Promise.allSettled([getSiteHeaderData(db)])
   const resolved = await getPublicArticleForRequest(db, slug).catch((error) => {
     rethrowIfDatabaseMigrationRequired(error)

@@ -1,5 +1,5 @@
-import { cache } from 'react'
 import type { Database } from '@/lib/repositories/schema'
+import { throwDatabaseMigrationRequired } from '@/lib/database-errors'
 import type { PostWithTags } from '@/lib/repositories/types'
 import type { PublicArticle } from './types'
 
@@ -20,44 +20,6 @@ export interface CanonicalPublicRow {
   snapshot_json: string
   /** The LATEST version snapshot — management fields read from it (ADR 0007). */
   latest_snapshot_json?: string | null
-}
-
-/**
- * STRICT canonical-facts probe: rethrows migration-required DB faults (the
- * site header / categories contract relies on it) while a merely MISSING
- * table degrades to `false`. The ONLY sqlite_master probe — the lenient
- * variant below and every canonical read path share this one cached read.
- */
-export const canonicalFactsAvailableStrictForRequest = cache(async (db: Database): Promise<boolean> => {
-  try {
-    const row = await db
-      .prepare(
-        `SELECT name FROM sqlite_master WHERE type='table' AND name='formal_publications'`,
-      )
-      .first<{ name: string }>()
-    return Boolean(row)
-  } catch (error) {
-    const { rethrowIfDatabaseMigrationRequired } = await import('@/lib/database-errors')
-    rethrowIfDatabaseMigrationRequired(error)
-    return false
-  }
-})
-
-/**
- * LENIENT canonical-facts probe — the historical swallow semantics of this
- * module (any error → `false`, degrade rather than 500). Shares the strict
- * probe's single per-request sqlite_master read.
- */
-export async function canonicalFactsAvailableForRequest(db: Database): Promise<boolean> {
-  try {
-    return await canonicalFactsAvailableStrictForRequest(db)
-  } catch {
-    return false
-  }
-}
-
-export async function canonicalFactsAvailable(db: Database): Promise<boolean> {
-  return canonicalFactsAvailableForRequest(db)
 }
 
 /** Parse a frozen snapshot into its full record + metadata `fields` block. */
@@ -190,12 +152,11 @@ export function articleFromCanonicalRow(row: CanonicalPublicRow): PublicArticle 
   }
 }
 
-/** Preserve pre-registry reads without adding a normal-path schema probe. */
+/** Canonical row read; a missing canonical table surfaces DATABASE_MIGRATION_REQUIRED. */
 export async function readCanonicalRows(db: Database, sql: string, params: unknown[]): Promise<CanonicalPublicRow[]> {
   try {
     return (await db.prepare(sql).bind(...params).all<CanonicalPublicRow>()).results ?? []
   } catch (error) {
-    if (!(error instanceof Error) || !/no such table:? article_slug_addresses(?![\w])/i.test(error.message)) throw error
-    return (await db.prepare(sql.replaceAll(LIVE_SLUG, 'f.slug')).bind(...params).all<CanonicalPublicRow>()).results ?? []
+    throwDatabaseMigrationRequired(error)
   }
 }

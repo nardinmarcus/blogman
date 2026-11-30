@@ -25,8 +25,6 @@ import { renderToPipeableStream } from 'next/dist/compiled/react-server-dom-webp
 import {
   getPublicArticleForRequest,
   getPublicSettingForRequest,
-  canonicalFactsAvailableForRequest,
-  canonicalFactsAvailableStrictForRequest,
 } from '../../lib/public-request-data.ts'
 import { getSiteHeaderData } from '../../lib/site.ts'
 
@@ -53,7 +51,7 @@ function detailRow(title) {
   }
 }
 
-/** Minimal counting DB stub: schema probe present + one mutable detail row. */
+/** Minimal counting DB stub: one mutable detail row; counts any schema probe. */
 function makeCountingDb(initialTitle) {
   const selects = []
   let row = detailRow(initialTitle)
@@ -93,7 +91,7 @@ async function renderOnce(db, expectedTitle, extraDb) {
     // Mirrors the REAL production request chain (#244): root layout settings
     // (custom_js/body_font/default_theme) + site header (nav_links,
     // default_theme, categories incl. category_order probe) + metadata/page
-    // article resolution + related/search canonical probes — ONE render.
+    // article resolution — ONE render.
     const calls = [
       getPublicArticleForRequest(db, SLUG),
       getPublicArticleForRequest(db, SLUG),
@@ -103,8 +101,6 @@ async function renderOnce(db, expectedTitle, extraDb) {
       getPublicSettingForRequest(db, 'nav_links'),
       getSiteHeaderData(db),
       getPublicArticleForRequest(db, SLUG),
-      canonicalFactsAvailableForRequest(db),
-      canonicalFactsAvailableStrictForRequest(db),
     ]
     // A different DB binding in the SAME render must resolve independently.
     const extraCall = extraDb ? getPublicArticleForRequest(extraDb, SLUG) : null
@@ -161,8 +157,8 @@ try {
   const render1Selects = await renderOnce(db, '你好', dbB)
   const dbBSelects = dbB.selects.length
 
-  // Slice 4: within render 1 the settings read and the canonical probe were
-  // each executed exactly once despite multiple callers.
+  // Slice 4: within render 1 the settings read was executed exactly once
+  // despite multiple callers, and no schema probe runs at all.
   const render1SettingSelects = db.countByPattern('site_settings')
   const render1ProbeSelects = db.countByPattern('sqlite_master')
 

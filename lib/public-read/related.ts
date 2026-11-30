@@ -2,7 +2,6 @@ import type { PostWithTags } from '@/lib/repositories/types'
 import {
   CANONICAL_ROW_COLUMNS,
   CANONICAL_LATEST_JOIN,
-  canonicalFactsAvailable,
   postFromCanonicalRow,
   discoveryConditions,
   readCanonicalRows,
@@ -15,10 +14,6 @@ export async function recallPublicPosts(db: D1Database, slugs: string[]): Promis
   const placeholders = slugs.map(() => '?').join(', ')
   const order = new Map(slugs.map((slug, index) => [slug, index]))
 
-  if (!(await canonicalFactsAvailable(db))) {
-    // posts is retired from the public runtime — degraded empty.
-    return []
-  }
 
   const results = await readCanonicalRows(
     db,
@@ -39,10 +34,6 @@ export async function recallPublicPosts(db: D1Database, slugs: string[]): Promis
 
 /** Recent public articles (exclude one slug), read from canonical facts. */
 export async function recentPublicPosts(db: D1Database, excludeSlug: string, limit: number): Promise<PostWithTags[]> {
-  if (!(await canonicalFactsAvailable(db))) {
-    // posts is retired from the public runtime — degraded empty.
-    return []
-  }
 
   const results = await readCanonicalRows(
     db,
@@ -63,7 +54,6 @@ export async function recentPublicPosts(db: D1Database, excludeSlug: string, lim
 
 /** Indexing is public discovery too; callers need only handle absence. */
 export async function getIndexablePublicPost(db: D1Database, postId: number): Promise<PostWithTags | null> {
-  if (!(await canonicalFactsAvailable(db))) return null
   const rows = await readCanonicalRows(
     db,
     `SELECT ${CANONICAL_ROW_COLUMNS}

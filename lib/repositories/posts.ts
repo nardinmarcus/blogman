@@ -43,15 +43,10 @@ const LIST_SOURCE = `
    AND v.version = (SELECT MAX(version) FROM article_versions WHERE article_id = a.id)
   LEFT JOIN formal_publications f ON f.article_id = a.id`
 
-const LIST_SOURCE_NO_FORMAL = `
-  FROM articles a
-  JOIN article_versions v ON v.article_id = a.id
-   AND v.version = (SELECT MAX(version) FROM article_versions WHERE article_id = a.id)`
-
-const listFields = (withFormal: boolean) => `
+const LIST_FIELDS = `
   a.post_ref,
   COALESCE(json_extract(v.snapshot_json, '$.fields.slug'), a.slug) AS slug,
-  ${withFormal ? 'f.lifecycle' : 'NULL'} AS lifecycle,
+  f.lifecycle AS lifecycle,
   json_extract(v.snapshot_json, '$.fields.title') AS title,
   json_extract(v.snapshot_json, '$.fields.description') AS description,
   json_extract(v.snapshot_json, '$.fields.category') AS category,
@@ -100,18 +95,6 @@ async function classified<T>(promise: Promise<T>): Promise<T> {
   }
 }
 
-/** True when the formal_publications surface exists on this DB. */
-async function formalAvailable(db: Database): Promise<boolean> {
-  try {
-    const row = await db
-      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='formal_publications'")
-      .first<{ name: string }>()
-    return Boolean(row)
-  } catch {
-    return false
-  }
-}
-
 function toPost(row: CanonicalListRow): PostWithTags {
   const deletedAt = (row.deleted_at as number | null) ?? null
   return {
@@ -154,12 +137,11 @@ export async function getPosts(
     conditions.push("authoring_status <> 'draft'")
   }
   const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
-  const source = (await formalAvailable(db)) ? LIST_SOURCE : LIST_SOURCE_NO_FORMAL
 
   const { results } = await classified(db
     .prepare(
-      `SELECT * FROM (SELECT ${listFields(source === LIST_SOURCE)}
-       ${source}
+      `SELECT * FROM (SELECT ${LIST_FIELDS}
+       ${LIST_SOURCE}
        ${where})
        ORDER BY is_pinned DESC, published_at DESC
        LIMIT ? OFFSET ?`,
@@ -178,11 +160,10 @@ export async function getPostBySlug(
   // Address resolution through the permanent registry (ADR 0009): any kind
   // matches (admin/editor need drafts and candidates too); fall back to the
   // identity slug for pre-registry rows.
-  const source = (await formalAvailable(db)) ? LIST_SOURCE : LIST_SOURCE_NO_FORMAL
   const { results } = await classified(db
     .prepare(
-      `SELECT ${listFields(source === LIST_SOURCE)}
-       ${source}
+      `SELECT ${LIST_FIELDS}
+       ${LIST_SOURCE}
        WHERE a.id = (
          SELECT article_id FROM article_slug_addresses WHERE slug = ?
            UNION ALL

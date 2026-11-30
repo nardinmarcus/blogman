@@ -99,4 +99,3 @@ export function getPublicArticleForRequest(db: Database, slug: string): Promise<
   return resolution
 }
 
-export { canonicalFactsAvailableForRequest, canonicalFactsAvailableStrictForRequest } from '@/lib/public-read/canon'
