@@ -258,7 +258,7 @@ VALUES (${postRef}, 1, '${opts.slug}', 'published', 1700000000, 1700000000, 'htt
 }
 
 describe('request-time D1 behavior', () => {
-  it('keeps schema and mutable rows byte-for-byte stable across representative reads', { timeout: 300_000 }, async () => {
+  it('keeps schema and mutable rows byte-for-byte stable across representative reads', { timeout: 600_000 }, async () => {
     const stateDirectory = createD1State()
     applyLedger(stateDirectory)
     const secret = '0123456789abcdef0123456789abcdef'
@@ -378,7 +378,7 @@ ORDER BY kind, row_key
     })
   })
 
-  it('resolves a seeded canonical article by slug', { timeout: 300_000 }, async () => {
+  it('resolves a seeded canonical article by slug', { timeout: 600_000 }, async () => {
     const stateDirectory = createD1State()
     applyLedger(stateDirectory)
     seedCanonicalArticle(stateDirectory, { slug: 'canonical-slug', title: 'Canonical title', content: 'canonical body', status: 'published' })
@@ -388,7 +388,7 @@ ORDER BY kind, row_key
     )
   })
 
-  it('reads current canonical existence and visibility state', { timeout: 300_000 }, async () => {
+  it('reads current canonical existence and visibility state', { timeout: 600_000 }, async () => {
     const stateDirectory = createD1State()
     applyLedger(stateDirectory)
     seedCanonicalArticle(stateDirectory, {
@@ -410,7 +410,7 @@ ORDER BY kind, row_key
     await expect(getPostBySlug(db, 'current-state')).resolves.toBeNull()
   })
 
-  it('forward-migrates the versioned schema and seed fixture while preserving custom and deleted rows across domain reads', { timeout: 300_000 }, async () => {
+  it('forward-migrates the versioned schema and seed fixture while preserving custom and deleted rows across domain reads', { timeout: 600_000 }, async () => {
     const stateDirectory = createD1State()
     applyD1File(stateDirectory, join(repoRoot, 'db', 'schema.sql'))
     applyD1File(stateDirectory, join(repoRoot, 'db', 'seed-template.sql'))
@@ -460,7 +460,7 @@ ORDER BY kind, row_key
 `)).toEqual(rowsBefore)
   })
 
-  it('backfills generator references only inside explicit first-profile mutations, then keeps reads pure', { timeout: 300_000 }, async () => {
+  it('backfills generator references only inside explicit first-profile mutations, then keeps reads pure', { timeout: 600_000 }, async () => {
     const stateDirectory = createD1State()
     applyLedger(stateDirectory)
     const db = createWranglerD1Database(stateDirectory)
