@@ -206,6 +206,34 @@ describe('mobile-publish — revision promote (#34 kernel)', { timeout: 600_000 
     expect(formal?.version).toBe(2)
   })
 
+  it('a revision stays confirmable when the article version counter differs from the revision number (#289)', async () => {
+    // Real editor flow: autosaves before the first publish move the article to v2.
+    const { articleId, slug } = await createDraftArticle(fresh('m-r-counter'), '计数标题', '# 计数正文')
+    const second = await save(createDatabase(), {
+      articleId,
+      expectedVersion: 1,
+      operationId: freshOp('m-r-counter-v2'),
+      snapshot: { ...(await editedSnapshot(slug)), status: 'draft', published_at: null },
+    })
+    expect(second.outcome).toBe('applied')
+    expect((await confirm(articleId, 2, 'first')).outcome).toBe('delivered')
+
+    // The first edit after publishing opens revision 1 while the article is at v2.
+    const edited = await save(createDatabase(), {
+      articleId,
+      expectedVersion: 2,
+      operationId: freshOp('m-r-counter-edit'),
+      snapshot: { ...(await editedSnapshot(slug)), title: '上线后的修订' },
+    })
+    expect(edited.outcome).toBe('applied')
+
+    const confirmation = await getMobilePublishConfirmation(createDatabase(), articleId)
+    expect(confirmation?.path).toBe('revision')
+    expect(confirmation?.exactVersion).toBe(1)
+    expect(confirmation?.blockers.saved).toBe(true)
+    expect(confirmation?.canConfirm).toBe(true)
+  })
+
   it('re-promoting the same revision replays (single promotion event)', async () => {
     const article = await createFormalArticle(fresh('m-r2'))
     await save(createDatabase(), {

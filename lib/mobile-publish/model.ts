@@ -101,6 +101,13 @@ export const CONFIRM_BLOCKER_LABELS: Record<keyof MobileConfirmationBlockers, st
   content: '标题或正文仍为空，无法公开。',
 }
 
+/** What a passing check says; the failure copy above reads wrong next to a tick. */
+export const CONFIRM_CHECK_PASS_LABELS: Record<keyof MobileConfirmationBlockers, string> = {
+  saved: '确认的是最新保存的版本',
+  lifecycle: '文章未删除或停用',
+  content: '标题和正文都已填写',
+}
+
 /**
  * Compute the confirmation blockers the mobile full page must satisfy before
  * the single result-type button is enabled. `saved` fails the moment the

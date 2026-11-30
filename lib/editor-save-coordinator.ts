@@ -130,6 +130,12 @@ export interface SaveCoordinatorOptions {
   getContent: () => EditorSnapshotContent
   /** Called when a brand-new create returns a server-assigned slug the editor has not authored. */
   onAppliedSlug?: (slug: string) => void
+  /**
+   * Called once when this new-post session gains its server identity. The
+   * editor must retire the stored creation key then: a later blank editor that
+   * reused it would get this article back as `existing` and overwrite it.
+   */
+  onIdentityCreated?: (articleId: number) => void
   transport: CommandTransport
   draftStore: LocalDraftStore
   onStateChange: (state: CoordinatorState) => void
@@ -339,7 +345,7 @@ export class EditorSaveCoordinator {
     status: 'draft' | 'published'
     password?: string | null
     isHidden?: number
-  }): Promise<{ ok: boolean; error?: 'conflict' | 'status-conflict' | 'network' }> {
+  }): Promise<{ ok: boolean; articleId?: number; error?: 'conflict' | 'status-conflict' | 'network' }> {
     if (this.state.status === 'conflict') return { ok: false, error: 'conflict' }
 
     // Apply the field intent (password / isHidden are content-level facts).
@@ -351,7 +357,7 @@ export class EditorSaveCoordinator {
       return { ok: false, error: this.state.conflict !== null ? 'conflict' : 'network' }
     }
 
-    if (this.state.applied.status === target.status) return { ok: true }
+    if (this.state.applied.status === target.status) return { ok: true, articleId: this.state.articleId ?? undefined }
 
     const res = await this.opts.transport.publishTemp({
       articleId: this.state.articleId as number,
@@ -367,7 +373,7 @@ export class EditorSaveCoordinator {
       this.confirmedApplied = { ...this.state.applied }
       this.confirmedVersion = res.version
       this.setStateSaved()
-      return { ok: true }
+      return { ok: true, articleId: this.state.articleId ?? undefined }
     }
     if (res.outcome === 'conflict') {
       this.enterConflict(res)
@@ -460,7 +466,7 @@ export class EditorSaveCoordinator {
     status: 'draft' | 'published'
     password?: string | null
     isHidden?: number
-  }): Promise<{ ok: boolean; slug?: string; error?: string }> {
+  }): Promise<{ ok: boolean; slug?: string; articleId?: number; error?: string }> {
     if (this.state.status === 'conflict') return { ok: false, error: '请先处理冲突' }
     if (target.password !== undefined) this.state.applied.password = target.password
     if (target.isHidden !== undefined) this.state.applied.isHidden = target.isHidden
@@ -470,7 +476,7 @@ export class EditorSaveCoordinator {
     if (!saved) {
       return { ok: false, error: this.state.conflict !== null ? '请先处理冲突' : '保存失败，请重试' }
     }
-    return { ok: true, slug: this.lastConfirmedSlug ?? undefined }
+    return { ok: true, slug: this.lastConfirmedSlug ?? undefined, articleId: this.state.articleId ?? undefined }
   }
 
   /** Reset to a brand-new blank post (after finishing / clearing the editor). */
@@ -726,7 +732,10 @@ export class EditorSaveCoordinator {
     this.confirmedApplied = { ...this.state.applied }
 
     // Migrate the draft slot when a new-post session gains its server identity.
-    if (createdIdentity) this.opts.draftStore.remove(newDraftKey(this.creationId))
+    if (createdIdentity) {
+      this.opts.draftStore.remove(newDraftKey(this.creationId))
+      if (this.state.articleId !== null) this.opts.onIdentityCreated?.(this.state.articleId)
+    }
     this.clearDraftIfMatches(appliedSnapshot)
 
     if (this.currentOperation && this.currentOperation.operationId === operationId) {
