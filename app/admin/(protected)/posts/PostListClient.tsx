@@ -84,7 +84,7 @@ export function PostListClient({
             type="button"
             onClick={applyBatch}
             disabled={applying}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--editor-accent)] px-3 py-2 text-sm font-semibold text-white transition hover:brightness-105 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--editor-accent)] px-3 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:opacity-50"
           >
             {applying ? '应用中...' : '应用分类'}
           </button>

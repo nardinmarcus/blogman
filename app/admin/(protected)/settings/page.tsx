@@ -36,7 +36,7 @@ export default async function SettingsPage() {
           站点设置
         </h1>
         <p className="flex items-center gap-2 text-sm text-[var(--editor-muted)]">
-          <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
           所有更改自动保存，可撤销
         </p>
       </div>

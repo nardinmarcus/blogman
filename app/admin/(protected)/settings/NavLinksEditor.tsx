@@ -102,7 +102,7 @@ export function NavLinksEditor({ value, onChange }: Props) {
           </label>
           <button onClick={() => moveUp(idx)} disabled={idx === 0} aria-label="上移" className={`${btnCls} bg-[var(--editor-soft)] text-[var(--editor-muted)] hover:text-[var(--editor-ink)] disabled:opacity-30`}>↑</button>
           <button onClick={() => moveDown(idx)} disabled={idx === links.length - 1} aria-label="下移" className={`${btnCls} bg-[var(--editor-soft)] text-[var(--editor-muted)] hover:text-[var(--editor-ink)] disabled:opacity-30`}>↓</button>
-          <button onClick={() => setDeleteIndex(idx)} className={`${btnCls} text-red-500 hover:bg-rose-500/10`}>删除</button>
+          <button onClick={() => setDeleteIndex(idx)} className={`${btnCls} text-danger hover:bg-danger/10`}>删除</button>
         </div>
       ))}
 

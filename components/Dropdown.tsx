@@ -18,6 +18,8 @@ interface DropdownProps {
   className?: string
   disabled?: boolean
   menuPlacement?: 'top' | 'bottom'
+  /** Lets a <label htmlFor> name the trigger button. */
+  id?: string
 }
 
 export function Dropdown({
@@ -28,6 +30,7 @@ export function Dropdown({
   className = '',
   disabled = false,
   menuPlacement = 'bottom',
+  id,
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -83,6 +86,7 @@ export function Dropdown({
     <div ref={dropdownRef} className={`relative ${className}`}>
       {/* 触发按钮 */}
       <button
+        id={id}
         type="button"
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}

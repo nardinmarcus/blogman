@@ -1,7 +1,8 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Dropdown } from '@/components/Dropdown'
+import { Dialog, DialogTitle } from '@/components/Dialog'
 
 export interface BaseProviderProfile {
   id: number
@@ -144,7 +145,7 @@ export function ProviderListTable<T extends BaseProviderProfile>({
                 <button
                   type="button"
                   onClick={() => onDelete(profile)}
-                  className="ml-2 text-xs text-rose-500 hover:underline"
+                  className="ml-2 text-xs text-danger hover:underline"
                 >
                   删除
                 </button>
@@ -173,18 +174,13 @@ interface ProviderDialogProps {
 
 export function ProviderDialog({ title, onClose, headerAction, children }: ProviderDialogProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={onClose}>
-      <div
-        className="mx-4 w-full max-w-2xl rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-6 shadow-xl"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-[var(--editor-ink)]">{title}</h3>
-          {headerAction}
-        </div>
-        {children}
+    <Dialog open onClose={onClose} size="lg" className="p-6">
+      <div className="mb-4 flex items-center justify-between">
+        <DialogTitle>{title}</DialogTitle>
+        {headerAction}
       </div>
-    </div>
+      {children}
+    </Dialog>
   )
 }
 
@@ -204,50 +200,47 @@ export function ProviderTemplateModal({
   onSelect,
 }: ProviderTemplateModalProps) {
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30" onClick={onClose}>
-      <div
-        className="mx-4 flex max-h-[80vh] w-full max-w-xl flex-col rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-6 shadow-xl"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <h3 className="mb-4 text-lg font-semibold text-[var(--editor-ink)]">快捷模板</h3>
-        <div className="space-y-4 overflow-y-auto pr-1">
-          {groups.map((group) => (
-            <div key={group.category}>
-              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--editor-muted)]">
-                {group.category}
-              </div>
-              <div className="space-y-2">
-                {group.presets.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => onSelect(preset.id)}
-                    className="w-full rounded-lg border border-[var(--editor-line)] px-4 py-3 text-left hover:bg-[var(--editor-soft)]"
-                  >
-                    <div className="text-sm font-semibold text-[var(--editor-ink)]">
-                      {preset.name}
-                      {preset.recommended ? (
-                        <span className="ml-2 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-600">推荐</span>
-                      ) : null}
-                    </div>
-                    <div className="mt-1 text-xs text-[var(--editor-muted)]">{preset.description}</div>
-                    <div className="mt-1 text-xs text-[var(--editor-muted)]">{preset.defaultModel}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() => onSelect('custom')}
-            className="w-full rounded-lg border border-dashed border-[var(--editor-line)] px-4 py-3 text-left hover:bg-[var(--editor-soft)]"
-          >
-            <div className="text-sm font-semibold text-[var(--editor-ink)]">{customOptionLabel}</div>
-            <div className="mt-1 text-xs text-[var(--editor-muted)]">{customOptionDescription}</div>
-          </button>
-        </div>
+    <Dialog open onClose={onClose} size="lg" className="flex max-h-[80vh] flex-col p-6">
+      <div className="mb-4">
+        <DialogTitle>快捷模板</DialogTitle>
       </div>
-    </div>
+      <div className="space-y-4 overflow-y-auto pr-1">
+        {groups.map((group) => (
+          <div key={group.category}>
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--editor-muted)]">
+              {group.category}
+            </div>
+            <div className="space-y-2">
+              {group.presets.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => onSelect(preset.id)}
+                  className="w-full rounded-lg border border-[var(--editor-line)] px-4 py-3 text-left hover:bg-[var(--editor-soft)]"
+                >
+                  <div className="text-sm font-semibold text-[var(--editor-ink)]">
+                    {preset.name}
+                    {preset.recommended ? (
+                      <span className="ml-2 rounded bg-success/10 px-1.5 py-0.5 text-[10px] text-success">推荐</span>
+                    ) : null}
+                  </div>
+                  <div className="mt-1 text-xs text-[var(--editor-muted)]">{preset.description}</div>
+                  <div className="mt-1 text-xs text-[var(--editor-muted)]">{preset.defaultModel}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => onSelect('custom')}
+          className="w-full rounded-lg border border-dashed border-[var(--editor-line)] px-4 py-3 text-left hover:bg-[var(--editor-soft)]"
+        >
+          <div className="text-sm font-semibold text-[var(--editor-ink)]">{customOptionLabel}</div>
+          <div className="mt-1 text-xs text-[var(--editor-muted)]">{customOptionDescription}</div>
+        </button>
+      </div>
+    </Dialog>
   )
 }
 
@@ -274,11 +267,12 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
   onFetchModels,
   fetchModelsLabel = '拉取模型列表',
 }: ProviderBasicFieldsProps<T>) {
+  const fieldId = useId()
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div>
-        <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">配置名称</label>
-        <input
+        <label htmlFor={`${fieldId}-0`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">配置名称</label>
+        <input id={`${fieldId}-0`}
           type="text"
           value={editing.name}
           onChange={(event) => onChange({ name: event.target.value } as Partial<T>)}
@@ -286,8 +280,8 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
         />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">平台</label>
-        <input
+        <label htmlFor={`${fieldId}-2`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">平台</label>
+        <input id={`${fieldId}-2`}
           type="text"
           value={editing.provider_name || editing.provider}
           onChange={(event) => onChange({ provider_name: event.target.value } as Partial<T>)}
@@ -296,8 +290,8 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
       </div>
 
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Base URL</label>
-        <input
+        <label htmlFor={`${fieldId}-4`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Base URL</label>
+        <input id={`${fieldId}-4`}
           type="url"
           value={editing.base_url}
           onChange={(event) => onChange({ base_url: event.target.value } as Partial<T>)}
@@ -307,7 +301,7 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
 
       <div className="sm:col-span-2">
         <div className="mb-1 flex items-center justify-between gap-2">
-          <label className="block text-sm font-medium text-[var(--editor-ink)]">API Key</label>
+          <label htmlFor={`${fieldId}-6`} className="block text-sm font-medium text-[var(--editor-ink)]">API Key</label>
           {editing.api_key_url ? (
             <a
               href={editing.api_key_url}
@@ -319,7 +313,7 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
             </a>
           ) : null}
         </div>
-        <input
+        <input id={`${fieldId}-6`}
           type="password"
           value={editing.api_key}
           onChange={(event) => onChange({ api_key: event.target.value } as Partial<T>)}
@@ -332,7 +326,7 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
 
       <div className="sm:col-span-2">
         <div className="mb-1 flex items-center justify-between gap-2">
-          <label className="block text-sm font-medium text-[var(--editor-ink)]">模型</label>
+          <label htmlFor={`${fieldId}-8`} className="block text-sm font-medium text-[var(--editor-ink)]">模型</label>
           <button
             type="button"
             onClick={onFetchModels}
@@ -342,7 +336,7 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
             {loadingModels ? '拉取中…' : fetchModelsLabel}
           </button>
         </div>
-        <input
+        <input id={`${fieldId}-8`}
           type="text"
           value={editing.model}
           onChange={(event) => onChange({ model: event.target.value } as Partial<T>)}

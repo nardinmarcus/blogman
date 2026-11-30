@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useId } from 'react'
 import { useToast } from '@/components/Toast'
 import { normalizeBaseUrl } from '@/lib/ai-provider-profiles'
 
@@ -24,6 +24,7 @@ const EMPTY_CONFIG: BridgeConfig = {
 }
 
 export function WeChatBridgeManager() {
+  const fieldId = useId()
   const toast = useToast()
 
   const [loading, setLoading] = useState(true)
@@ -185,10 +186,10 @@ export function WeChatBridgeManager() {
 
         <div className="mt-5 space-y-4">
           <div className="space-y-2">
-            <label className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
+            <label htmlFor={`${fieldId}-0`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               Bridge Base URL
             </label>
-            <input
+            <input id={`${fieldId}-0`}
               type="url"
               value={baseUrl}
               onChange={(event) => setBaseUrl(event.target.value)}
@@ -198,10 +199,10 @@ export function WeChatBridgeManager() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
+            <label htmlFor={`${fieldId}-2`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               Bridge Token
             </label>
-            <input
+            <input id={`${fieldId}-2`}
               type="password"
               value={token}
               onChange={(event) => setToken(event.target.value)}
@@ -233,7 +234,7 @@ export function WeChatBridgeManager() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="rounded-lg bg-[var(--editor-accent)] px-3 py-2 text-sm font-semibold text-white transition hover:brightness-105 disabled:opacity-50"
+            className="rounded-lg bg-[var(--editor-accent)] px-3 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:opacity-50"
           >
             {saving ? '保存中…' : '保存配置'}
           </button>

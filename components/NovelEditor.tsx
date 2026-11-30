@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
+import { useEffect, useRef, useState, useCallback, useMemo, useId } from 'react'
 import {
   ArrowLeft,
   ChevronUp,
@@ -33,6 +33,7 @@ import {
 } from '@/lib/editor-extensions'
 import { generatePassword } from '@/lib/password'
 import { InputModal } from '@/components/InputModal'
+import { SaveConflictDialog } from '@/components/SaveConflictDialog'
 import { CategorySelector } from '@/components/CategorySelector'
 import { ImageGenerationModal } from '@/components/ImageGenerationModal'
 import { ImageCropModal } from '@/components/ImageCropModal'
@@ -184,6 +185,7 @@ const METADATA_TARGET_LABEL: Record<MetaGenerationTarget, string> = {
 }
 
 export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEditorProps = {}) {
+  const fieldId = useId()
   // ── Core state ──
   const [draftReady, setDraftReady] = useState(false)
   const [initialContent, setInitialContent] = useState<JSONContent>(EMPTY_DOCUMENT)
@@ -919,9 +921,9 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
     saveState === 'conflict' ? '版本冲突，待处理' :
     saveState === 'dirty' ? '未保存' : saveState === 'saving' ? '保存中…' : '保存失败'
 
-  const saveStatusColor = saveState === 'saved' ? 'text-emerald-600' :
-    saveState === 'conflict' ? 'text-amber-600' :
-    saveState === 'error' ? 'text-orange-500' : 'text-[var(--stone-gray)]'
+  const saveStatusColor = saveState === 'saved' ? 'text-success' :
+    saveState === 'conflict' ? 'text-warning' :
+    saveState === 'error' ? 'text-warning' : 'text-[var(--stone-gray)]'
 
   const showSidebar = sidebarOpen
   const wechatSourceUrl = useMemo(() => {
@@ -950,10 +952,10 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className={`flex items-center gap-1.5 text-sm min-w-[140px] ${saveStatusColor}`}>
               <span className={`inline-block h-2 w-2 rounded-full shrink-0 ${
-                saveState === 'saved' ? 'bg-emerald-500' :
-                saveState === 'conflict' ? 'bg-amber-500' :
-                saveState === 'dirty' ? 'bg-gray-300' :
-                saveState === 'saving' ? 'bg-gray-400 animate-pulse' : 'bg-orange-500'
+                saveState === 'saved' ? 'bg-success' :
+                saveState === 'conflict' ? 'bg-warning' :
+                saveState === 'dirty' ? 'bg-[var(--stone-gray)]/50' :
+                saveState === 'saving' ? 'bg-[var(--stone-gray)] animate-pulse' : 'bg-warning'
               }`} />
               <span className="truncate">{saveStatusText}</span>
             </div>
@@ -1049,7 +1051,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
                   type="button"
                   onClick={handleSave}
                   disabled={saving || uploadingImage}
-                  className="inline-flex items-center gap-1.5 rounded-l-lg bg-[var(--editor-accent)] pl-3 pr-2 py-1.5 text-sm font-semibold text-white transition hover:brightness-105 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-l-lg bg-[var(--editor-accent)] pl-3 pr-2 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:opacity-60"
                 >
                   <Globe className="h-3.5 w-3.5" />
                   {saving ? '保存中…' : editSlug ? '更新' : '发布'}
@@ -1057,7 +1059,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
                 <button
                   type="button"
                   onClick={() => setPublishPanelOpen(!publishPanelOpen)}
-                  className="inline-flex items-center rounded-r-lg bg-[var(--editor-accent)] px-1.5 py-1.5 text-white border-l border-white/25 hover:brightness-105 transition"
+                  className="inline-flex items-center rounded-r-lg bg-[var(--editor-accent)] px-1.5 py-1.5 text-[var(--editor-accent-ink)] border-l border-white/25 hover:brightness-105 transition"
                 >
                   <ChevronUp className={`h-3.5 w-3.5 transition-transform ${publishPanelOpen ? 'rotate-180' : ''}`} />
                 </button>
@@ -1100,7 +1102,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
                         type="button"
                         onClick={handleSave}
                         disabled={saving}
-                        className="px-3 py-1.5 text-sm font-semibold text-white bg-[var(--editor-accent)] rounded-lg hover:brightness-105 transition disabled:opacity-50"
+                        className="px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] bg-[var(--editor-accent)] rounded-lg hover:brightness-105 transition disabled:opacity-50"
                       >
                         {saving ? '保存中…' : editSlug ? '更新文章' : '发布'}
                       </button>
@@ -1116,7 +1118,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
         {feedback && (
           <div className="border-t border-[var(--editor-line)] px-4 py-2">
             <div className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm ${
-              feedback.type === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'
+              feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
             }`}>
               <span>{feedback.message}</span>
               {feedback.slug && (
@@ -1131,7 +1133,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
       {/* Hidden file inputs */}
       <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={e => { void handleSelectedFiles(e.target.files) }} />
       <input ref={fileUploadRef} type="file" accept="video/*,audio/*,.pdf,.zip,.rar,.7z,.epub,.mobi,.azw,.azw3,.txt,image/*" multiple className="hidden" onChange={e => { void handleSelectedFiles(e.target.files) }} />
-      <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) void handleCoverUpload(f) }} />
+      <input id={`${fieldId}-cover`} ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) void handleCoverUpload(f) }} />
 
       {/* ── Main layout: editor + sidebar ── */}
       <div className="flex">
@@ -1284,7 +1286,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
               {/* Tags */}
               <div>
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <label className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">标签</label>
+                  <label htmlFor={`${fieldId}-tags`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">标签</label>
                   <button
                     type="button"
                     onClick={() => void handleGenerateMetadata('tags')}
@@ -1301,7 +1303,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
                   {tags.map((tag, idx) => (
                     <span key={tag} className="inline-flex items-center gap-1 rounded-md bg-[var(--editor-accent)]/8 px-2 py-0.5 text-xs text-[var(--editor-accent)]">
                       {tag}
-                      <button type="button" onClick={() => removeTag(idx)} className="hover:text-[var(--editor-ink)]">
+                      <button type="button" onClick={() => removeTag(idx)} aria-label={`移除标签 ${tag}`} className="hover:text-[var(--editor-ink)]">
                         <X className="h-3 w-3" />
                       </button>
                     </span>
@@ -1309,6 +1311,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
                 </div>
                 {tags.length < 10 && (
                   <input
+                    id={`${fieldId}-tags`}
                     type="text"
                     value={tagInput}
                     onChange={e => setTagInput(e.target.value)}
@@ -1327,7 +1330,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
               {/* Description / Excerpt */}
               <div>
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <label className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">摘要</label>
+                  <label htmlFor={`${fieldId}-0`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">摘要</label>
                   <button
                     type="button"
                     onClick={() => void handleGenerateMetadata('summary')}
@@ -1340,7 +1343,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
                     <span>{isMetadataTargetPending('summary') ? '生成中' : description ? '重生成' : '生成'}</span>
                   </button>
                 </div>
-                <textarea
+                <textarea id={`${fieldId}-0`}
                   rows={4}
                   value={description}
                   onChange={e => {
@@ -1357,7 +1360,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
               {/* Cover Image */}
               <div>
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <label className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">封面图</label>
+                  <label htmlFor={`${fieldId}-cover`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">封面图</label>
                   <button
                     type="button"
                     onClick={() => void handleGenerateMetadata('cover')}
@@ -1390,7 +1393,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
                           setCoverImage('')
                           markDirty({ coverImage: '' })
                         }}
-                        className="flex items-center justify-center w-9 h-9 rounded-full bg-[var(--editor-panel)] text-rose-600 hover:bg-[var(--editor-soft)] transition"
+                        className="flex items-center justify-center w-9 h-9 rounded-full bg-[var(--editor-panel)] text-danger hover:bg-[var(--editor-soft)] transition"
                         title="删除封面"
                       >
                         <X className="h-4 w-4" />
@@ -1418,7 +1421,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
               {/* Slug */}
               <div>
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <label className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">链接</label>
+                  <label htmlFor={`${fieldId}-2`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">链接</label>
                   <button
                     type="button"
                     onClick={() => void handleGenerateMetadata('slug')}
@@ -1433,7 +1436,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-[var(--stone-gray)] shrink-0">slug:</span>
-                  <input
+                  <input id={`${fieldId}-2`}
                     type="text"
                     value={slug}
                     onFocus={() => {
@@ -1543,50 +1546,14 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
       )}
 
       {/* B2-04: version conflict — autosave paused, never auto-merged; three choices. */}
-      {conflictOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-6 shadow-2xl">
-            <div className="flex items-center gap-2">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
-              <h3 className="text-base font-semibold text-[var(--editor-ink)]">保存冲突</h3>
-            </div>
-            <p className="mt-3 text-sm text-[var(--editor-muted)]">
-              这篇文章已在其他设备上被更新（服务器版本{' '}
-              <span className="font-semibold text-[var(--editor-ink)] tabular-nums">
-                {coordinatorUI?.conflict?.serverVersion ?? '?'}
-              </span>
-              {coordinatorUI?.conflict?.serverTitle ? ` · 《${coordinatorUI.conflict.serverTitle}》` : ''}
-              ）。自动保存已暂停，请选择如何处理：
-            </p>
-            <div className="mt-5 space-y-2">
-              <button
-                type="button"
-                onClick={() => void handleAdoptServer()}
-                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--editor-soft)] px-4 py-3 text-left text-sm text-[var(--editor-ink)] hover:border-[var(--editor-accent)]/40 transition"
-              >
-                <span className="font-semibold">采用服务器版本</span>
-                <span className="mt-0.5 block text-xs text-[var(--editor-muted)]">放弃本机的未确认修改，加载最新服务器内容</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleResubmitLocal()}
-                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--editor-soft)] px-4 py-3 text-left text-sm text-[var(--editor-ink)] hover:border-[var(--editor-accent)]/40 transition"
-              >
-                <span className="font-semibold">用本机版本重新提报</span>
-                <span className="mt-0.5 block text-xs text-[var(--editor-muted)]">以当前服务端版本为基础安全覆盖</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleSaveAsNew()}
-                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--editor-soft)] px-4 py-3 text-left text-sm text-[var(--editor-ink)] hover:border-[var(--editor-accent)]/40 transition"
-              >
-                <span className="font-semibold">另存为新草稿</span>
-                <span className="mt-0.5 block text-xs text-[var(--editor-muted)]">不碰服务器版本，把本机内容保存为独立新文章</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <SaveConflictDialog
+        open={conflictOpen}
+        serverVersion={coordinatorUI?.conflict?.serverVersion}
+        serverTitle={coordinatorUI?.conflict?.serverTitle}
+        onAdoptServer={handleAdoptServer}
+        onResubmitLocal={handleResubmitLocal}
+        onSaveAsNew={handleSaveAsNew}
+      />
     </div>
   )
 }

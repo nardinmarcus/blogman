@@ -670,7 +670,7 @@ export function FormattingBubble() {
       shouldShow={({ editor: currentEditor }) => {
         return shouldShowEditorBubble(currentEditor.state.selection, currentEditor.isEditable)
       }}
-      className="overflow-hidden rounded-xl border border-[var(--editor-line)] bg-white shadow-[0_12px_30px_rgba(37,32,24,0.12)]"
+      className="overflow-hidden rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)] shadow-[0_12px_30px_rgba(37,32,24,0.12)]"
     >
       {/* ── 工具栏（始终可见）── */}
       <div className="flex items-center gap-0.5 p-1">
@@ -840,7 +840,7 @@ export function FormattingBubble() {
                   onClick={() => setColorTarget('text')}
                   className={`flex-1 rounded-md px-3 py-1.5 text-sm transition ${
                     colorTarget === 'text'
-                      ? 'bg-white text-[var(--editor-ink)] shadow-sm'
+                      ? 'bg-[var(--editor-panel)] text-[var(--editor-ink)] shadow-sm'
                       : 'text-[var(--editor-muted)] hover:text-[var(--editor-ink)]'
                   }`}
                 >
@@ -852,7 +852,7 @@ export function FormattingBubble() {
                   onClick={() => setColorTarget('highlight')}
                   className={`flex-1 rounded-md px-3 py-1.5 text-sm transition ${
                     colorTarget === 'highlight'
-                      ? 'bg-white text-[var(--editor-ink)] shadow-sm'
+                      ? 'bg-[var(--editor-panel)] text-[var(--editor-ink)] shadow-sm'
                       : 'text-[var(--editor-muted)] hover:text-[var(--editor-ink)]'
                   }`}
                 >
@@ -894,7 +894,7 @@ export function FormattingBubble() {
                       title={colorOption.label}
                     >
                       <span
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-black/10 text-xs font-bold"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--editor-line)] text-xs font-bold"
                         style={colorTarget === 'text'
                           ? {
                               color: colorOption.value || 'var(--editor-ink)',
@@ -1018,15 +1018,15 @@ export function EditorFooter({ saveStatus }: { saveStatus: DraftSaveStatus }) {
 
   return (
     <div className="pointer-events-none absolute right-4 top-3 flex items-center gap-2 z-10">
-      <span className="rounded-full bg-[var(--editor-soft)] px-2.5 py-1 text-[11px] tabular-nums text-[var(--stone-gray)]">
+      <span className="rounded-full bg-[var(--editor-soft)] px-2.5 py-1 text-[11px] tabular-nums text-[var(--editor-muted)]">
         {chars.toLocaleString()} 字
       </span>
       <span className={`rounded-full px-2.5 py-1 text-[11px] transition-opacity duration-300 ${
         saveStatus === 'idle' ? 'opacity-0' : 'opacity-100'
       } ${
         saveStatus === 'saving'
-          ? 'bg-[var(--editor-soft)] text-[var(--stone-gray)]'
-          : 'bg-emerald-50 text-emerald-600'
+          ? 'bg-[var(--editor-soft)] text-[var(--editor-muted)]'
+          : 'bg-success/10 text-success'
       }`}>
         {saveStatus === 'saving' ? '正在保存…' : '已保存'}
       </span>
@@ -1036,7 +1036,7 @@ export function EditorFooter({ saveStatus }: { saveStatus: DraftSaveStatus }) {
 
 export function SlashMenu() {
   return (
-    <EditorCommand className="z-50 h-auto max-h-[340px] w-80 overflow-y-auto rounded-md border border-[var(--editor-line)] bg-white p-1 shadow-[0_20px_40px_rgba(37,32,24,0.14)]">
+    <EditorCommand className="z-50 h-auto max-h-[340px] w-80 overflow-y-auto rounded-md border border-[var(--editor-line)] bg-[var(--editor-panel)] p-1 shadow-[0_20px_40px_rgba(37,32,24,0.14)]">
       <EditorCommandEmpty className="px-3 py-2 text-sm text-[var(--editor-muted)]">没找到匹配项</EditorCommandEmpty>
       <EditorCommandList>
         {suggestionItems.map((item) => (

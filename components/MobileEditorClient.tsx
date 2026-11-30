@@ -16,6 +16,7 @@ import {
 } from '@/lib/editor-save-coordinator'
 import { createCommandTransport, createLocalDraftStore } from '@/lib/editor-command-transport'
 import { normalizePostSlug } from '@/lib/post-utils'
+import { SaveConflictDialog } from '@/components/SaveConflictDialog'
 import {
   desktopHandoffUrl,
   hasComplexBlock,
@@ -377,15 +378,15 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className={`flex items-center gap-1.5 text-xs min-w-0 flex-1 ${
-            saveState === 'saved' ? 'text-emerald-600' :
-            saveState === 'conflict' ? 'text-amber-600' :
-            saveState === 'error' ? 'text-orange-500' : 'text-[var(--stone-gray)]'
+            saveState === 'saved' ? 'text-success' :
+            saveState === 'conflict' ? 'text-warning' :
+            saveState === 'error' ? 'text-warning' : 'text-[var(--stone-gray)]'
           }`}>
             <span className={`inline-block h-2 w-2 rounded-full shrink-0 ${
-              saveState === 'saved' ? 'bg-emerald-500' :
-              saveState === 'conflict' ? 'bg-amber-500' :
-              saveState === 'dirty' ? 'bg-gray-300' :
-              saveState === 'saving' ? 'bg-gray-400 animate-pulse' : 'bg-orange-500'
+              saveState === 'saved' ? 'bg-success' :
+              saveState === 'conflict' ? 'bg-warning' :
+              saveState === 'dirty' ? 'bg-[var(--stone-gray)]/50' :
+              saveState === 'saving' ? 'bg-[var(--stone-gray)] animate-pulse' : 'bg-warning'
             }`} />
             <span className="truncate font-medium">{mobileSaveStatusLabel(saveState)}</span>
           </div>
@@ -401,14 +402,14 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
             type="button"
             onClick={() => void handleSave('published')}
             disabled={saving}
-            className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-white hover:brightness-105 disabled:opacity-50"
+            className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
           >
             <Check className="h-3.5 w-3.5" />
             {editSlugRef.current ? '更新' : '发布'}
           </button>
         </div>
         {feedback && (
-          <div className={`border-t border-[var(--editor-line)] px-3 py-2 text-sm ${feedback.type === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}`}>
+          <div className={`border-t border-[var(--editor-line)] px-3 py-2 text-sm ${feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
             <div className="flex items-center gap-2">
               <span className="truncate">{feedback.message}</span>
               <button type="button" onClick={() => setFeedback(null)} className="ml-auto shrink-0">✕</button>
@@ -518,7 +519,7 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
             type="button"
             onClick={() => void handleSave('published')}
             disabled={saving}
-            className="flex-1 rounded-lg bg-[var(--editor-accent)] py-2.5 text-sm font-semibold text-white hover:brightness-105 disabled:opacity-50"
+            className="flex-1 rounded-lg bg-[var(--editor-accent)] py-2.5 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
           >
             {saving ? '保存中…' : editSlugRef.current ? '更新文章' : '发布文章'}
           </button>
@@ -526,37 +527,13 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
       </div>
 
       {/* B2-04 three-way conflict modal (reused protocol). */}
-      {conflictOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-6 shadow-2xl">
-            <div className="flex items-center gap-2">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
-              <h3 className="text-base font-semibold text-[var(--editor-ink)]">保存冲突</h3>
-            </div>
-            <p className="mt-3 text-sm text-[var(--editor-muted)]">
-              这篇文章已在其他设备上被更新（服务器版本{' '}
-              <span className="font-semibold text-[var(--editor-ink)] tabular-nums">
-                {coordinatorUI?.conflict?.serverVersion ?? '?'}
-              </span>
-              ）。自动保存已暂停，请选择如何处理：
-            </p>
-            <div className="mt-5 space-y-2">
-              <button type="button" onClick={() => void handleAdoptServer()} className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--editor-soft)] px-4 py-3 text-left text-sm text-[var(--editor-ink)] hover:border-[var(--editor-accent)]/40 transition">
-                <span className="font-semibold">采用服务器版本</span>
-                <span className="mt-0.5 block text-xs text-[var(--editor-muted)]">放弃本机的未确认修改，加载最新服务器内容</span>
-              </button>
-              <button type="button" onClick={() => void handleResubmitLocal()} className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--editor-soft)] px-4 py-3 text-left text-sm text-[var(--editor-ink)] hover:border-[var(--editor-accent)]/40 transition">
-                <span className="font-semibold">用本机版本重新提报</span>
-                <span className="mt-0.5 block text-xs text-[var(--editor-muted)]">以当前服务端版本为基础安全覆盖</span>
-              </button>
-              <button type="button" onClick={() => void handleSaveAsNew()} className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--editor-soft)] px-4 py-3 text-left text-sm text-[var(--editor-ink)] hover:border-[var(--editor-accent)]/40 transition">
-                <span className="font-semibold">另存为新草稿</span>
-                <span className="mt-0.5 block text-xs text-[var(--editor-muted)]">不碰服务器版本，把本机内容保存为独立新文章</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <SaveConflictDialog
+        open={conflictOpen}
+        serverVersion={coordinatorUI?.conflict?.serverVersion}
+        onAdoptServer={handleAdoptServer}
+        onResubmitLocal={handleResubmitLocal}
+        onSaveAsNew={handleSaveAsNew}
+      />
     </div>
   )
 }
@@ -598,7 +575,7 @@ function MobileSuggestionPanel({
       {(open || error) && (
         <div className="border-t border-[var(--editor-line)] px-3 py-2.5 space-y-2">
           {error && (
-            <p className="text-xs text-rose-600">{error}</p>
+            <p className="text-xs text-danger">{error}</p>
           )}
           {actions.length === 0 && !error && (
             <p className="text-xs text-[var(--editor-muted)]">
@@ -631,7 +608,7 @@ function MobileSuggestionRow({
         <span className="rounded bg-[var(--editor-accent)]/10 px-1.5 py-0.5 text-[11px] font-medium text-[var(--editor-accent)]">
           {suggestion.field === 'content' ? '正文' : suggestion.field}
         </span>
-        <span className={`text-[11px] ${suggestion.status === 'stale' ? 'text-amber-600' : 'text-[var(--editor-muted)]'}`}>
+        <span className={`text-[11px] ${suggestion.status === 'stale' ? 'text-warning' : 'text-[var(--editor-muted)]'}`}>
           {suggestionStatusLabel(suggestion.status)} · v{suggestion.boundVersion}
         </span>
       </div>
@@ -642,7 +619,7 @@ function MobileSuggestionRow({
             <button
               type="button"
               onClick={() => onAction('apply', suggestion.suggestionId)}
-              className="rounded-md bg-[var(--editor-accent)] px-2.5 py-1 text-xs font-medium text-white"
+              className="rounded-md bg-[var(--editor-accent)] px-2.5 py-1 text-xs font-medium text-[var(--editor-accent-ink)]"
             >
               应用
             </button>

@@ -2,7 +2,7 @@
 
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
 import katex from 'katex'
 
 declare module '@tiptap/core' {
@@ -15,6 +15,7 @@ declare module '@tiptap/core' {
 
 // ── React 组件：数学公式渲染 ──
 function MathComponent(props: ReactNodeViewProps) {
+  const fieldId = useId()
   const { node, updateAttributes, selected } = props
   const latex = (node.attrs.latex as string) || ''
   const displayMode = (node.attrs.displayMode as boolean) ?? false
@@ -47,10 +48,10 @@ function MathComponent(props: ReactNodeViewProps) {
     return (
       <NodeViewWrapper className="math-node-editing" data-type="math">
         <div className="math-editor-container">
-          <label className="math-editor-label">
+          <label htmlFor={`${fieldId}-0`} className="math-editor-label">
             {displayMode ? '块级公式 (LaTeX)' : '行内公式 (LaTeX)'}
           </label>
-          <textarea
+          <textarea id={`${fieldId}-0`}
             ref={inputRef}
             defaultValue={latex}
             placeholder="E = mc^2"

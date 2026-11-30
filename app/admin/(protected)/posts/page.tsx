@@ -139,7 +139,7 @@ export default async function AdminPostsPage({
             {!q && (
               <Link
                 href="/editor"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-105"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105"
               >
                 <PenLine className="h-4 w-4" />
                 写第一篇文章

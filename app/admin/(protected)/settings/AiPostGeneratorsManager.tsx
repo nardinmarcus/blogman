@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useId } from 'react'
 import { Dropdown } from '@/components/Dropdown'
 import { useToast } from '@/components/Toast'
 import {
@@ -74,6 +74,7 @@ function buildModelOptions(models: string[], currentModel: string) {
 }
 
 export function AiPostGeneratorsManager() {
+  const fieldId = useId()
   const toast = useToast()
   const [loading, setLoading] = useState(true)
   const [savingTarget, setSavingTarget] = useState<GeneratorTarget | null>(null)
@@ -281,8 +282,8 @@ export function AiPostGeneratorsManager() {
 
             <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">模型来源</label>
-                <select
+                <label htmlFor={`${fieldId}-0`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">模型来源</label>
+                <select id={`${fieldId}-0`}
                   value={item.provider_mode}
                   onChange={(event) => updateItem(target, {
                     provider_mode: event.target.value === 'profile' ? 'profile' : 'workers_ai',
@@ -297,7 +298,7 @@ export function AiPostGeneratorsManager() {
               {item.provider_mode === 'workers_ai' ? (
                 <div>
                   <div className="mb-1 flex items-center justify-between gap-3">
-                    <label className="block text-sm font-medium text-[var(--editor-ink)]">Workers AI 模型</label>
+                    <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-[var(--editor-ink)]">Workers AI 模型</label>
                     <button
                       type="button"
                       onClick={() => void loadWorkersModels(target)}
@@ -307,7 +308,7 @@ export function AiPostGeneratorsManager() {
                       {loadingWorkersModelsTarget === target ? '拉取中…' : '拉取模型'}
                     </button>
                   </div>
-                  <input
+                  <input id={`${fieldId}-2`}
                     value={item.workers_model}
                     onChange={(event) => updateItem(target, { workers_model: event.target.value })}
                     className="w-full rounded-xl border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2.5 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
@@ -332,10 +333,10 @@ export function AiPostGeneratorsManager() {
                 </div>
               ) : (
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">
+                  <label htmlFor={`${fieldId}-4`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">
                     {isCover ? '图片模型配置' : '文本模型配置'}
                   </label>
-                  <Dropdown
+                  <Dropdown id={`${fieldId}-4`}
                     options={[
                       { value: '', label: '未绑定' },
                       ...(isCover ? imageProfileOptions : textProfileOptions),
@@ -353,8 +354,8 @@ export function AiPostGeneratorsManager() {
               {isCover ? (
                 <>
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">默认比例</label>
-                    <select
+                    <label htmlFor={`${fieldId}-6`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">默认比例</label>
+                    <select id={`${fieldId}-6`}
                       value={item.aspect_ratio}
                       onChange={(event) => updateItem(target, { aspect_ratio: event.target.value as AIImageAspectRatio })}
                       className="w-full rounded-xl border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2.5 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
@@ -367,8 +368,8 @@ export function AiPostGeneratorsManager() {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">默认清晰度</label>
-                    <select
+                    <label htmlFor={`${fieldId}-8`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">默认清晰度</label>
+                    <select id={`${fieldId}-8`}
                       value={item.resolution}
                       onChange={(event) => updateItem(target, { resolution: event.target.value as AIImageResolution })}
                       className="w-full rounded-xl border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2.5 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
@@ -384,8 +385,8 @@ export function AiPostGeneratorsManager() {
               ) : (
                 <>
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Temperature</label>
-                    <input
+                    <label htmlFor={`${fieldId}-10`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Temperature</label>
+                    <input id={`${fieldId}-10`}
                       type="number"
                       min={0}
                       max={2}
@@ -396,8 +397,8 @@ export function AiPostGeneratorsManager() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Max Tokens</label>
-                    <input
+                    <label htmlFor={`${fieldId}-12`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Max Tokens</label>
+                    <input id={`${fieldId}-12`}
                       type="text"
                       inputMode="numeric"
                       value={toNumericInput(item.max_tokens)}
@@ -413,8 +414,8 @@ export function AiPostGeneratorsManager() {
             </div>
 
             <div className="mt-4">
-              <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">默认提示词</label>
-              <textarea
+              <label htmlFor={`${fieldId}-14`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">默认提示词</label>
+              <textarea id={`${fieldId}-14`}
                 rows={isCover ? 7 : 6}
                 value={item.prompt}
                 onChange={(event) => updateItem(target, { prompt: event.target.value })}
@@ -436,7 +437,7 @@ export function AiPostGeneratorsManager() {
                 type="button"
                 onClick={() => void saveItem(target)}
                 disabled={savingTarget === target}
-                className="inline-flex items-center justify-center rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {savingTarget === target ? '保存中…' : '保存设置'}
               </button>

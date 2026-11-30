@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useToast } from '@/components/Toast'
+import { Modal } from '@/components/Modal'
 
 interface Token {
   id: number
@@ -25,6 +26,7 @@ export function ApiTokensManager() {
   const [newName, setNewName] = useState('')
   const [creating, setCreating] = useState(false)
   const [newToken, setNewToken] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<Token | null>(null)
   const toast = useToast()
 
   const loadTokens = async () => {
@@ -61,8 +63,7 @@ export function ApiTokensManager() {
     }
   }
 
-  const deleteToken = async (id: number, name: string) => {
-    if (!confirm(`确定删除 Token "${name}"？`)) return
+  const deleteToken = async (id: number) => {
     try {
       const res = await fetch('/api/admin/tokens', {
         method: 'DELETE',
@@ -104,24 +105,24 @@ export function ApiTokensManager() {
 
       {/* 新 Token 提示（只显示一次） */}
       {newToken && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 space-y-2">
-          <p className="text-sm font-medium text-amber-800">
+        <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 space-y-2">
+          <p className="text-sm font-medium text-warning">
             Token 已创建！请立即复制保存，此后不再显示完整 Token。
           </p>
           <div className="flex items-center gap-2">
-            <code className="flex-1 text-sm bg-[var(--background)] border border-amber-200 rounded px-3 py-2 break-all font-mono text-[var(--editor-ink)]">
+            <code className="flex-1 text-sm bg-[var(--background)] border border-warning/30 rounded px-3 py-2 break-all font-mono text-[var(--editor-ink)]">
               {newToken}
             </code>
             <button
               onClick={() => copyToken(newToken)}
-              className="shrink-0 px-3 py-2 text-sm bg-[var(--editor-accent)] text-white rounded-lg hover:brightness-105"
+              className="shrink-0 px-3 py-2 text-sm bg-[var(--editor-accent)] text-[var(--editor-accent-ink)] rounded-lg hover:brightness-105"
             >
               复制
             </button>
           </div>
           <button
             onClick={() => setNewToken(null)}
-            className="text-xs text-amber-600 hover:underline"
+            className="text-xs text-warning hover:underline"
           >
             我已保存，关闭此提示
           </button>
@@ -142,7 +143,7 @@ export function ApiTokensManager() {
         <button
           onClick={createToken}
           disabled={creating || !newName.trim()}
-          className="px-4 py-2 text-sm bg-[var(--editor-accent)] text-white rounded-lg font-medium
+          className="px-4 py-2 text-sm bg-[var(--editor-accent)] text-[var(--editor-accent-ink)] rounded-lg font-medium
                      hover:brightness-105 disabled:opacity-50"
         >
             {creating ? '创建中...' : '生成 Token'}
@@ -175,8 +176,8 @@ export function ApiTokensManager() {
                 </div>
               </div>
               <button
-                onClick={() => deleteToken(t.id, t.name)}
-                className="text-xs text-rose-500 hover:text-rose-700 shrink-0 ml-4"
+                onClick={() => setDeleteTarget(t)}
+                className="text-xs text-danger hover:text-danger shrink-0 ml-4"
               >
                 删除
               </button>
@@ -184,6 +185,16 @@ export function ApiTokensManager() {
           ))}
         </div>
       )}
+
+      <Modal
+        isOpen={deleteTarget !== null}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => deleteTarget ? deleteToken(deleteTarget.id) : undefined}
+        title="删除 Token"
+        description={deleteTarget ? `确定删除 Token "${deleteTarget.name}"？` : undefined}
+        confirmText="删除"
+        type="danger"
+      />
     </div>
   )
 }

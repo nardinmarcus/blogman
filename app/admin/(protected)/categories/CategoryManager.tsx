@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/Toast'
 import { Modal } from '@/components/Modal'
@@ -12,6 +12,7 @@ interface Category {
 }
 
 export function CategoryManager({ initialCategories }: { initialCategories: Category[] }) {
+  const fieldId = useId()
   const [categories, setCategories] = useState(initialCategories)
   const [name, setName] = useState('')
   const [slug, setSlug] = useState('')
@@ -151,8 +152,8 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
         <h2 className="text-sm font-semibold text-[var(--editor-ink)] mb-3">添加分类</h2>
         <div className="flex gap-3 items-end">
           <div className="flex-1">
-            <label className="text-xs text-[var(--editor-muted)] mb-1 block">名称</label>
-            <input
+            <label htmlFor={`${fieldId}-0`} className="text-xs text-[var(--editor-muted)] mb-1 block">名称</label>
+            <input id={`${fieldId}-0`}
               type="text"
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
@@ -161,8 +162,8 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
             />
           </div>
           <div className="flex-1">
-            <label className="text-xs text-[var(--editor-muted)] mb-1 block">Slug</label>
-            <input
+            <label htmlFor={`${fieldId}-2`} className="text-xs text-[var(--editor-muted)] mb-1 block">Slug</label>
+            <input id={`${fieldId}-2`}
               type="text"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
@@ -173,12 +174,12 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
           <button
             type="submit"
             disabled={loading || !name.trim() || !slug.trim()}
-            className="px-4 py-2 text-sm rounded-lg bg-[var(--editor-ink)] text-white font-medium hover:brightness-110 transition disabled:opacity-50"
+            className="px-4 py-2 text-sm rounded-lg bg-[var(--editor-ink)] text-[var(--background)] font-medium hover:brightness-110 transition disabled:opacity-50"
           >
             {loading ? '添加中…' : '添加'}
           </button>
         </div>
-        {error && <p className="text-xs text-rose-500 mt-2">{error}</p>}
+        {error && <p className="text-xs text-danger mt-2">{error}</p>}
       </form>
 
       {/* 分类列表 */}
@@ -208,7 +209,7 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
                   />
                   <span className="text-xs text-[var(--editor-muted)] text-right tabular-nums">{cat.post_count}</span>
                   <div className="flex gap-2">
-                    <button type="button" onClick={handleUpdate} className="text-xs text-emerald-600 hover:underline">保存</button>
+                    <button type="button" onClick={handleUpdate} className="text-xs text-success hover:underline">保存</button>
                     <button type="button" onClick={() => setEditingSlug(null)} className="text-xs text-[var(--editor-muted)] hover:underline">取消</button>
                   </div>
                 </>
@@ -239,7 +240,7 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
                       </button>
                     </div>
                     <button type="button" onClick={() => startEditing(cat)} className="text-xs text-[var(--editor-accent)] hover:underline">编辑</button>
-                    <button type="button" onClick={() => handleDelete(cat.slug, cat.name)} className="text-xs text-rose-500 hover:underline">删除</button>
+                    <button type="button" onClick={() => handleDelete(cat.slug, cat.name)} className="text-xs text-danger hover:underline">删除</button>
                   </div>
                 </>
               )}

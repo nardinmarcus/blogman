@@ -1,9 +1,10 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useId } from 'react'
 import { Dropdown } from '@/components/Dropdown'
 import { useToast } from '@/components/Toast'
 import { Modal } from '@/components/Modal'
+import { Dialog, DialogTitle } from '@/components/Dialog'
 import {
   AI_IMAGE_ASPECT_RATIO_OPTIONS,
   AI_IMAGE_RESOLUTION_OPTIONS,
@@ -56,6 +57,7 @@ interface AiImageActionsManagerProps {
 }
 
 export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter }: AiImageActionsManagerProps) {
+  const fieldId = useId()
   const toast = useToast()
   const [actions, setActions] = useState<AiImageAction[]>([])
   const [profiles, setProfiles] = useState<AiImageProfile[]>([])
@@ -234,7 +236,7 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
             setEditAction({ ...emptyAction, profile_id: defaultProfile?.id ?? null })
             setIsNew(true)
           }}
-          className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-white transition hover:brightness-105"
+          className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105"
         >
           + 新增提示
         </button>
@@ -305,7 +307,7 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
                   <button
                     type="button"
                     onClick={() => toggleEnabled(action)}
-                    className={`inline-block h-4 w-4 rounded-full transition ${action.is_enabled ? 'bg-emerald-500' : 'bg-[var(--editor-line)]'}`}
+                    className={`inline-block h-4 w-4 rounded-full transition ${action.is_enabled ? 'bg-success' : 'bg-[var(--editor-line)]'}`}
                     title={action.is_enabled ? '已启用（点击禁用）' : '已禁用（点击启用）'}
                   />
                 </td>
@@ -323,7 +325,7 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(action)}
-                    className="ml-2 text-xs text-rose-500 hover:underline"
+                    className="ml-2 text-xs text-danger hover:underline"
                   >
                     删除
                   </button>
@@ -337,134 +339,135 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
       )}
 
       {editAction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setEditAction(null)}>
-          <div className="mx-4 w-full max-w-2xl rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-6 shadow-xl" onClick={(event) => event.stopPropagation()}>
-            <h3 className="mb-4 text-lg font-semibold text-[var(--editor-ink)]">
+        <Dialog open onClose={() => setEditAction(null)} size="lg" className="p-6">
+          <div className="mb-4">
+            <DialogTitle>
               {isNew ? '新增图片提示' : '编辑图片提示'}
-            </h3>
+            </DialogTitle>
+          </div>
 
-            <div className="space-y-3">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">提示标识 *</label>
-                <input
-                  type="text"
-                  value={editAction.action_key || ''}
-                  onChange={(event) => setEditAction({ ...editAction, action_key: event.target.value })}
-                  className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
-                />
-              </div>
+          <div className="space-y-3">
+            <div>
+              <label htmlFor={`${fieldId}-0`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">提示标识 *</label>
+              <input id={`${fieldId}-0`}
+                type="text"
+                value={editAction.action_key || ''}
+                onChange={(event) => setEditAction({ ...editAction, action_key: event.target.value })}
+                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
+              />
+            </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">名称 *</label>
-                <input
-                  type="text"
-                  value={editAction.label || ''}
-                  onChange={(event) => setEditAction({ ...editAction, label: event.target.value })}
-                  className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
-                />
-              </div>
+            <div>
+              <label htmlFor={`${fieldId}-2`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">名称 *</label>
+              <input id={`${fieldId}-2`}
+                type="text"
+                value={editAction.label || ''}
+                onChange={(event) => setEditAction({ ...editAction, label: event.target.value })}
+                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
+              />
+            </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">描述 *</label>
-                <input
-                  type="text"
-                  value={editAction.description || ''}
-                  onChange={(event) => setEditAction({ ...editAction, description: event.target.value })}
-                  className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
-                />
-              </div>
+            <div>
+              <label htmlFor={`${fieldId}-4`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">描述 *</label>
+              <input id={`${fieldId}-4`}
+                type="text"
+                value={editAction.description || ''}
+                onChange={(event) => setEditAction({ ...editAction, description: event.target.value })}
+                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
+              />
+            </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">风格提示词 *</label>
-                <textarea
-                  rows={6}
-                  value={editAction.prompt || ''}
-                  onChange={(event) => setEditAction({ ...editAction, prompt: event.target.value })}
-                  className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
-                />
-                <div className="mt-1 text-xs text-[var(--editor-muted)]">
-                  这里写的是风格模板。编辑器里用户输入的主题与正文上下文会自动拼接进去。
-                </div>
-              </div>
-
-              <div className="space-y-2 rounded-xl border border-[var(--editor-line)] bg-[var(--editor-soft)]/60 p-3">
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-[var(--editor-ink)]">图片比例</label>
-                  <div className="flex flex-wrap gap-2">
-                    {AI_IMAGE_ASPECT_RATIO_OPTIONS.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => setEditAction({ ...editAction, aspect_ratio: option.value })}
-                        className={`rounded-full border px-3 py-1.5 text-sm transition ${
-                          (editAction.aspect_ratio || 'auto') === option.value
-                            ? 'border-[var(--editor-accent)] bg-[var(--editor-accent)]/10 text-[var(--editor-accent)]'
-                            : 'border-[var(--editor-line)] bg-white text-[var(--editor-ink)] hover:bg-[var(--editor-soft)]'
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">分辨率</label>
-                    <select
-                      value={editAction.resolution || 'auto'}
-                      onChange={(event) => setEditAction({ ...editAction, resolution: event.target.value as AIImageResolution })}
-                      className="w-full rounded-lg border border-[var(--editor-line)] bg-white px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
-                    >
-                      {AI_IMAGE_RESOLUTION_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">模型配置</label>
-                    <Dropdown
-                      options={[
-                        { value: '', label: '未绑定' },
-                        ...profileOptions.map((profile) => ({
-                          value: String(profile.id),
-                          label: `${profile.label} · ${profile.detail}`,
-                        })),
-                      ]}
-                      value={String(editAction.profile_id ?? '')}
-                      onChange={(value) => {
-                        setEditAction({ ...editAction, profile_id: value ? Number(value) : null })
-                      }}
-                      placeholder="搜索并选择模型配置"
-                    />
-                  </div>
-                </div>
-
-                <div className="text-xs text-[var(--editor-muted)]">
-                  编辑器里会自动带出这里配置的比例、分辨率和模型。不同模型会自动映射到最接近支持的尺寸与清晰度。
-                </div>
+            <div>
+              <label htmlFor={`${fieldId}-6`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">风格提示词 *</label>
+              <textarea id={`${fieldId}-6`}
+                rows={6}
+                value={editAction.prompt || ''}
+                onChange={(event) => setEditAction({ ...editAction, prompt: event.target.value })}
+                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
+              />
+              <div className="mt-1 text-xs text-[var(--editor-muted)]">
+                这里写的是风格模板。编辑器里用户输入的主题与正文上下文会自动拼接进去。
               </div>
             </div>
 
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEditAction(null)}
-                className="rounded-lg border border-[var(--editor-line)] px-4 py-2 text-sm text-[var(--editor-ink)] hover:bg-[var(--editor-soft)]"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving}
-                className="rounded-lg bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-white hover:brightness-105 disabled:opacity-50"
-              >
-                {saving ? '保存中…' : '保存'}
-              </button>
+            <div className="space-y-2 rounded-xl border border-[var(--editor-line)] bg-[var(--editor-soft)]/60 p-3">
+              <div>
+                <div id={`${fieldId}-aspect`} className="mb-2 block text-sm font-medium text-[var(--editor-ink)]">图片比例</div>
+                <div role="group" aria-labelledby={`${fieldId}-aspect`} className="flex flex-wrap gap-2">
+                  {AI_IMAGE_ASPECT_RATIO_OPTIONS.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={(editAction.aspect_ratio || 'auto') === option.value}
+                      onClick={() => setEditAction({ ...editAction, aspect_ratio: option.value })}
+                      className={`rounded-full border px-3 py-1.5 text-sm transition ${
+                        (editAction.aspect_ratio || 'auto') === option.value
+                          ? 'border-[var(--editor-accent)] bg-[var(--editor-accent)]/10 text-[var(--editor-accent)]'
+                          : 'border-[var(--editor-line)] bg-[var(--background)] text-[var(--editor-ink)] hover:bg-[var(--editor-soft)]'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor={`${fieldId}-8`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">分辨率</label>
+                  <select id={`${fieldId}-8`}
+                    value={editAction.resolution || 'auto'}
+                    onChange={(event) => setEditAction({ ...editAction, resolution: event.target.value as AIImageResolution })}
+                    className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
+                  >
+                    {AI_IMAGE_RESOLUTION_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor={`${fieldId}-10`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">模型配置</label>
+                  <Dropdown id={`${fieldId}-10`}
+                    options={[
+                      { value: '', label: '未绑定' },
+                      ...profileOptions.map((profile) => ({
+                        value: String(profile.id),
+                        label: `${profile.label} · ${profile.detail}`,
+                      })),
+                    ]}
+                    value={String(editAction.profile_id ?? '')}
+                    onChange={(value) => {
+                      setEditAction({ ...editAction, profile_id: value ? Number(value) : null })
+                    }}
+                    placeholder="搜索并选择模型配置"
+                  />
+                </div>
+              </div>
+
+              <div className="text-xs text-[var(--editor-muted)]">
+                编辑器里会自动带出这里配置的比例、分辨率和模型。不同模型会自动映射到最接近支持的尺寸与清晰度。
+              </div>
             </div>
           </div>
-        </div>
+
+          <div className="mt-5 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setEditAction(null)}
+              className="rounded-lg border border-[var(--editor-line)] px-4 py-2 text-sm text-[var(--editor-ink)] hover:bg-[var(--editor-soft)]"
+            >
+              取消
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="rounded-lg bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
+            >
+              {saving ? '保存中…' : '保存'}
+            </button>
+          </div>
+        </Dialog>
       )}
 
       {deleteTarget && (

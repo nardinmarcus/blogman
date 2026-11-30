@@ -73,7 +73,7 @@ export function AdminNavMenu() {
             <span>查看博客</span>
           </Link>
           <div className="my-1 h-px bg-[var(--editor-line)]" />
-          <button type="button" onClick={logout} className={`${itemClass} text-rose-600 hover:bg-rose-50`}>
+          <button type="button" onClick={logout} className={`${itemClass} text-danger hover:bg-danger/10`}>
             <LogOut className="w-4 h-4" />
             <span>退出登录</span>
           </button>

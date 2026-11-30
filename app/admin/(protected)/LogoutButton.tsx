@@ -16,7 +16,7 @@ export function LogoutButton() {
     <button
       type="button"
       onClick={handleLogout}
-      className="p-2 rounded-lg text-[var(--editor-muted)] hover:text-rose-500 hover:bg-[var(--editor-soft)] transition-all"
+      className="p-2 rounded-lg text-[var(--editor-muted)] hover:text-danger hover:bg-[var(--editor-soft)] transition-all"
       title="退出登录"
     >
       <LogOut className="w-4 h-4" />

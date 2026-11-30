@@ -70,10 +70,10 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
   const isDeleted = post.status === 'deleted'
   const statusLabel = isDeleted ? '已删除' : post.status === 'published' ? '已发布' : '草稿'
   const statusChipClass = isDeleted
-    ? 'border-gray-200 bg-gray-100 text-gray-500'
+    ? 'border-[var(--editor-line)] bg-[var(--editor-soft)] text-[var(--editor-muted)]'
     : post.status === 'published'
-      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-      : 'border-amber-200 bg-amber-50 text-amber-700'
+      ? 'border-success/30 bg-success/10 text-success'
+      : 'border-warning/30 bg-warning/10 text-warning'
   const menuButtonClass =
     'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[var(--editor-ink)] transition-colors hover:bg-[var(--editor-soft)] disabled:cursor-not-allowed disabled:opacity-50'
   const menuVerticalClass = preferMenuUp ? 'bottom-full mb-2' : 'top-full mt-2'
@@ -208,10 +208,10 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
           <span
             className={`w-2.5 h-2.5 rounded-full ${
               post.status === 'published'
-                ? 'bg-emerald-500'
+                ? 'bg-success'
                 : post.status === 'deleted'
-                ? 'bg-gray-400'
-                : 'bg-amber-500'
+                ? 'bg-[var(--stone-gray)]'
+                : 'bg-warning'
             }`}
             title={post.status === 'published' ? '已发布' : post.status === 'deleted' ? '已删除' : '草稿'}
           />
@@ -300,7 +300,7 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
               className="p-1.5 rounded hover:bg-[var(--editor-soft)] transition-colors disabled:opacity-50"
               title="恢复"
             >
-              <Check className="w-4 h-4 text-emerald-600" />
+              <Check className="w-4 h-4 text-success" />
             </button>
           ) : (
             <>
@@ -386,9 +386,9 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
                       className={menuButtonClass}
                     >
                       {post.status === 'published' ? (
-                        <FileText className="w-4 h-4 text-amber-500" />
+                        <FileText className="w-4 h-4 text-warning" />
                       ) : (
-                        <Check className="w-4 h-4 text-emerald-600" />
+                        <Check className="w-4 h-4 text-success" />
                       )}
                       <span>{publishLabel}</span>
                     </button>
@@ -396,7 +396,7 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
                       type="button"
                       onClick={() => handleMoreAction(() => setShowDeleteModal(true))}
                       disabled={loading}
-                      className={`${menuButtonClass} text-rose-600 hover:bg-rose-50`}
+                      className={`${menuButtonClass} text-danger hover:bg-danger/10`}
                     >
                       <Trash2 className="w-4 h-4" />
                       <span>删除文章</span>
@@ -428,10 +428,10 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
             <span
               className={`w-2.5 h-2.5 rounded-full ${
                 post.status === 'published'
-                  ? 'bg-emerald-500'
+                  ? 'bg-success'
                   : post.status === 'deleted'
-                  ? 'bg-gray-400'
-                  : 'bg-amber-500'
+                  ? 'bg-[var(--stone-gray)]'
+                  : 'bg-warning'
               }`}
             />
             <div className="flex flex-col gap-0.5">
@@ -508,7 +508,7 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
               className="p-1.5 rounded hover:bg-[var(--editor-soft)] transition-colors disabled:opacity-50"
               title="恢复"
             >
-              <Check className="w-4 h-4 text-emerald-600" />
+              <Check className="w-4 h-4 text-success" />
             </button>
           ) : (
             <>
@@ -593,9 +593,9 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
                       className={menuButtonClass}
                     >
                       {post.status === 'published' ? (
-                        <FileText className="w-4 h-4 text-amber-500" />
+                        <FileText className="w-4 h-4 text-warning" />
                       ) : (
-                        <Check className="w-4 h-4 text-emerald-600" />
+                        <Check className="w-4 h-4 text-success" />
                       )}
                       <span>{publishLabel}</span>
                     </button>
@@ -603,7 +603,7 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
                       type="button"
                       onClick={() => handleMoreAction(() => setShowDeleteModal(true))}
                       disabled={loading}
-                      className={`${menuButtonClass} text-rose-600 hover:bg-rose-50`}
+                      className={`${menuButtonClass} text-danger hover:bg-danger/10`}
                     >
                       <Trash2 className="w-4 h-4" />
                       <span>删除文章</span>

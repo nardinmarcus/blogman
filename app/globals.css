@@ -14,16 +14,16 @@
   --editor-line: #f0eee6;
   --editor-ink: #141413;
   --editor-muted: #5e5d59;
-  --editor-accent: #c96442;
-  --editor-accent-strong: #b4552f;
+  --editor-accent: #b15230;
+  --editor-accent-strong: #a14b2c;
   --editor-accent-ink: #faf9f5;
   --editor-secondary-accent: #d97757;
-  --editor-link: #c96442;
+  --editor-link: #b15230;
   --editor-code-bg: #faf9f5;
   --editor-code-border: #e8e6dc;
   --editor-quote-bg: #faf9f5;
   --editor-selection: #cfe6ff;
-  --stone-gray: #87867f;
+  --stone-gray: #706f68;
   --border-warm: #e8e6dc;
   --coral: #d97757;
   --article-heading: #17120d;
@@ -40,12 +40,22 @@
   --category-brain-gym: #3da86b;
   --category-tech: #d4a017;
   --category-life: #e04a6e;
-  --category-default: #c96442;
+  --category-default: #b15230;
+  --status-success: #057447;
+  --status-warning: #955506;
+  --status-danger: #c51d3a;
+  --status-info: #026aa0;
+  --status-on: #ffffff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-danger: var(--status-danger);
+  --color-info: var(--status-info);
+  --color-on-status: var(--status-on);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -61,16 +71,16 @@
   --editor-line: #e3e5de;
   --editor-ink: #151514;
   --editor-muted: #64665f;
-  --editor-accent: #b55f45;
+  --editor-accent: #ab5a40;
   --editor-accent-strong: #9f5139;
   --editor-accent-ink: #fffaf5;
   --editor-secondary-accent: #c98267;
-  --editor-link: #b55f45;
+  --editor-link: #ab5a40;
   --editor-code-bg: #fdfdf9;
   --editor-code-border: #e3e5de;
   --editor-quote-bg: #fdfdf9;
   --editor-selection: #d9e8f5;
-  --stone-gray: #8b8d84;
+  --stone-gray: #71736a;
   --border-warm: #e3e5de;
   --coral: #c98267;
   --article-heading: #181713;
@@ -87,7 +97,12 @@
   --category-brain-gym: #559b70;
   --category-tech: #b28a2e;
   --category-life: #c65f78;
-  --category-default: #b55f45;
+  --category-default: #ab5a40;
+  --status-success: #057a4d;
+  --status-warning: #9d5906;
+  --status-danger: #cf1d3f;
+  --status-info: #0270a9;
+  --status-on: #ffffff;
 }
 
 /* 淡青：低饱和青绿纸面与完整的阅读语义色。 */
@@ -101,16 +116,16 @@
   --editor-line: #d3e4e0;
   --editor-ink: #10201f;
   --editor-muted: #526966;
-  --editor-accent: #247d78;
+  --editor-accent: #237b76;
   --editor-accent-strong: #1d6763;
   --editor-accent-ink: #f4fbfa;
   --editor-secondary-accent: #3d9a91;
-  --editor-link: #247d78;
+  --editor-link: #237b76;
   --editor-code-bg: #f7fbfa;
   --editor-code-border: #d3e4e0;
   --editor-quote-bg: #f7fbfa;
   --editor-selection: #cfe8e5;
-  --stone-gray: #7c918d;
+  --stone-gray: #5f7470;
   --border-warm: #d3e4e0;
   --coral: #3d9a91;
   --article-heading: #10201f;
@@ -127,7 +142,12 @@
   --category-brain-gym: #4b987d;
   --category-tech: #9a8a35;
   --category-life: #b86e80;
-  --category-default: #247d78;
+  --category-default: #237b76;
+  --status-success: #057649;
+  --status-warning: #995706;
+  --status-danger: #cb1d3d;
+  --status-info: #026ea6;
+  --status-on: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -161,6 +181,11 @@
     --article-quote-nested-border: #d38b68;
     --article-quote-nested-bg: rgba(240, 160, 124, 0.12);
     --logo-font: Georgia, "Noto Serif SC", serif;
+    --status-success: #059e71;
+    --status-warning: #d97706;
+    --status-danger: #e25c87;
+    --status-info: #0292dc;
+    --status-on: #0f1115;
   }
 
   [data-theme="porcelain"] {
@@ -192,6 +217,11 @@
     --article-quote-nested-border: #c98468;
     --article-quote-nested-bg: rgba(221, 161, 136, 0.12);
     --logo-font: Georgia, "Noto Serif SC", serif;
+    --status-success: #059e71;
+    --status-warning: #d97706;
+    --status-danger: #e25c87;
+    --status-info: #0292dc;
+    --status-on: #131412;
   }
 
   [data-theme="mist"] {
@@ -223,6 +253,11 @@
     --article-quote-nested-border: #45a9a2;
     --article-quote-nested-bg: rgba(91, 194, 186, 0.12);
     --logo-font: Georgia, "Noto Serif SC", serif;
+    --status-success: #05a275;
+    --status-warning: #d97706;
+    --status-danger: #e2628d;
+    --status-info: #0296e2;
+    --status-on: #0d1718;
   }
 }
 
@@ -261,6 +296,55 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .tab-panel-fade {
     animation: none;
+  }
+}
+
+/* 统一 Dialog：打开期间锁定页面滚动；进场为短促的 ease-out，减弱动效时只保留透明度 */
+html:has(dialog[data-app-dialog][open]) {
+  overflow: hidden;
+}
+
+@keyframes app-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes app-dialog-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.app-dialog[open] > .app-dialog-panel {
+  animation: app-dialog-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.app-dialog[open]::backdrop {
+  animation: app-dialog-backdrop-in 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-dialog[open] > .app-dialog-panel {
+    animation-name: app-dialog-backdrop-in;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+.toast-in {
+  animation: toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-in {
+    animation-name: app-dialog-backdrop-in;
   }
 }
 
@@ -1039,17 +1123,17 @@ body {
   --editor-soft: #e8e3da;
   --editor-line: #d8d2c8;
   --editor-ink: #1a1614;
-  --editor-muted: #7a6f68;
-  --editor-accent: #c44a2a;
-  --editor-accent-strong: #b4552f;
+  --editor-muted: #655a53;
+  --editor-accent: #b6432a;
+  --editor-accent-strong: #a53d26;
   --editor-accent-ink: #ffffff;
   --editor-secondary-accent: #d97757;
-  --editor-link: #c44a2a;
+  --editor-link: #b6432a;
   --editor-code-bg: #f0ece6;
   --editor-code-border: #d8d2c8;
   --editor-quote-bg: #f0ece6;
   --editor-selection: rgba(196, 74, 42, 0.12);
-  --stone-gray: #9a8f88;
+  --stone-gray: #736861;
   --border-warm: #d8d2c8;
   --coral: #d97757;
   --logo-font: "Noto Serif SC", Georgia, serif;
@@ -1059,6 +1143,11 @@ body {
   --article-quote-border: #c44a2a;
   --article-quote-nested-border: #b7674e;
   --article-quote-nested-bg: rgba(196, 74, 42, 0.06);
+  --status-success: #057246;
+  --status-warning: #935406;
+  --status-danger: #c31d39;
+  --status-info: #026aa0;
+  --status-on: #ffffff;
 }
 
 /* ── 主题：AI终端 (terminal) — 固定深色、完整 token ── */
@@ -1081,7 +1170,7 @@ body {
   --editor-code-border: #2a2f48;
   --editor-quote-bg: #1f2240;
   --editor-selection: rgba(74, 222, 128, 0.2);
-  --stone-gray: #5a6480;
+  --stone-gray: #838ca8;
   --border-warm: #2a2f48;
   --coral: #4ade80;
   --logo-font: "JetBrains Mono", ui-monospace, monospace;
@@ -1096,6 +1185,11 @@ body {
   --terminal-panel-tint: rgba(255, 255, 255, 0.02);
   --terminal-row-hover: rgba(74, 222, 128, 0.05);
   --terminal-scanline: rgba(255, 255, 255, 0.012);
+  --status-success: #05a87b;
+  --status-warning: #dd7906;
+  --status-danger: #e26c97;
+  --status-info: #029ae8;
+  --status-on: #1a1c2e;
 }
 
 /* ── 后台工作台：固定浅色，不随公开站点主题泄漏 ── */
@@ -1109,16 +1203,16 @@ body {
   --editor-line: #f0eee6;
   --editor-ink: #141413;
   --editor-muted: #5e5d59;
-  --editor-accent: #c96442;
-  --editor-accent-strong: #b4552f;
+  --editor-accent: #b15230;
+  --editor-accent-strong: #a14b2c;
   --editor-accent-ink: #faf9f5;
   --editor-secondary-accent: #d97757;
-  --editor-link: #c96442;
+  --editor-link: #b15230;
   --editor-code-bg: #faf9f5;
   --editor-code-border: #e8e6dc;
   --editor-quote-bg: #faf9f5;
   --editor-selection: #cfe6ff;
-  --stone-gray: #87867f;
+  --stone-gray: #706f68;
   --border-warm: #e8e6dc;
   --coral: #d97757;
   --article-heading: #17120d;
@@ -1128,6 +1222,11 @@ body {
   --article-quote-nested-border: #b8a68a;
   --article-quote-nested-bg: rgba(0, 0, 0, 0.02);
   --logo-font: Georgia, "Noto Serif SC", serif;
+  --status-success: #057447;
+  --status-warning: #955506;
+  --status-danger: #c51d3a;
+  --status-info: #026aa0;
+  --status-on: #ffffff;
 }
 
 /* ── 终端主题：文章内容深色适配 ── */
