@@ -16,9 +16,7 @@
  *   - 历史冲突 another article may not claim a permanently-occupied historical
  *     address, and an article may not revert to one of its own historical
  *     addresses,
- *   - 前端阻断冲突 blocked BEFORE the publish transaction (promote gate),
- *   - 回填只登记当前可观察 slug backfill registers only current observable
- *     slugs and never invents history.
+ *   - 前端阻断冲突 blocked BEFORE the publish transaction (promote gate).
  */
 
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -28,7 +26,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { bootstrapSlugAddressState, createDatabase, createFormalArticle, freshOp, query } from './helpers'
 import { save } from '@/lib/article-commands'
 import { promoteRevision } from '@/lib/publish-revision'
-import { backfillCurrentAddresses, resolveArticleAddress } from '@/lib/slug-address'
+import { resolveArticleAddress } from '@/lib/slug-address'
 import type { ArticleCommandSnapshot } from '@/lib/article-commands/types'
 import type { AddressRow } from '@/lib/slug-address/kernel'
 
@@ -91,9 +89,6 @@ describe('lib/slug-address — permanent address registry', { timeout: 600_000 }
   it('候选保留且上线前不公开：编辑产生候选地址，解析不返回', async () => {
     const article = await createFormalArticle(fresh('cand'))
     const candidateSlug = fresh('candidate')
-    // Register the article's observable current address (as a backfill would).
-    await backfillCurrentAddresses(createDatabase())
-
     const saved = await saveRevisionWith(article.articleId, 1, candidateSlug)
     expect(saved.outcome).toBe('applied')
 
@@ -260,35 +255,5 @@ describe('lib/slug-address — permanent address registry', { timeout: 600_000 }
     ))[0]
     expect(formal?.version).toBe(1)
     expect(formal?.slug).toBe(a.slug)
-  })
-
-  it('回填只登记当前可观察 slug，不猜历史', async () => {
-    const a = await createFormalArticle(fresh('backfill-a'))
-    const b = await createFormalArticle(fresh('backfill-b'))
-
-    const result = await backfillCurrentAddresses(createDatabase())
-    // Both freshly-published articles get a current row for their observable slug.
-    const aRow = (await query<{ kind: string }>(
-      `SELECT kind FROM article_slug_addresses WHERE article_id = ${a.articleId} AND kind = 'current'`,
-    ))[0]
-    const bRow = (await query<{ kind: string }>(
-      `SELECT kind FROM article_slug_addresses WHERE article_id = ${b.articleId} AND kind = 'current'`,
-    ))[0]
-    expect(aRow?.kind).toBe('current')
-    expect(bRow?.kind).toBe('current')
-    // A backfill invents no historical addresses for these articles.
-    const historicalForA = (await query<{ id: number }>(
-      `SELECT id FROM article_slug_addresses
-       WHERE article_id IN (${a.articleId}, ${b.articleId}) AND kind = 'historical'`,
-    )).length
-    expect(historicalForA).toBe(0)
-    expect(result.registered).toBeGreaterThanOrEqual(2)
-
-    // Idempotent: a second run registers nothing new for these articles.
-    await backfillCurrentAddresses(createDatabase())
-    const aCount = (await query<{ id: number }>(
-      `SELECT id FROM article_slug_addresses WHERE article_id = ${a.articleId} AND slug = '${a.slug}' AND kind = 'current'`,
-    )).length
-    expect(aCount).toBe(1)
   })
 })

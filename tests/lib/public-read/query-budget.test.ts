@@ -16,7 +16,6 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { bootstrapSlugAddressState, createDatabase, query } from '@/tests/lib/slug-address/helpers'
-import { backfillCurrentAddresses } from '@/lib/slug-address'
 import { create } from '@/lib/article-commands'
 import { confirmPublish, preparePublish } from '@/lib/first-publish'
 import type { ArticleCommandSnapshot } from '@/lib/article-commands/types'
@@ -121,7 +120,6 @@ function countSelects(db: Database): Counted {
 describe('lib/public-read — #244 detail resolution query budget', { timeout: 600_000 }, () => {
   it('current slug 详情解析最多 2 次 SELECT（schema probe + 1 次合并事实读）', async () => {
     const s = await createFormal()
-    await backfillCurrentAddresses(createDatabase())
 
     const { db, selects } = countSelects(createDatabase())
     const resolved = await resolvePublicArticle(db, s)

@@ -190,7 +190,7 @@ export default class BlogmanPublisher extends Plugin {
           }
           return result;
         } catch (e) {
-          this.setStatus("Qiaomu Blog \u2717", 5000);
+          this.setStatus("Namoo Blog \u2717", 5000);
           throw e;
         }
       }

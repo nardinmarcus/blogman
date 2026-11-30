@@ -33,7 +33,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -48,7 +48,9 @@ jobs:
 
   verify-migrations:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    # 75 — the suite applies the whole ledger (11 migrations) through the
+    # Wrangler CLI per test and ran 37-55+ minutes at the previous 55 ceiling.
+    timeout-minutes: 75
 
     steps:
       - name: Checkout
@@ -60,7 +62,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Classify migration changes

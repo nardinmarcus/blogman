@@ -152,7 +152,7 @@ describe('app/api/article-commands — real kernel + D1', { timeout: 600_000 }, 
     expect(count).toBe(2)
 
     // GET returns the current identity + latest server snapshot (冲突“服务器版”)
-    const got = (await (await GET(new Request(`http://localhost/api/article-commands?articleId=${articleId}`))).json()) as {
+    const got = (await (await GET(new Request(`http://localhost/api/article-commands?articleId=${articleId}`) as never)).json()) as {
       articleId: number
       version: number
       snapshot: { title: string; status: string }
@@ -186,7 +186,7 @@ describe('app/api/article-commands — real kernel + D1', { timeout: 600_000 }, 
     expect(pub.version).toBe(2)
     expect(pub.publishedAt).toBeTypeOf('number') // first publish -> now
 
-    const got = (await (await GET(new Request(`http://localhost/api/article-commands?slug=${encodeURIComponent(slug)}`))).json()) as {
+    const got = (await (await GET(new Request(`http://localhost/api/article-commands?slug=${encodeURIComponent(slug)}`) as never)).json()) as {
       articleId: number
       version: number
       snapshot: { status: string }
@@ -259,7 +259,7 @@ describe('app/api/article-commands — real kernel + D1', { timeout: 600_000 }, 
     expect((await versions(articleId)).map((r) => r.version)).toEqual([1, 2])
 
     // The public/canonical read path (latest snapshot) sees the hidden state immediately.
-    const got = (await (await GET(new Request(`http://localhost/api/article-commands?slug=${encodeURIComponent(slug)}`))).json()) as {
+    const got = (await (await GET(new Request(`http://localhost/api/article-commands?slug=${encodeURIComponent(slug)}`) as never)).json()) as {
       version: number
       snapshot: { isHidden: number }
     }
