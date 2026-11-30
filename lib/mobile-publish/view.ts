@@ -169,9 +169,14 @@ export async function getMobilePublishConfirmation(
     }
   }
 
+  // Revision numbers and article versions are separate counters. On the
+  // revision path the active revision is by definition the latest one to
+  // confirm; promotion is idempotent by revision id (#289).
+  const latestVersion = hasRevision ? exactVersion : latest?.version ?? null
+
   const blockers = confirmBlockers({
     exactVersion,
-    latestVersion: latest?.version ?? null,
+    latestVersion,
     deleted,
     title,
     contentHtml,
@@ -183,7 +188,7 @@ export async function getMobilePublishConfirmation(
     title,
     slug: activeRevision?.slug ?? article.slug,
     exactVersion,
-    latestVersion: latest?.version ?? null,
+    latestVersion,
     contentSha256,
     contentHtml,
     path,

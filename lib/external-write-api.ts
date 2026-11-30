@@ -18,7 +18,6 @@
  * mocked `db`; the route wires the real D1 + out-of-transaction projections.
  */
 
-import { nanoid } from 'nanoid'
 import { remark } from 'remark'
 import remarkGfm from 'remark-gfm'
 import remarkHtml from 'remark-html'
@@ -33,9 +32,11 @@ import type {
 import { create, publishTemp, save } from '@/lib/article-commands'
 import type { ArticleIdentitySnapshot } from '@/lib/article-identity'
 import {
+  autoPostSlug,
   buildAutoDescription,
   extractMarkdownDescription,
   normalizePostSlug,
+  slugLookupCandidates,
 } from '@/lib/post-utils'
 
 export const EXTERNAL_WRITE_PROTOCOL = 'v1' as const
@@ -128,12 +129,6 @@ export async function coerceVersionedSnapshot(raw: unknown): Promise<CoercedSnap
   }
 }
 
-/** Same auto-slug shape as the versioned POST /api/posts (date + nanoid suffix). */
-export function autoSlug(): string {
-  const date = new Date().toISOString().split('T')[0]
-  return `${date}-${nanoid(6)}`
-}
-
 /* ------------------------------------------------------------------ */
 /* Article resolution (for legacy update through the kernel)          */
 /* ------------------------------------------------------------------ */
@@ -153,10 +148,14 @@ export async function resolveArticleBySlug(
   db: Database,
   slug: string,
 ): Promise<ResolvedArticle | null> {
-  const bySlug = await db
-    .prepare('SELECT article_id FROM article_slug_addresses WHERE slug = ?')
-    .bind(normalizePostSlug(slug))
-    .first<{ article_id: number }>()
+  let bySlug: { article_id: number } | null = null
+  for (const candidate of slugLookupCandidates(slug)) {
+    bySlug = await db
+      .prepare('SELECT article_id FROM article_slug_addresses WHERE slug = ?')
+      .bind(candidate)
+      .first<{ article_id: number }>()
+    if (bySlug) break
+  }
   if (!bySlug) return null
   const article = await db
     .prepare('SELECT id, post_ref FROM articles WHERE id = ?')
@@ -233,7 +232,7 @@ export async function dispatchExternalWrite(
       typeof payload.creationId === 'string' ? payload.creationId.trim() : ''
     if (!creationId) return { error: 'create: creationId 不能为空', status: 400 }
     const { snapshot, autoSlug: needsAutoSlug } = await coerceVersionedSnapshot(payload.snapshot)
-    if (!snapshot.slug && needsAutoSlug) snapshot.slug = autoSlug()
+    if (!snapshot.slug && needsAutoSlug) snapshot.slug = autoPostSlug()
     // B6-01 — optional writable-primary-source URL (issue #50): when present the
     // kernel records the 源稿 identity + a pending (not auto-effective) link.
     const sourceUrl =

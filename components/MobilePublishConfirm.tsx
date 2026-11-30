@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, CalendarClock, Check, CircleAlert, Clock, Globe, Send } from 'lucide-react'
-import { CONFIRM_BLOCKER_LABELS, formatPublishTime } from '@/lib/mobile-publish/model'
+import { CONFIRM_BLOCKER_LABELS, CONFIRM_CHECK_PASS_LABELS, formatPublishTime } from '@/lib/mobile-publish/model'
 import type { MobilePublishConfirmation } from '@/lib/mobile-publish/view'
 import type { MobileConfirmResult, MobileScheduleResult } from '@/lib/mobile-publish/kernel'
 import {
@@ -221,7 +221,7 @@ export function MobilePublishConfirm({
                 ) : (
                   <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
                 )}
-                <span className={ok ? 'text-[var(--editor-ink)]' : 'text-danger'}>{CONFIRM_BLOCKER_LABELS[key]}</span>
+                <span className={ok ? 'text-[var(--editor-ink)]' : 'text-danger'}>{ok ? CONFIRM_CHECK_PASS_LABELS[key] : CONFIRM_BLOCKER_LABELS[key]}</span>
               </div>
             ))}
           </section>

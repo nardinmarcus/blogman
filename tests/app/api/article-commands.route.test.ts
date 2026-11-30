@@ -75,6 +75,7 @@ vi.mock('@/lib/repositories/articles', () => ({
 
 vi.mock('nanoid', () => ({
   nanoid: mocks.nanoid,
+  customAlphabet: () => mocks.nanoid,
 }))
 
 import { POST } from '@/app/api/article-commands/route'

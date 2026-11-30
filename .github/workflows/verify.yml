@@ -50,7 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     # 75 — the suite applies the whole ledger (11 migrations) through the
     # Wrangler CLI per test and ran 37-55+ minutes at the previous 55 ceiling.
-    timeout-minutes: 75
+    timeout-minutes: 90
 
     steps:
       - name: Checkout

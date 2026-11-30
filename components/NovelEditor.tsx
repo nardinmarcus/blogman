@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useCallback, useMemo, useId } from 'react'
 import {
   ArrowLeft,
@@ -186,6 +187,7 @@ const METADATA_TARGET_LABEL: Record<MetaGenerationTarget, string> = {
 
 export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEditorProps = {}) {
   const fieldId = useId()
+  const router = useRouter()
   // ── Core state ──
   const [draftReady, setDraftReady] = useState(false)
   const [initialContent, setInitialContent] = useState<JSONContent>(EMPTY_DOCUMENT)
@@ -268,6 +270,19 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
         onStateChange: handleCoordinatorChange,
         debounceMs: AUTOSAVE_DEBOUNCE_MS,
         maxRetryDelayMs: AUTOSAVE_MAX_RETRY_DELAY_MS,
+        // Adopt the slug the server assigns on create; otherwise the next
+        // autosave sends a blank slug and the server rejects it (#289).
+        onIdentityCreated: () => window.localStorage.removeItem(NEW_SESSION_KEY),
+        onAppliedSlug: (appliedSlug) => {
+          latestMetaRef.current = {
+            ...latestMetaRef.current,
+            editSlug: appliedSlug,
+            slug: latestMetaRef.current.slug || appliedSlug,
+          }
+          setEditSlug(appliedSlug)
+          setSlug((current) => current || appliedSlug)
+          window.history.replaceState({}, '', `/editor?edit=${encodeURIComponent(appliedSlug)}`)
+        },
       })
       coordinatorRef.current.setAppliedState({
         status: initialData?.status === 'draft' ? 'draft' : 'published',
@@ -751,7 +766,9 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
   }
 
   // ── Save ──
-  const handleSave = async () => {
+  const handleSave = async (statusOverride?: PublishStatus) => {
+    // 保存草稿 passes its status: setPublishStatus would not be visible to this call yet.
+    const status = statusOverride ?? publishStatus
     const editor = editorRef.current
     const normalizedTitle = title.trim()
     if (!normalizedTitle) { setFeedback({ type: 'error', message: '先把文章标题写上。' }); return }
@@ -766,16 +783,27 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
     const isEdit = editSlug !== null
     const keptPassword = coordinatorUI?.applied.password ?? initialData?.password ?? undefined
     const target = mapPublishTarget(
-      publishStatus,
-      publishStatus === 'encrypted' ? (keptPassword || generatePassword()) : undefined,
+      status,
+      status === 'encrypted' ? (keptPassword || generatePassword()) : undefined,
     )
 
     setSaving(true); setSaveState('saving'); setFeedback(null)
 
+    // Saving never puts an article live: the first publish and every pending
+    // revision go through the shared confirm page (CONTEXT.md, Publication Intent).
+    const openPublishConfirm = (articleId?: number) => {
+      if (status === 'draft' || !articleId) return false
+      setFeedback({ type: 'success', message: '已保存，正在进入发布确认…' })
+      router.push(`/admin/publish/${articleId}`)
+      return true
+    }
+
     try {
       if (isEdit) {
         const res = await coordinator.saveAndPublish(target)
-        if (res.ok) {
+        if (res.ok && openPublishConfirm(res.articleId)) {
+          // navigating to the confirm page
+        } else if (res.ok) {
           if (editSlug) syncPersistedSlug(editSlug, editSlug, true)
           if (!description && content) setDescription(buildAutoDescription(content) || '')
           setFeedback({ type: 'success', message: '文章已更新。', slug: editSlug ?? undefined })
@@ -788,9 +816,11 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
         }
       } else {
         const res = await coordinator.createNew(target)
-        if (res.ok) {
+        if (res.ok && openPublishConfirm(res.articleId)) {
+          // navigating to the confirm page; keep the editor contents until it unmounts
+        } else if (res.ok) {
           const msgs = { public: '已发布', draft: '草稿已保存', encrypted: '已发布（加密）', unlisted: '已发布（链接访问）' }
-          setFeedback({ type: 'success', message: `${msgs[publishStatus]}`, slug: res.slug })
+          setFeedback({ type: 'success', message: `${msgs[status]}`, slug: res.slug })
           setTitle('')
           latestTitleRef.current = ''
           editor.commands.clearContent()
@@ -1049,7 +1079,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
               <div className="inline-flex">
                 <button
                   type="button"
-                  onClick={handleSave}
+                  onClick={() => void handleSave()}
                   disabled={saving || uploadingImage}
                   className="inline-flex items-center gap-1.5 rounded-l-lg bg-[var(--editor-accent)] pl-3 pr-2 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:opacity-60"
                 >
@@ -1092,7 +1122,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
-                        onClick={() => { setPublishStatus('draft'); handleSave() }}
+                        onClick={() => { setPublishStatus('draft'); void handleSave('draft') }}
                         disabled={saving}
                         className="px-3 py-1.5 text-sm text-[var(--editor-ink)] border border-[var(--editor-line)] rounded-lg hover:bg-[var(--editor-soft)] transition disabled:opacity-50"
                       >
@@ -1100,7 +1130,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
                       </button>
                       <button
                         type="button"
-                        onClick={handleSave}
+                        onClick={() => void handleSave()}
                         disabled={saving}
                         className="px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] bg-[var(--editor-accent)] rounded-lg hover:brightness-105 transition disabled:opacity-50"
                       >

@@ -30,7 +30,7 @@ import {
 import { migrationRequiredResponse } from '@/lib/database-errors'
 import { discardRevision, promoteRevision, readRevisionState, compareRevision, restoreRevisionSnapshot, saveRestorePoint, undoRestoreOperation } from '@/lib/publish-revision'
 import { getSiteUrl } from '@/lib/site-config'
-import { normalizePostSlug } from '@/lib/post-utils'
+import { slugLookupCandidates } from '@/lib/post-utils'
 import { resolveArticleAddress } from '@/lib/slug-address'
 
 
@@ -168,7 +168,11 @@ export async function GET(req: NextRequest) {
     } else if (slug) {
       // Slug resolution through the permanent address registry (ADR 0009) —
       // historical addresses single-hop to the article's current address.
-      const resolved = await resolveArticleAddress(db, normalizePostSlug(slug))
+      let resolved: Awaited<ReturnType<typeof resolveArticleAddress>> = null
+      for (const candidate of slugLookupCandidates(slug)) {
+        resolved = await resolveArticleAddress(db, candidate)
+        if (resolved) break
+      }
       if (!resolved) return jsonOk({ articleId: null, state: null })
       articleId = resolved.articleId
     }
