@@ -105,7 +105,7 @@ interface Harness {
 }
 
 function makeHarness(
-  article: { articleId?: number | null; version?: number | null; store?: Map<string, LocalDraftRecord> } = {},
+  article: { articleId?: number | null; version?: number | null; store?: Map<string, LocalDraftRecord>; onIdentityCreated?: (articleId: number) => void } = {},
 ): Harness {
   let current: EditorSnapshotContent = baseContent()
   const store = article.store ?? new Map<string, LocalDraftRecord>()
@@ -146,6 +146,7 @@ function makeHarness(
       }),
     debounceMs: 1500,
     maxRetryDelayMs: 10000,
+    onIdentityCreated: article.onIdentityCreated,
     newOperationId: () => `op${(opSeq += 1)}`,
     now: () => 1_700_000_000,
   })
@@ -411,6 +412,43 @@ describe('EditorSaveCoordinator — autosave / confirm protocol', () => {
     expect(pub.currentStatus).toBe('published')
     expect(pub.status).toBe('draft')
     expect(lastStatus(h)).toBe('saved')
+  })
+})
+
+describe('EditorSaveCoordinator — 发布动作交给发布确认页 (#289)', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('saveAndPublish reports the article id so the editor can open the confirm page', async () => {
+    const h = makeHarness({ articleId: 5, version: 1 })
+    h.coordinator.setInitialConfirmed()
+    h.content({ title: '改过的标题' })
+    h.transport.save.mockResolvedValueOnce(applied({ version: 2, operationId: 'op1' }))
+    const res = await h.coordinator.saveAndPublish({ status: 'draft' })
+    expect(res).toMatchObject({ ok: true, articleId: 5 })
+  })
+
+  it('createNew after autosave already created the article still reports its id', async () => {
+    const h = makeHarness({ articleId: null, version: null })
+    h.content({ title: '新文章' })
+    await h.coordinator.flush() // autosave creates the identity first
+    expect(h.transport.create).toHaveBeenCalledTimes(1)
+
+    const res = await h.coordinator.createNew({ status: 'published' })
+    expect(res).toMatchObject({ ok: true, articleId: 5, slug: 's1' })
+    expect(h.transport.create).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports a newly created identity once, so the editor can retire its new-post key', async () => {
+    const onIdentityCreated = vi.fn()
+    const h = makeHarness({ articleId: null, version: null, onIdentityCreated })
+    h.content({ title: '新文章' })
+    await h.coordinator.flush()
+    h.content({ title: '新文章 改' })
+    h.transport.save.mockResolvedValueOnce(applied({ version: 2, operationId: 'op1' }))
+    await h.coordinator.flush()
+    expect(onIdentityCreated).toHaveBeenCalledTimes(1)
+    expect(onIdentityCreated).toHaveBeenCalledWith(5)
   })
 })
 

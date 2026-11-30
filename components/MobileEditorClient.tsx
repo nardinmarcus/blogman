@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { ArrowLeft, Bold, Check, Italic, Monitor, Sparkles, Strikethrough, Underline, Heading2, Heading3 } from 'lucide-react'
 import { EditorContent, EditorInstance, EditorRoot, JSONContent } from 'novel'
@@ -82,6 +83,7 @@ interface MobileEditorProps {
 type SaveFeedback = { type: 'success' | 'error'; message: string } | null
 
 export function MobileEditorClient({ initialData, skipDraftRestore = false }: MobileEditorProps = {}) {
+  const router = useRouter()
   const [title, setTitle] = useState(initialData?.title ?? '')
   const latestTitleRef = useRef(initialData?.title ?? '')
   const editSlugRef = useRef<string | null>(initialData?.slug ?? null)
@@ -164,6 +166,7 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
         onStateChange: handleCoordinatorChange,
         debounceMs: AUTOSAVE_DEBOUNCE_MS,
         maxRetryDelayMs: AUTOSAVE_MAX_RETRY_DELAY_MS,
+        onIdentityCreated: () => window.localStorage.removeItem(NEW_SESSION_KEY),
         onAppliedSlug: (slug) => {
           editSlugRef.current = slug
           metaRef.current = { ...metaRef.current, slug }
@@ -352,8 +355,12 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
         res = await coordinator.createNew({ status: target })
         if (res.ok && res.slug) editSlugRef.current = res.slug
       }
-      if (res.ok) {
-        setFeedback({ type: 'success', message: target === 'published' ? '已发布' : '草稿已保存' })
+      if (res.ok && target === 'published' && res.articleId) {
+        // Publishing happens on the shared confirm page, never on save.
+        setFeedback({ type: 'success', message: '已保存，正在进入发布确认…' })
+        router.push(`/admin/publish/${res.articleId}`)
+      } else if (res.ok) {
+        setFeedback({ type: 'success', message: target === 'published' ? '已保存' : '草稿已保存' })
       } else if (res.error === 'conflict') {
         // conflict modal shown via coordinator state
       } else if (res.error === 'status-conflict') {
