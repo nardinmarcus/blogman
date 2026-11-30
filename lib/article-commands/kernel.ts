@@ -473,17 +473,42 @@ export async function create(
 /* save                                                                */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Writers send slugs through `normalizePostSlug`, which lowercases. Auto slugs
+ * were mixed case before #288, so an unchanged legacy slug arrives lowercased.
+ * Keep the address the article already holds instead of queueing a new
+ * lowercase candidate (which would move its public URL on the next publish).
+ */
+async function keepOwnSlugCase(db: Database, articleId: number, slug: string): Promise<string> {
+  const owned = await db
+    .prepare(
+      `SELECT slug FROM article_slug_addresses
+       WHERE article_id = ? AND kind IN ('current', 'candidate') AND lower(slug) = lower(?)
+       ORDER BY slug = ? DESC, kind = 'current' DESC
+       LIMIT 1`,
+    )
+    .bind(articleId, slug, slug)
+    .first<{ slug: string }>()
+  if (owned) return owned.slug
+  const identity = await db
+    .prepare('SELECT slug FROM articles WHERE id = ? AND lower(slug) = lower(?)')
+    .bind(articleId, slug)
+    .first<{ slug: string }>()
+  return identity?.slug ?? slug
+}
+
 export async function save(db: Database, input: SaveArticleInput): Promise<SaveResult> {
-  const { articleId, expectedVersion, operationId, snapshot } = input
+  const { articleId, expectedVersion, operationId } = input
   if (!articleId || !operationId || operationId.trim() === '') {
     throw new Error('save: articleId and operationId are required')
   }
-  if (!snapshot.slug || snapshot.slug.trim() === '') {
+  if (!input.snapshot.slug || input.snapshot.slug.trim() === '') {
     throw new Error('save: snapshot.slug is required')
   }
 
   const article = await findArticleById(db, articleId)
   if (!article) throw new Error(`save: article ${articleId} not found`)
+  const snapshot = { ...input.snapshot, slug: await keepOwnSlugCase(db, articleId, input.snapshot.slug) }
   const postRef = article.post_ref
 
   // Idempotent replay: the same operation id returns the original result.

@@ -34,7 +34,7 @@ import {
   recordReceipt,
 } from '@/lib/first-publish'
 import { getSiteUrl } from '@/lib/site-config'
-import { normalizePostSlug } from '@/lib/post-utils'
+import { normalizePostSlug, slugLookupCandidates } from '@/lib/post-utils'
 import { getPostBySlug } from '@/lib/db'
 
 
@@ -142,7 +142,11 @@ export async function GET(req: NextRequest) {
     if (Number.isInteger(rawArticleId) && rawArticleId > 0) {
       articleId = rawArticleId
     } else if (slug) {
-      const post = await getPostBySlug(db, normalizePostSlug(slug))
+      let post: Awaited<ReturnType<typeof getPostBySlug>> = null
+      for (const candidate of slugLookupCandidates(slug)) {
+        post = await getPostBySlug(db, candidate)
+        if (post) break
+      }
       if (!post) return jsonOk({ articleId: null, state: null })
       const article = await db
         .prepare('SELECT id FROM articles WHERE post_ref = ?')

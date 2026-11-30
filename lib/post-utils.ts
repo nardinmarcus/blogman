@@ -1,3 +1,5 @@
+import { customAlphabet } from 'nanoid'
+
 export function sanitizePostSlugInput(value: string): string {
   return value
     .trim()
@@ -10,6 +12,22 @@ export function sanitizePostSlugInput(value: string): string {
 export function normalizePostSlug(value: string): string {
   return sanitizePostSlugInput(value)
     .replace(/^[-_]+|[-_]+$/g, '')
+}
+
+const autoSlugSuffix = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 6)
+
+/** Slug for an article saved without one: `${date}-${suffix}`, lowercase like every canonical slug. */
+export function autoPostSlug(now: Date = new Date()): string {
+  return `${now.toISOString().split('T')[0]}-${autoSlugSuffix()}`
+}
+
+/**
+ * Slugs to try when resolving an article: the exact stored form first, then the
+ * canonical lowercase form. Auto slugs were mixed case before #288, and those
+ * addresses are still live.
+ */
+export function slugLookupCandidates(value: string): string[] {
+  return [...new Set([value.trim(), normalizePostSlug(value)])].filter(Boolean)
 }
 
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)(?:[ \t]*\r?\n)*/
