@@ -360,28 +360,12 @@ ORDER BY kind, row_key
     expect(body).not.toContain('site_settings')
   })
 
-  it('does not let a KV hit hide a missing posts schema', { timeout: 60_000 }, async () => {
+  it('reports a missing canonical schema as migration-required', { timeout: 60_000 }, async () => {
     const stateDirectory = createD1State()
     const db = createWranglerD1Database(stateDirectory)
-    const kv = {
-      async get(key: string) {
-        if (key === 'cache:version') return null
-        return {
-          id: 1,
-          slug: 'cached-post',
-          title: 'Cached title',
-          content: 'cached body',
-          html: '<p>cached body</p>',
-          tags: [],
-          status: 'published',
-        }
-      },
-      async put() {},
-    } as unknown as KVNamespace
-
     let error: unknown
     try {
-      await getPostBySlug(db, 'cached-post', kv)
+      await getPostBySlug(db, 'cached-post')
     } catch (caught) {
       error = caught
     }
@@ -394,60 +378,25 @@ ORDER BY kind, row_key
     })
   })
 
-  it('resolves a seeded canonical article regardless of a stale KV cache', { timeout: 300_000 }, async () => {
+  it('resolves a seeded canonical article by slug', { timeout: 300_000 }, async () => {
     const stateDirectory = createD1State()
     applyLedger(stateDirectory)
-    seedCanonicalArticle(stateDirectory, { slug: 'canonical-kv', title: 'Canonical title', content: 'canonical body', status: 'published' })
+    seedCanonicalArticle(stateDirectory, { slug: 'canonical-slug', title: 'Canonical title', content: 'canonical body', status: 'published' })
     const db = createWranglerD1Database(stateDirectory)
-    const kv = {
-      async get(key: string) {
-        if (key === 'cache:version') return null
-        return {
-          id: 1,
-          slug: 'canonical-kv',
-          title: 'Canonical title',
-          content: 'canonical body',
-          html: '<p>canonical body</p>',
-          tags: [],
-          status: 'published',
-        }
-      },
-      async put() {},
-    } as unknown as KVNamespace
-
-    await expect(getPostBySlug(db, 'canonical-kv', kv)).resolves.toEqual(
-      expect.objectContaining({ slug: 'canonical-kv', title: 'Canonical title', status: 'published' }),
+    await expect(getPostBySlug(db, 'canonical-slug')).resolves.toEqual(
+      expect.objectContaining({ slug: 'canonical-slug', title: 'Canonical title', status: 'published' }),
     )
   })
 
-  it('keeps the current canonical facts authoritative over stale KV existence and visibility state', { timeout: 300_000 }, async () => {
+  it('reads current canonical existence and visibility state', { timeout: 300_000 }, async () => {
     const stateDirectory = createD1State()
     applyLedger(stateDirectory)
     seedCanonicalArticle(stateDirectory, {
-      slug: 'stale-kv', title: 'Current draft', content: 'current body',
+      slug: 'current-state', title: 'Current draft', content: 'current body',
       status: 'draft', password: 'new-password', isHidden: 1,
     })
     const db = createWranglerD1Database(stateDirectory)
-    const kv = {
-      async get(key: string) {
-        if (key === 'cache:version') return null
-        return {
-          id: 1,
-          slug: 'stale-kv',
-          title: 'Stale published title',
-          content: 'stale body',
-          html: '<p>stale body</p>',
-          tags: [],
-          status: 'published',
-          password: null,
-          is_hidden: 0,
-          deleted_at: null,
-        }
-      },
-      async put() {},
-    } as unknown as KVNamespace
-
-    await expect(getPostBySlug(db, 'stale-kv', kv)).resolves.toEqual(
+    await expect(getPostBySlug(db, 'current-state')).resolves.toEqual(
       expect.objectContaining({
         title: 'Current draft',
         content: 'current body',
@@ -458,7 +407,7 @@ ORDER BY kind, row_key
     )
 
     queryD1(stateDirectory, "DELETE FROM articles WHERE post_ref = 1")
-    await expect(getPostBySlug(db, 'stale-kv', kv)).resolves.toBeNull()
+    await expect(getPostBySlug(db, 'current-state')).resolves.toBeNull()
   })
 
   it('forward-migrates the versioned schema and seed fixture while preserving custom and deleted rows across domain reads', { timeout: 300_000 }, async () => {

@@ -8,11 +8,10 @@
  */
 
 export {
-  backfillCurrentAddresses,
   isOwnHistorical,
   isSlugOwnedByOther,
   promoteAddressStatements,
   reserveCandidate,
   resolveArticleAddress,
 } from './kernel'
-export type { AddressKind, AddressResolution, BackfillResult, PromoteAddressInput, ReserveCandidateResult } from './kernel'
+export type { AddressKind, AddressResolution, PromoteAddressInput, ReserveCandidateResult } from './kernel'

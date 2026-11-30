@@ -18,7 +18,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EditorSaveCoordinator } from '@/lib/editor-save-coordinator'
-import type { CoordinatorState, EditorSnapshotContent } from '@/lib/editor-save-coordinator'
+import type { CoordinatorState, EditorSnapshotContent, LocalDraftRecord } from '@/lib/editor-save-coordinator'
 import { createCommandTransport } from '@/lib/editor-command-transport'
 
 const tick = () => new Promise<void>((res) => res())
@@ -53,15 +53,10 @@ interface Harness {
   edit: (patch: Partial<EditorSnapshotContent>) => void
 }
 
-interface DraftRecord {
-  snapshot: { title: string }
-  basedVersion: number | null
-}
-
 function makeHarness(push: (call: number) => unknown): Harness {
   let current: EditorSnapshotContent = baseSnapshot()
 
-  const map = new Map<string, DraftRecord>()
+  const map = new Map<string, LocalDraftRecord>()
   const states: CoordinatorState[] = []
   const fetches: FetchRecord[] = []
   let calls = 0
@@ -86,7 +81,7 @@ function makeHarness(push: (call: number) => unknown): Harness {
     transport: createCommandTransport(),
     draftStore: {
       load: (k) => map.get(k) ?? null,
-      save: (k, r) => void map.set(k, r as unknown as DraftRecord),
+      save: (k, r) => void map.set(k, r),
       remove: (k) => void map.delete(k),
     },
     onStateChange: (s) =>
@@ -210,7 +205,7 @@ describe('EditorSaveCoordinator + createCommandTransport (inline save path)', ()
     expect(last?.status).toBe('conflict')
     expect(last?.conflict?.serverVersion).toBe(3)
     // The inline editor's full snapshot is preserved in the local draft store.
-    const draft = (h.coordinator as unknown as { opts: { draftStore: { load: (k: string) => DraftRecord | null } } }).opts.draftStore.load(h.key)
+    const draft = (h.coordinator as unknown as { opts: { draftStore: { load: (k: string) => LocalDraftRecord | null } } }).opts.draftStore.load(h.key)
     expect(draft).not.toBeNull()
     expect(draft?.snapshot.title).toBe('新标题')
 

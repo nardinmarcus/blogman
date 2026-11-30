@@ -23,7 +23,7 @@ import type {
   CommandResult,
   CommandTransport,
   CoordinatorState,
-  EditorContent,
+  EditorSnapshotContent,
   EditorSnapshot,
   LocalDraftRecord,
 } from '@/lib/editor-save-coordinator'
@@ -40,7 +40,7 @@ function deferred<T>() {
 
 const tick = () => new Promise<void>((res) => res())
 
-function baseContent(overrides: Partial<EditorContent> = {}): EditorContent {
+function baseContent(overrides: Partial<EditorSnapshotContent> = {}): EditorSnapshotContent {
   return {
     slug: 's1',
     title: '标题',
@@ -65,7 +65,7 @@ function fullSnapshot(overrides: Partial<EditorSnapshot> = {}): EditorSnapshot {
   }
 }
 
-function applied(overrides: Partial<Extract<CommandResult, { outcome: 'applied' }>> = {}): CommandResult {
+function applied(overrides: Partial<Extract<CommandResult, { existing: boolean }>> = {}): CommandResult {
   return {
     outcome: 'applied',
     articleId: 5,
@@ -101,13 +101,13 @@ interface Harness {
   }
   store: Map<string, LocalDraftRecord>
   states: CoordinatorState[]
-  content: (patch: Partial<EditorContent>) => void
+  content: (patch: Partial<EditorSnapshotContent>) => void
 }
 
 function makeHarness(
   article: { articleId?: number | null; version?: number | null; store?: Map<string, LocalDraftRecord> } = {},
 ): Harness {
-  let current: EditorContent = baseContent()
+  let current: EditorSnapshotContent = baseContent()
   const store = article.store ?? new Map<string, LocalDraftRecord>()
   const articleId = article.articleId !== undefined ? article.articleId : 5
   const version = article.version !== undefined ? article.version : 1

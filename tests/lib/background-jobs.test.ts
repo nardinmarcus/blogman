@@ -232,49 +232,18 @@ describe('lib/background-jobs — process-post-ai records suggestions, never wri
     expect(mocks.syncPostToRelatedIndex).not.toHaveBeenCalled()
   })
 
-  it('skips a legacy post with no article identity (never migrates queue objects into facts)', async () => {
-    const slug = fresh('legacy-no-id')
-    // Explicit high id: keeps the legacy seed clear of synthesized post_refs
-    // in the mixed fixture DB (production drops posts entirely).
-    await query(
-      `INSERT INTO posts (id, slug, title, content, html, description, category, tags, status)
-       VALUES (987001, '${slug}', '旧稿', '旧正文', '<p>旧正文</p>', NULL, '未分类', NULL, 'draft')`,
-    )
-    const postId = (await query<{ id: number }>(`SELECT id FROM posts WHERE slug = '${slug}'`))[0].id
-
+  it('skips a message whose article identity does not exist', async () => {
     await runBackgroundJob({ DB: createDatabase() }, {
       type: 'process-post-ai',
-      postId,
+      postId: 987001,
+      articleId: 987001,
+      expectedVersion: 1,
+      operationId: aiProcessPostOperationId(987001, 1),
     })
 
     expect(mocks.processPost).not.toHaveBeenCalled()
-    expect(await query(`SELECT id FROM articles WHERE post_ref = ${postId}`)).toEqual([])
-    // No suggestions were recorded for a non-identity post either.
-    expect(await query(`SELECT * FROM publish_suggestions WHERE article_id = 0`)).toEqual([])
-    expect(mocks.syncPostToRelatedIndex).not.toHaveBeenCalled()
-  })
-
-  it('resolves identity + version at job start for legacy-shaped messages', async () => {
-    const { articleId, postRef } = await createdArticle({ title: '旧型消息' })
-    mocks.processPost.mockResolvedValue({
-      category: '技术',
-      description: '旧型消息补齐描述',
-      tags: ['补标签'],
-    })
-
-    // Legacy-shaped message: postId only — the handler must anchor to v1.
-    await runBackgroundJob({ DB: createDatabase() }, {
-      type: 'process-post-ai',
-      postId: postRef,
-    })
-
-    const [prep] = await query<{ bound_version: number }>(
-      `SELECT bound_version FROM publish_preparations WHERE article_id = ${articleId}`,
-    )
-    expect(prep.bound_version).toBe(1)
-    expect(await pendingSuggestions(articleId)).toBe(3)
-    // Still no live write.
-    expect(await versionRows(articleId)).toHaveLength(1)
+    expect(await query(`SELECT id FROM articles WHERE post_ref = 987001`)).toEqual([])
+    expect(await query(`SELECT * FROM publish_suggestions WHERE article_id = 987001`)).toEqual([])
     expect(mocks.syncPostToRelatedIndex).not.toHaveBeenCalled()
   })
 

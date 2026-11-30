@@ -99,7 +99,7 @@ describe('verify-migrations change classifier', () => {
 })
 
 describe('trusted migration-test baseline', () => {
-  const verifyRun = (id, sha, extra = {}) => ({
+  const verifyRun = (id: number, sha: string, extra = {}) => ({
     id,
     head_sha: sha,
     path: '.github/workflows/verify.yml',
@@ -211,7 +211,7 @@ describe('trusted migration-test baseline', () => {
 })
 
 describe('candidate classification against the trusted baseline', () => {
-  const greenBaselineApi = () => async (path) => {
+  const greenBaselineApi = () => async (path: string) => {
     if (path.includes('/actions/runs?head_sha=')) {
       return { workflow_runs: [{ id: 13, head_sha: oldSha, path: '.github/workflows/verify.yml', status: 'completed', conclusion: 'success', run_attempt: 1 }] }
     }
@@ -226,7 +226,7 @@ describe('candidate classification against the trusted baseline', () => {
   }
 
   it('skips a proven-unrelated diff only when a green baseline covers it', async () => {
-    const classify = (runGit, runApi = greenBaselineApi()) => classifyMigrationVerification({
+    const classify = (runGit: () => Buffer<ArrayBuffer>, runApi = greenBaselineApi()) => classifyMigrationVerification({
       eventName: 'pull_request',
       event: { pull_request: { base: { sha: baseSha }, head: { sha: headSha } } },
       runGit,
@@ -313,7 +313,7 @@ describe('candidate classification against the trusted baseline', () => {
     const { tmpdir } = await import('node:os')
     const { join } = await import('node:path')
     const repository = mkdtempSync(join(tmpdir(), 'blogman-migration-classifier-'))
-    const git = (...args) => execFileSync('git', args, { cwd: repository, encoding: 'utf8' }).trim()
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: repository, encoding: 'utf8' }).trim()
     try {
       git('init', '--quiet')
       git('config', 'user.name', 'Blogman CI Test')

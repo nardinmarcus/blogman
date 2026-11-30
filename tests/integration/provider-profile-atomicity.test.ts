@@ -1,4 +1,4 @@
-import { Miniflare } from 'miniflare'
+import { convertV4MiniflareOptions, Miniflare } from 'miniflare'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 
@@ -56,11 +56,11 @@ const fixtureStatements = [
 ]
 
 async function createDatabase() {
-  const miniflare = new Miniflare({
+  const miniflare = new Miniflare(convertV4MiniflareOptions({
     modules: true,
     script: 'export default { fetch() { return new Response("ok") } }',
     d1Databases: { DB: crypto.randomUUID() },
-  })
+  }))
   miniflares.push(miniflare)
   const db = await miniflare.getD1Database('DB') as unknown as D1Database
   await db.batch(fixtureStatements.map((statement) => db.prepare(statement)))

@@ -12,17 +12,6 @@ declare interface D1Database {
   ): Promise<Array<{ results: T[]; meta: { last_row_id: number } }>>
 }
 
-declare interface KVNamespace {
-  get(key: string): Promise<string | null>
-  get<T = unknown>(key: string, type: 'json'): Promise<T | null>
-  put(
-    key: string,
-    value: string | ArrayBuffer | ArrayBufferView | ReadableStream,
-    options?: { expirationTtl?: number }
-  ): Promise<void>
-  delete(key: string): Promise<void>
-}
-
 declare interface R2ObjectBody {
   body: ReadableStream | null
   httpEtag: string
@@ -60,8 +49,6 @@ declare interface VectorizeIndex {
 
 declare interface CloudflareEnv {
   DB?: D1Database
-  KV?: KVNamespace
-  CACHE?: KVNamespace
   IMAGES?: R2Bucket
   BACKGROUND_QUEUE?: QueueBinding
   WORKERS_AI?: WorkersAIBinding
