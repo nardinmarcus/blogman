@@ -19,7 +19,6 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { bootstrapSlugAddressState, createDatabase, query } from '@/tests/lib/slug-address/helpers'
-import { backfillCurrentAddresses } from '@/lib/slug-address'
 import { create } from '@/lib/article-commands'
 import { confirmPublish, preparePublish } from '@/lib/first-publish'
 import type { ArticleCommandSnapshot } from '@/lib/article-commands/types'
@@ -103,7 +102,6 @@ describe('lib/public-read — #244 missing-fact-table degradation', { timeout: 6
     s1 = await createFormal()
     s2 = await createFormal()
     s3 = await createFormal()
-    await backfillCurrentAddresses(createDatabase())
     expect(
       (await resolvePublicArticle(createDatabase(), s1)).article?.live,
     ).toBe(true)

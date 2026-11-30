@@ -170,13 +170,11 @@ export async function getPosts(
   return results.map(toPost)
 }
 
-// 根据 slug 获取文章（调用方可选传入公共 KV 缓存）
+// 根据 slug 获取文章
 export async function getPostBySlug(
   db: Database,
   slug: string,
-  _kv?: KVNamespace,
 ): Promise<PostWithTags | null> {
-  void _kv
   // Address resolution through the permanent registry (ADR 0009): any kind
   // matches (admin/editor need drafts and candidates too); fall back to the
   // identity slug for pre-registry rows.

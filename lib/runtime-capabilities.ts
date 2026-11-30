@@ -1,7 +1,6 @@
 export interface RuntimeCapabilities {
   bindings: {
     d1: boolean
-    cache: boolean
     images: boolean
     queue: boolean
     workersAI: boolean
@@ -38,7 +37,6 @@ function readFlag(value: unknown): boolean {
 export function detectRuntimeCapabilities(env?: Partial<CloudflareEnv> | null): RuntimeCapabilities {
   const bindings = {
     d1: Boolean(env?.DB),
-    cache: Boolean(env?.CACHE),
     images: Boolean(env?.IMAGES),
     queue: Boolean(env?.BACKGROUND_QUEUE),
     workersAI: Boolean(env?.WORKERS_AI),

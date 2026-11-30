@@ -277,7 +277,7 @@ describe('real route CRUD on a ledger-migrated D1', () => {
     expect(query(state, "SELECT rowid, title, content FROM article_fts WHERE article_fts MATCH 'original'"))
       .toEqual([{ rowid: created.articleId, title: 'Original title', content: 'original searchable body' }])
     // The frozen v1 snapshot carries the canonical envelope + both hashes.
-    const v1 = query(state, "SELECT snapshot_json FROM article_versions WHERE article_id = 1 AND version = 1")
+    const v1 = query<{ snapshot_json: string }>(state, "SELECT snapshot_json FROM article_versions WHERE article_id = 1 AND version = 1")
     expect(v1).toHaveLength(1)
     const v1record = JSON.parse(v1[0].snapshot_json) as {
       envelope: { format?: string } | null
@@ -326,7 +326,7 @@ describe('real route CRUD on a ledger-migrated D1', () => {
 
     // Admin DELETE routes through the explicit softDelete command (canonical).
     expect((await deleteAdminPost(request('/api/admin/posts/route-post', 'DELETE'), postContext)).status).toBe(200)
-    const delStatus = query(state, "SELECT json_extract(snapshot_json, '$.fields.deleted_at') AS deleted_at FROM article_versions WHERE article_id = 1 ORDER BY version DESC LIMIT 1")
+    const delStatus = query<{ deleted_at: number | null }>(state, "SELECT json_extract(snapshot_json, '$.fields.deleted_at') AS deleted_at FROM article_versions WHERE article_id = 1 ORDER BY version DESC LIMIT 1")
     expect(delStatus[0]?.deleted_at).not.toBeNull()
     // Soft delete keeps the index row — exclusion happens at read time via
     // the snapshot's deleted_at (search filters access-control canonically).

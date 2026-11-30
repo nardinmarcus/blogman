@@ -40,13 +40,13 @@ export function applyLedger(state: string): void {
   ])
 }
 
-export function runD1(state: string, sql: string): Array<{ results?: unknown[]; success?: boolean }> {
+export function runD1(state: string, sql: string): Array<{ results?: unknown[]; success?: boolean; meta?: Record<string, unknown> }> {
   const result = spawnSync(wranglerPath, [
     'd1', 'execute', 'DB', '--local', '--persist-to', state,
     '--config', configPath, '--command', sql, '--json',
   ], { cwd: repoRoot, encoding: 'utf8' })
   if (result.status !== 0) throw new Error(result.stdout || result.stderr)
-  return JSON.parse(result.stdout) as Array<{ results?: unknown[]; success?: boolean }>
+  return JSON.parse(result.stdout) as Array<{ results?: unknown[]; success?: boolean; meta?: Record<string, unknown> }>
 }
 
 export function query<T>(state: string, sql: string): T[] {

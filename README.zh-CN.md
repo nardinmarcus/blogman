@@ -44,7 +44,7 @@ Blogman 让你拥有一个完全属于自己的博客：在 Notion 风格的编�
 
 ## 快速开始
 
-需要 Node.js 20+ 和 npm。
+需要 Node.js 22.12+ 和 npm。
 
 ```bash
 git clone https://github.com/nardinmarcus/blogman.git

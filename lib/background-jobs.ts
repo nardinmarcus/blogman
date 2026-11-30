@@ -18,15 +18,12 @@ export type BackgroundJob =
        * version at enqueue time and a stable operation id so the AI result is
        * committed through the versioned write kernel — a late result against an
        * author-advanced version is a kernel conflict and is discarded, never an
-       * overwrite. Fields are optional for messages enqueued by the legacy
-       * `/api/posts` path (which has no article identity row); the handler
-       * resolves them at job start, or skips the job without writing when no
-       * identity exists (legacy / queue / waitUntil / cached flows are never
-       * migrated into article facts).
+       * overwrite. A message whose identity is unknown is skipped without
+       * writing.
        */
-      articleId?: number
-      expectedVersion?: number
-      operationId?: string
+      articleId: number
+      expectedVersion: number
+      operationId: string
     }
   | {
       type: 'sync-post-related-index'
@@ -39,7 +36,6 @@ export type BackgroundJob =
 
 export interface BackgroundJobEnv extends Partial<CloudflareEnv> {
   DB?: D1Database
-  CACHE?: KVNamespace
   BACKGROUND_QUEUE?: QueueBinding
   VECTOR_INDEX?: VectorizeIndex
 }
@@ -90,25 +86,17 @@ interface VersionSnapshotRow {
 
 async function resolveArticleIdentity(
   db: D1Database,
-  job: { postId: number; articleId?: number },
+  job: { postId: number; articleId: number },
 ): Promise<ArticleIdentityRef | null> {
-  if (typeof job.articleId === 'number' && Number.isInteger(job.articleId)) {
-    const article = await db
-      .prepare('SELECT id, post_ref FROM articles WHERE id = ?')
-      .bind(job.articleId)
-      .first<ArticleIdentityRef>()
-    // A message whose identity and post ref disagree is malformed: never write
-    // for a pairing the queue cannot vouch for.
-    if (!article || article.post_ref !== job.postId) return null
-    return article
-  }
-  // Legacy message shape — resolve by post ref when an identity row exists.
-  return (
-    (await db
-      .prepare('SELECT id, post_ref FROM articles WHERE post_ref = ?')
-      .bind(job.postId)
-      .first<ArticleIdentityRef>()) ?? null
-  )
+  if (!Number.isInteger(job.articleId)) return null
+  const article = await db
+    .prepare('SELECT id, post_ref FROM articles WHERE id = ?')
+    .bind(job.articleId)
+    .first<ArticleIdentityRef>()
+  // A message whose identity and post ref disagree is malformed: never write
+  // for a pairing the queue cannot vouch for.
+  if (!article || article.post_ref !== job.postId) return null
+  return article
 }
 
 async function findVersionSnapshot(
@@ -128,19 +116,15 @@ async function findVersionSnapshot(
 async function runProcessPostAiJob(env: BackgroundJobEnv, job: Extract<BackgroundJob, { type: 'process-post-ai' }>) {
   if (!env.DB) return
 
-  // Resolve the article identity the job is anchored to. Non-versioned posts
-  // (no `articles` identity row) are skipped: the queue / waitUntil / cached
-  // legacy flows are never migrated into article facts.
+  // Resolve the article identity the job is anchored to; an unknown or
+  // mismatched identity is skipped without writing.
   const article = await resolveArticleIdentity(env.DB, job)
   if (!article) {
-    console.warn(
-      `background-jobs: skipping process-post-ai for post ${job.postId}: no article identity (legacy post)`,
-    )
+    console.warn(`background-jobs: skipping process-post-ai for post ${job.postId}: no article identity`)
     return
   }
 
-  // A deleted post must not be re-enriched (legacy soft-deletes touch `posts`
-  // without a version fact).
+  // A deleted article must not be re-enriched.
   const live = await findLiveStateByPostRef(env.DB, article.post_ref)
   if (live?.deleted_at != null) return
 
@@ -228,19 +212,7 @@ async function runProcessPostAiJob(env: BackgroundJobEnv, job: Extract<Backgroun
     return
   }
 
-  // Expected version + stable operation id: prefer the job's recorded values,
-  // fall back to the latest version at job start for legacy-shaped messages.
-  const latest = await env.DB
-    .prepare(
-      `SELECT version FROM article_versions
-       WHERE article_id = ? ORDER BY version DESC LIMIT 1`,
-    )
-    .bind(article.id)
-    .first<{ version: number }>()
-  const expectedVersion =
-    typeof job.expectedVersion === 'number' && Number.isInteger(job.expectedVersion)
-      ? job.expectedVersion
-      : (latest?.version ?? 0)
+  const expectedVersion = Number.isInteger(job.expectedVersion) ? job.expectedVersion : 0
   const operationId =
     job.operationId && job.operationId.trim() !== ''
       ? job.operationId

@@ -18,9 +18,7 @@
  *     slug actually changed) and the promoted slug becomes `current`,
  *   - a `historical` address ALWAYS resolves directly to the article's
  *     `current` address (single hop, no redirect chain), while a `candidate`
- *     is not publicly resolvable before go-live,
- *   - backfill registers only current observable slugs and no invented
- *     history (`backfillCurrentAddresses`).
+ *     is not publicly resolvable before go-live.
  */
 
 import type { Database } from '@/lib/repositories/schema'
@@ -49,7 +47,6 @@ export type ReserveCandidateResult =
   | { outcome: 'no-change' }
   | { outcome: 'conflict' }
 
-export type BackfillResult = { registered: number; skipped: number }
 
 function unixNow(): number {
   return Math.floor(Date.now() / 1000)
@@ -263,52 +260,4 @@ export async function resolveArticleAddress(
   }
   // candidate — not yet live.
   return null
-}
-
-/* ------------------------------------------------------------------ */
-/* backfill (migration: only current observable slugs, no guesswork)   */
-/* ------------------------------------------------------------------ */
-
-/**
- * Register every CURRENT observable public address from the formal first-publish
- * surface (`formal_publications`) as a `current` address. It never invents
- * history (historical addresses can only be produced by real promotions), and
- * it never overwrites or releases an address already claimed by an article.
- * Idempotent.
- */
-export async function backfillCurrentAddresses(db: Database): Promise<BackfillResult> {
-  const { results } = await db
-    .prepare(
-      `SELECT article_id, slug FROM formal_publications
-       ORDER BY article_id ASC`,
-    )
-    .all<{ article_id: number; slug: string }>()
-
-  let registered = 0
-  let skipped = 0
-  const now = unixNow()
-  for (const row of results ?? []) {
-    try {
-      await db
-        .prepare(
-          `INSERT INTO article_slug_addresses (slug, article_id, kind, created_at, updated_at)
-           SELECT ?, ?, 'current', ?, ?
-           WHERE NOT EXISTS (SELECT 1 FROM article_slug_addresses WHERE slug = ?)
-             AND NOT EXISTS (SELECT 1 FROM article_slug_addresses
-                             WHERE article_id = ? AND kind = 'current')`,
-        )
-        .bind(row.slug, row.article_id, now, now, row.slug, row.article_id)
-        .run()
-      const wrote = await db
-        .prepare('SELECT id FROM article_slug_addresses WHERE slug = ? AND article_id = ?')
-        .bind(row.slug, row.article_id)
-        .first<{ id: number }>()
-      if (wrote) registered += 1
-      else skipped += 1
-    } catch {
-      // A rival article claimed this slug' — leave it untouched.
-      skipped += 1
-    }
-  }
-  return { registered, skipped }
 }

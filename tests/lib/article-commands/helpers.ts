@@ -19,7 +19,7 @@
  * race window; batch statements always execute against the live state.
  */
 
-import { Miniflare } from 'miniflare'
+import { convertV4MiniflareOptions, Miniflare } from 'miniflare'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Database } from '@/lib/repositories/schema'
@@ -63,12 +63,12 @@ export interface BootstrapOptions {
 /** Bootstrap the shared in-process D1 for the whole test file. */
 export async function bootstrapState(stateDir: string, options: BootstrapOptions = {}): Promise<void> {
   const { postsless = false, ledgerOnly = false } = options
-  mf = new Miniflare({
+  mf = new Miniflare(convertV4MiniflareOptions({
     modules: true,
     script: 'export default { fetch() { return new Response("ok") } }',
     d1Databases: { DB: 'b203-command-kernel' },
     persist: stateDir,
-  })
+  }))
   sharedDb = (await mf.getD1Database('DB')) as D1Database
 
   const migrations = ledgerOnly

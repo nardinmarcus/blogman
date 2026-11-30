@@ -68,7 +68,6 @@ describe('listIdentityFacts — formal publication facts for the admin list', { 
       title: '事实标题',
       contentSha256: hashRow.content_snapshot_sha256,
       actor: 'fix-publish-fixture',
-      siteUrl: 'https://blog.example.test',
     })
     expect(prepared.outcome).toBe('prepared')
     const confirmed = await confirmPublish(db, {
