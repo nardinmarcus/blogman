@@ -56,7 +56,7 @@ function AdminLoginForm() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#1f6f59] text-white text-xl font-bold mb-4">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[var(--editor-accent)] text-[var(--editor-accent-ink)] text-xl font-bold mb-4">
             N
           </div>
           <h1 className="text-2xl font-bold text-[var(--editor-ink)]">Namoo Blog</h1>
@@ -84,12 +84,12 @@ function AdminLoginForm() {
                 placeholder="请输入管理密码"
                 autoFocus
                 autoComplete="current-password"
-                className="w-full border border-[var(--editor-line)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--editor-ink)] bg-[var(--editor-app-bg)] outline-none transition focus:border-[#1f6f59] focus:ring-2 focus:ring-[#1f6f59]/10 placeholder:text-[var(--editor-muted)]"
+                className="w-full border border-[var(--editor-line)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--editor-ink)] bg-[var(--editor-app-bg)] outline-none transition focus:border-[var(--editor-accent)] focus:ring-2 focus:ring-[var(--editor-accent)]/10 placeholder:text-[var(--editor-muted)]"
               />
             </div>
 
             {error && (
-              <p className="text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-md px-3 py-2">
+              <p className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-md px-3 py-2">
                 {error}
               </p>
             )}
@@ -97,7 +97,7 @@ function AdminLoginForm() {
             <button
               type="submit"
               disabled={loading || !password}
-              className="w-full bg-[#1f6f59] text-white rounded-lg py-2.5 text-sm font-semibold hover:brightness-105 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-[var(--editor-accent)] text-[var(--editor-accent-ink)] rounded-lg py-2.5 text-sm font-semibold hover:brightness-105 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? '登录中…' : '登录'}
             </button>

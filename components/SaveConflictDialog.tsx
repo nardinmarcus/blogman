@@ -37,7 +37,7 @@ export function SaveConflictDialog({
   return (
     <Dialog open={open} onClose={() => {}} dismissible={false} className="p-6">
       <div className="flex items-center gap-2">
-        <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" aria-hidden="true" />
+        <span className="inline-block h-2.5 w-2.5 rounded-full bg-warning" aria-hidden="true" />
         <DialogTitle className="text-base font-semibold text-[var(--editor-ink)]">保存冲突</DialogTitle>
       </div>
       <p className="mt-3 text-sm text-[var(--editor-muted)]">

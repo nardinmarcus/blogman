@@ -37,8 +37,8 @@ export function Modal({
   }, [isOpen])
 
   const buttonColor = {
-    danger: 'bg-rose-600 hover:bg-rose-700 text-white',
-    warning: 'bg-amber-700 hover:bg-amber-800 text-white',
+    danger: 'bg-danger hover:brightness-95 text-on-status',
+    warning: 'bg-warning hover:brightness-95 text-on-status',
     info: 'bg-[var(--editor-accent)] hover:brightness-105 text-[var(--editor-accent-ink)]',
   }[type]
 

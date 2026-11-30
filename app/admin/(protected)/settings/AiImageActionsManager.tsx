@@ -307,7 +307,7 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
                   <button
                     type="button"
                     onClick={() => toggleEnabled(action)}
-                    className={`inline-block h-4 w-4 rounded-full transition ${action.is_enabled ? 'bg-emerald-500' : 'bg-[var(--editor-line)]'}`}
+                    className={`inline-block h-4 w-4 rounded-full transition ${action.is_enabled ? 'bg-success' : 'bg-[var(--editor-line)]'}`}
                     title={action.is_enabled ? '已启用（点击禁用）' : '已禁用（点击启用）'}
                   />
                 </td>
@@ -325,7 +325,7 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(action)}
-                    className="ml-2 text-xs text-rose-500 hover:underline"
+                    className="ml-2 text-xs text-danger hover:underline"
                   >
                     删除
                   </button>
@@ -403,7 +403,7 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
                       className={`rounded-full border px-3 py-1.5 text-sm transition ${
                         (editAction.aspect_ratio || 'auto') === option.value
                           ? 'border-[var(--editor-accent)] bg-[var(--editor-accent)]/10 text-[var(--editor-accent)]'
-                          : 'border-[var(--editor-line)] bg-white text-[var(--editor-ink)] hover:bg-[var(--editor-soft)]'
+                          : 'border-[var(--editor-line)] bg-[var(--background)] text-[var(--editor-ink)] hover:bg-[var(--editor-soft)]'
                       }`}
                     >
                       {option.label}
@@ -418,7 +418,7 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
                   <select id={`${fieldId}-8`}
                     value={editAction.resolution || 'auto'}
                     onChange={(event) => setEditAction({ ...editAction, resolution: event.target.value as AIImageResolution })}
-                    className="w-full rounded-lg border border-[var(--editor-line)] bg-white px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
+                    className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                   >
                     {AI_IMAGE_RESOLUTION_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>{option.label}</option>

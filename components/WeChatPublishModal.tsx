@@ -185,7 +185,7 @@ export function WeChatPublishModal({
                 {loadingAccounts ? '刷新中…' : '刷新'}
               </button>
             </div>
-            {loadError && <p className="text-xs text-rose-600">{loadError}</p>}
+            {loadError && <p className="text-xs text-danger">{loadError}</p>}
           </div>
 
           <div className="space-y-2">

@@ -432,7 +432,7 @@ export function AIModal({
   return (
     <div
       ref={modalRef}
-      className="fixed z-50 w-[520px] rounded-xl border border-[var(--editor-line)] bg-white shadow-[0_20px_50px_rgba(0,0,0,0.15)] flex flex-col"
+      className="fixed z-50 w-[520px] rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)] shadow-[0_20px_50px_rgba(0,0,0,0.15)] flex flex-col"
       style={{
         ...(showAbove
           ? { bottom: `${viewportH - position.top + 16}px` }
@@ -467,7 +467,7 @@ export function AIModal({
               onClick={() => setContextMode('selection')}
               className={`flex-1 rounded-md px-3 py-1.5 text-sm transition ${
                 effectiveContext === 'selection'
-                  ? 'bg-white text-[var(--editor-ink)] shadow-sm'
+                  ? 'bg-[var(--editor-panel)] text-[var(--editor-ink)] shadow-sm'
                   : 'text-[var(--editor-muted)] hover:text-[var(--editor-ink)]'
               }`}
             >
@@ -478,7 +478,7 @@ export function AIModal({
               onClick={() => setContextMode('document')}
               className={`flex-1 rounded-md px-3 py-1.5 text-sm transition ${
                 effectiveContext === 'document'
-                  ? 'bg-white text-[var(--editor-ink)] shadow-sm'
+                  ? 'bg-[var(--editor-panel)] text-[var(--editor-ink)] shadow-sm'
                   : 'text-[var(--editor-muted)] hover:text-[var(--editor-ink)]'
               }`}
             >
@@ -508,7 +508,7 @@ export function AIModal({
               }
             }}
             disabled={aiLoading}
-            className="w-full rounded-lg border border-[var(--editor-line)] bg-white pl-10 pr-3 py-2.5 text-sm text-[var(--editor-ink)] placeholder:text-[var(--stone-gray)] outline-none focus:border-[var(--editor-accent)] focus:ring-1 focus:ring-[var(--editor-accent)] disabled:opacity-50"
+            className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] pl-10 pr-3 py-2.5 text-sm text-[var(--editor-ink)] placeholder:text-[var(--stone-gray)] outline-none focus:border-[var(--editor-accent)] focus:ring-1 focus:ring-[var(--editor-accent)] disabled:opacity-50"
           />
         </div>
         <div className="text-[11px] text-[var(--editor-muted)]">
@@ -528,7 +528,7 @@ export function AIModal({
                     type="button"
                     onClick={() => applyAiAction(action.action_key, undefined, action.label)}
                     disabled={aiLoading}
-                    className="rounded-full border border-[var(--editor-line)] bg-white px-4 py-1.5 text-sm text-[var(--editor-ink)] transition hover:border-[var(--editor-accent)] hover:bg-[var(--editor-soft)] disabled:opacity-50"
+                    className="rounded-full border border-[var(--editor-line)] bg-[var(--background)] px-4 py-1.5 text-sm text-[var(--editor-ink)] transition hover:border-[var(--editor-accent)] hover:bg-[var(--editor-soft)] disabled:opacity-50"
                     title={action.description}
                   >
                     {action.label}
@@ -540,7 +540,7 @@ export function AIModal({
                     type="button"
                     onClick={() => applyAiAction('custom', action.prompt, action.label)}
                     disabled={aiLoading || !hasDocumentContext}
-                    className="rounded-full border border-[var(--editor-line)] bg-white px-4 py-1.5 text-sm text-[var(--editor-ink)] transition hover:border-[var(--editor-accent)] hover:bg-[var(--editor-soft)] disabled:opacity-50"
+                    className="rounded-full border border-[var(--editor-line)] bg-[var(--background)] px-4 py-1.5 text-sm text-[var(--editor-ink)] transition hover:border-[var(--editor-accent)] hover:bg-[var(--editor-soft)] disabled:opacity-50"
                     title={action.description}
                   >
                     {action.label}
@@ -555,7 +555,7 @@ export function AIModal({
             <div className="text-xs font-medium text-[var(--editor-muted)]">最近生成</div>
             <div className="space-y-2">
               {historyItems.map((item) => (
-                <div key={item.id} className="rounded-lg border border-[var(--editor-line)] bg-white p-3">
+                <div key={item.id} className="rounded-lg border border-[var(--editor-line)] bg-[var(--background)] p-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="truncate text-sm font-medium text-[var(--editor-ink)]">
@@ -628,7 +628,7 @@ export function AIModal({
         )}
 
         {aiError && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
             {aiError}
           </div>
         )}
@@ -648,10 +648,10 @@ export function AIModal({
               <button
                 type="button"
                 onClick={() => copyToClipboard()}
-                className="absolute top-2 right-2 flex items-center justify-center h-7 w-7 rounded-md bg-white/80 backdrop-blur border border-[var(--editor-line)] text-[var(--editor-muted)] hover:text-[var(--editor-ink)] hover:bg-white transition"
+                className="absolute top-2 right-2 flex items-center justify-center h-7 w-7 rounded-md bg-[var(--editor-panel)]/80 backdrop-blur border border-[var(--editor-line)] text-[var(--editor-muted)] hover:text-[var(--editor-ink)] hover:bg-[var(--background)] transition"
                 title="复制"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
               </button>
             </div>
             <div className="flex flex-wrap justify-end gap-2">

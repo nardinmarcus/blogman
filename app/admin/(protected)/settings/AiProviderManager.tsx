@@ -508,7 +508,7 @@ export function AiProviderManager({ usageCounts }: { usageCounts?: Record<number
             </div>
 
             {testResult ? (
-              <div className={`mt-3 rounded-lg border px-3 py-2 text-sm ${testResult.success ? 'border-emerald-400/40 bg-emerald-500/10 text-[var(--editor-ink)]' : 'border-rose-400/40 bg-rose-500/10 text-[var(--editor-ink)]'}`}>
+              <div className={`mt-3 rounded-lg border px-3 py-2 text-sm ${testResult.success ? 'border-success/40 bg-success/10 text-[var(--editor-ink)]' : 'border-danger/40 bg-danger/10 text-[var(--editor-ink)]'}`}>
                 {testResult.success ? '✅ ' : '❌ '}
                 {testResult.message}
               </div>

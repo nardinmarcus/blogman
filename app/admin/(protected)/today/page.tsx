@@ -18,10 +18,10 @@ import {
 export const metadata = { title: '今天工作台' }
 
 const GROUP_META: Record<string, { icon: typeof FileText; accent: string }> = {
-  drafts: { icon: FileText, accent: 'bg-sky-500/10 text-sky-600' },
-  schedules: { icon: CalendarClock, accent: 'bg-violet-500/10 text-violet-600' },
-  'system-in-progress': { icon: Cpu, accent: 'bg-amber-500/10 text-amber-600' },
-  'author-todos': { icon: Bell, accent: 'bg-rose-500/10 text-rose-600' },
+  drafts: { icon: FileText, accent: 'bg-info/10 text-info' },
+  schedules: { icon: CalendarClock, accent: 'bg-info/10 text-info' },
+  'system-in-progress': { icon: Cpu, accent: 'bg-warning/10 text-warning' },
+  'author-todos': { icon: Bell, accent: 'bg-danger/10 text-danger' },
 }
 
 export default async function TodayWorkbenchPage({
@@ -77,7 +77,7 @@ export default async function TodayWorkbenchPage({
       {focusResolution && (
         <div className="flex items-center gap-3 rounded-xl border border-[var(--editor-line)] bg-[var(--editor-soft)] px-4 py-3">
           {focusResolution.fallback && (
-            <span className="text-[11px] px-2 py-0.5 rounded bg-rose-500/10 text-rose-600">过期深链 · 落到当前实况</span>
+            <span className="text-[11px] px-2 py-0.5 rounded bg-danger/10 text-danger">过期深链 · 落到当前实况</span>
           )}
           <span className="text-sm text-[var(--editor-ink)]">{focusResolution.liveTitle}</span>
           <span className="text-xs text-[var(--editor-muted)]">{focusResolution.outcome}</span>
@@ -185,7 +185,7 @@ function NotificationRow({
   return (
     <div className="flex items-start gap-3 rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)] px-4 py-3">
       <span
-        className={`mt-1 w-2 h-2 rounded-full shrink-0 ${status === 'open' ? 'bg-rose-500' : 'bg-emerald-500'}`}
+        className={`mt-1 w-2 h-2 rounded-full shrink-0 ${status === 'open' ? 'bg-danger' : 'bg-success'}`}
       />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-[var(--editor-ink)]">{title}</p>

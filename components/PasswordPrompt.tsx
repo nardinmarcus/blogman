@@ -48,7 +48,7 @@ export function PasswordPrompt({ error }: PasswordPromptProps) {
                 className="w-full px-4 py-3 rounded-lg border border-[var(--editor-line)] bg-[var(--background)] text-[var(--editor-ink)] placeholder:text-[var(--editor-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--editor-accent)] focus:border-transparent transition"
               />
               {error && (
-                <p className="mt-2 text-sm text-rose-600">{error}</p>
+                <p className="mt-2 text-sm text-danger">{error}</p>
               )}
             </div>
 

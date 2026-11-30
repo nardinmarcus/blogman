@@ -195,9 +195,9 @@ export function MobileScheduleManager({
           <ArrowLeft className="h-4 w-4" /> 返回
         </Link>
         <span className={`inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full ${
-          view.status === 'pending' ? 'bg-emerald-500/10 text-emerald-700' :
-          view.status === 'paused' || view.status === 'stale' ? 'bg-amber-500/10 text-amber-700' :
-          view.status === 'claimed' ? 'bg-sky-500/10 text-sky-700' : 'bg-[var(--editor-soft)] text-[var(--editor-muted)]'
+          view.status === 'pending' ? 'bg-success/10 text-success' :
+          view.status === 'paused' || view.status === 'stale' ? 'bg-warning/10 text-warning' :
+          view.status === 'claimed' ? 'bg-info/10 text-info' : 'bg-[var(--editor-soft)] text-[var(--editor-muted)]'
         }`}>
           {scheduleStatusLabel(view.status)}
         </span>
@@ -205,8 +205,8 @@ export function MobileScheduleManager({
 
       {feedback && (
         <div className={`rounded-xl border px-4 py-3 text-sm ${
-          feedback.type === 'error' ? 'border-rose-200 bg-rose-50 text-rose-800' :
-          feedback.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' :
+          feedback.type === 'error' ? 'border-danger/30 bg-danger/10 text-danger' :
+          feedback.type === 'success' ? 'border-success/30 bg-success/10 text-success' :
           'border-[var(--editor-line)] bg-[var(--editor-soft)] text-[var(--editor-muted)]'
         }`}>
           <div className="flex items-center gap-2">
@@ -221,7 +221,7 @@ export function MobileScheduleManager({
       {/* schedule facts */}
       <section className="rounded-2xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-4">
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-600">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-info/10 text-info">
             <CalendarClock className="h-5 w-5" />
           </span>
           <div className="min-w-0">
@@ -245,19 +245,19 @@ export function MobileScheduleManager({
           <FactRow label="绑定版本">
             <span className="font-mono tabular-nums text-[var(--editor-ink)]">v{view.version}</span>
             {view.latestVersion !== null && view.latestVersion !== view.version && (
-              <span className="ml-2 text-xs text-amber-600">最新 v{view.latestVersion}（版本已变化）</span>
+              <span className="ml-2 text-xs text-warning">最新 v{view.latestVersion}（版本已变化）</span>
             )}
           </FactRow>
-          {view.staleReason && <FactRow label="原因"><span className="text-amber-600">{view.staleReason}</span></FactRow>}
-          {view.lastError && <FactRow label="错误"><span className="text-rose-600 font-mono text-xs">{view.lastError}</span></FactRow>}
+          {view.staleReason && <FactRow label="原因"><span className="text-warning">{view.staleReason}</span></FactRow>}
+          {view.lastError && <FactRow label="错误"><span className="text-danger font-mono text-xs">{view.lastError}</span></FactRow>}
         </dl>
       </section>
 
       {/* blockers */}
       {hasUnsavedLocalDraft && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
           {BLOCKER_LABELS['unsaved-local-draft']}
-          <Link href={`/editor?edit=${encodeURIComponent(view.slug)}`} className="ml-2 inline-flex items-center gap-1 font-medium text-amber-700 underline">
+          <Link href={`/editor?edit=${encodeURIComponent(view.slug)}`} className="ml-2 inline-flex items-center gap-1 font-medium text-warning underline">
             <Pencil className="h-3.5 w-3.5" /> 去编辑
           </Link>
         </div>
@@ -371,7 +371,7 @@ function ActionButton({
     action === 'publish_now'
       ? 'text-[var(--editor-accent-ink)] bg-[var(--editor-accent)] hover:brightness-105'
       : action === 'cancel'
-        ? 'border border-rose-200 text-rose-600 hover:bg-rose-50'
+        ? 'border border-danger/30 text-danger hover:bg-danger/10'
         : 'border border-[var(--editor-line)] text-[var(--editor-ink)] hover:bg-[var(--editor-soft)]'
   return (
     <button

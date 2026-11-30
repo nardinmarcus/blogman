@@ -130,7 +130,7 @@ export function PasswordModal({
               type="button"
               onClick={handleToggleEncryption}
               disabled={loading}
-              className="w-full px-4 py-2 text-sm font-medium text-rose-600 border border-rose-200 rounded-lg hover:bg-rose-50 transition-colors disabled:opacity-50"
+              className="w-full px-4 py-2 text-sm font-medium text-danger border border-danger/30 rounded-lg hover:bg-danger/10 transition-colors disabled:opacity-50"
             >
               {loading ? '处理中...' : '取消密码保护'}
             </button>

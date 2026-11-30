@@ -41,11 +41,21 @@
   --category-tech: #d4a017;
   --category-life: #e04a6e;
   --category-default: #b15230;
+  --status-success: #057447;
+  --status-warning: #955506;
+  --status-danger: #c51d3a;
+  --status-info: #026aa0;
+  --status-on: #ffffff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-danger: var(--status-danger);
+  --color-info: var(--status-info);
+  --color-on-status: var(--status-on);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -88,6 +98,11 @@
   --category-tech: #b28a2e;
   --category-life: #c65f78;
   --category-default: #ab5a40;
+  --status-success: #057a4d;
+  --status-warning: #9d5906;
+  --status-danger: #cf1d3f;
+  --status-info: #0270a9;
+  --status-on: #ffffff;
 }
 
 /* 淡青：低饱和青绿纸面与完整的阅读语义色。 */
@@ -128,6 +143,11 @@
   --category-tech: #9a8a35;
   --category-life: #b86e80;
   --category-default: #237b76;
+  --status-success: #057649;
+  --status-warning: #995706;
+  --status-danger: #cb1d3d;
+  --status-info: #026ea6;
+  --status-on: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -161,6 +181,11 @@
     --article-quote-nested-border: #d38b68;
     --article-quote-nested-bg: rgba(240, 160, 124, 0.12);
     --logo-font: Georgia, "Noto Serif SC", serif;
+    --status-success: #059e71;
+    --status-warning: #d97706;
+    --status-danger: #e25c87;
+    --status-info: #0292dc;
+    --status-on: #0f1115;
   }
 
   [data-theme="porcelain"] {
@@ -192,6 +217,11 @@
     --article-quote-nested-border: #c98468;
     --article-quote-nested-bg: rgba(221, 161, 136, 0.12);
     --logo-font: Georgia, "Noto Serif SC", serif;
+    --status-success: #059e71;
+    --status-warning: #d97706;
+    --status-danger: #e25c87;
+    --status-info: #0292dc;
+    --status-on: #131412;
   }
 
   [data-theme="mist"] {
@@ -223,6 +253,11 @@
     --article-quote-nested-border: #45a9a2;
     --article-quote-nested-bg: rgba(91, 194, 186, 0.12);
     --logo-font: Georgia, "Noto Serif SC", serif;
+    --status-success: #05a275;
+    --status-warning: #d97706;
+    --status-danger: #e2628d;
+    --status-info: #0296e2;
+    --status-on: #0d1718;
   }
 }
 
@@ -1108,6 +1143,11 @@ html:has(dialog[data-app-dialog][open]) {
   --article-quote-border: #c44a2a;
   --article-quote-nested-border: #b7674e;
   --article-quote-nested-bg: rgba(196, 74, 42, 0.06);
+  --status-success: #057246;
+  --status-warning: #935406;
+  --status-danger: #c31d39;
+  --status-info: #026aa0;
+  --status-on: #ffffff;
 }
 
 /* ── 主题：AI终端 (terminal) — 固定深色、完整 token ── */
@@ -1145,6 +1185,11 @@ html:has(dialog[data-app-dialog][open]) {
   --terminal-panel-tint: rgba(255, 255, 255, 0.02);
   --terminal-row-hover: rgba(74, 222, 128, 0.05);
   --terminal-scanline: rgba(255, 255, 255, 0.012);
+  --status-success: #05a87b;
+  --status-warning: #dd7906;
+  --status-danger: #e26c97;
+  --status-info: #029ae8;
+  --status-on: #1a1c2e;
 }
 
 /* ── 后台工作台：固定浅色，不随公开站点主题泄漏 ── */
@@ -1177,6 +1222,11 @@ html:has(dialog[data-app-dialog][open]) {
   --article-quote-nested-border: #b8a68a;
   --article-quote-nested-bg: rgba(0, 0, 0, 0.02);
   --logo-font: Georgia, "Noto Serif SC", serif;
+  --status-success: #057447;
+  --status-warning: #955506;
+  --status-danger: #c51d3a;
+  --status-info: #026aa0;
+  --status-on: #ffffff;
 }
 
 /* ── 终端主题：文章内容深色适配 ── */

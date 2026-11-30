@@ -179,7 +179,7 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
             {loading ? '添加中…' : '添加'}
           </button>
         </div>
-        {error && <p className="text-xs text-rose-500 mt-2">{error}</p>}
+        {error && <p className="text-xs text-danger mt-2">{error}</p>}
       </form>
 
       {/* 分类列表 */}
@@ -209,7 +209,7 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
                   />
                   <span className="text-xs text-[var(--editor-muted)] text-right tabular-nums">{cat.post_count}</span>
                   <div className="flex gap-2">
-                    <button type="button" onClick={handleUpdate} className="text-xs text-emerald-600 hover:underline">保存</button>
+                    <button type="button" onClick={handleUpdate} className="text-xs text-success hover:underline">保存</button>
                     <button type="button" onClick={() => setEditingSlug(null)} className="text-xs text-[var(--editor-muted)] hover:underline">取消</button>
                   </div>
                 </>
@@ -240,7 +240,7 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
                       </button>
                     </div>
                     <button type="button" onClick={() => startEditing(cat)} className="text-xs text-[var(--editor-accent)] hover:underline">编辑</button>
-                    <button type="button" onClick={() => handleDelete(cat.slug, cat.name)} className="text-xs text-rose-500 hover:underline">删除</button>
+                    <button type="button" onClick={() => handleDelete(cat.slug, cat.name)} className="text-xs text-danger hover:underline">删除</button>
                   </div>
                 </>
               )}
