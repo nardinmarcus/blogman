@@ -1,11 +1,11 @@
 export const THEME_FONT_RESOURCES = {
   jetBrainsMono: {
     id: 'nm-jetbrains-mono',
-    href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap',
+    href: '/fonts/jetbrains-mono/jetbrains-mono.css',
   },
   notoSerifSc: {
     id: 'nm-noto-serif-sc',
-    href: 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap',
+    href: '/fonts/noto-serif-sc/noto-serif-sc.css',
   },
 } as const
 
