@@ -316,4 +316,20 @@ describe('app/api/article-commands — real kernel + D1', { timeout: 600_000 }, 
     const addresses = await query<{ slug: string }>(`SELECT slug FROM article_slug_addresses WHERE article_id = ${articleId}`)
     expect(addresses.map(row => row.slug)).toEqual([slug])
   })
+
+  // #296 — editors never send pin state (the route fills 0); a save must not unpin.
+  it('an editor save keeps the pin set by the article-level command', async () => {
+    const slug = fresh('keep-pin')
+    mocks.parseJsonBody.mockResolvedValue({ action: 'create', creationId: fresh('keep-pin-create'), snapshot: snapshot(slug, '置顶草稿') })
+    const created = (await (await POST({} as never)).json()) as { articleId: number }
+    mocks.parseJsonBody.mockResolvedValue({ action: 'setPinned', slug, articleId: created.articleId, expectedVersion: 1, operationId: fresh('keep-pin-pin'), is_pinned: 1 })
+    expect(((await (await POST({} as never)).json()) as { outcome: string }).outcome).toBe('applied')
+
+    mocks.parseJsonBody.mockResolvedValue({ action: 'save', articleId: created.articleId, expectedVersion: 2, operationId: fresh('keep-pin-save'), snapshot: snapshot(slug, '置顶草稿 改') })
+    expect(((await (await POST({} as never)).json()) as { outcome: string }).outcome).toBe('applied')
+    const [latest] = await query<{ pinned: number }>(
+      `SELECT json_extract(snapshot_json, '$.fields.is_pinned') AS pinned FROM article_versions WHERE article_id = ${created.articleId} ORDER BY version DESC LIMIT 1`,
+    )
+    expect(latest.pinned).toBe(1)
+  })
 })

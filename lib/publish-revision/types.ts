@@ -60,7 +60,7 @@ export interface RestorePointRow {
   article_id: number
   /** The formal version that was live BEFORE promotion. */
   formal_version: number
-  /** The formal version the promotion produced (formal_version + 1). */
+  /** The formal version the promotion produced (the next free article version). */
   promoted_version: number
   /** Canonical snapshot JSON of the live formal state being replaced. */
   snapshot_json: string
