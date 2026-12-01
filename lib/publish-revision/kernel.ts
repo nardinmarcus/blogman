@@ -336,9 +336,11 @@ function snapshotFromRevision(revision: RevisionRow): RevisionSnapshotInput {
  *
  * Conflict semantics:
  *
- *   - no active revision: expectedVersion must equal the formal version; an
- *     identical body replays WITHOUT creating a revision (never fabricated),
- *     a different body creates the unique active revision (revision_number 1).
+ *   - no active revision: expectedVersion must equal the latest article
+ *     version (the formal version, or later when article-level commands such
+ *     as pin/hide appended versions since: #296); an identical body replays
+ *     WITHOUT creating a revision (never fabricated), a different body creates
+ *     the unique active revision (revision_number 1).
  *   - active revision: expectedVersion must equal the current revision_number;
  *     a writer still anchored to the base content (whose body hash equals the
  *     formal base) is STALE and conflicts instead of overwriting the in-flight
@@ -369,13 +371,16 @@ export async function saveRevision(
 
   // No active revision — the first change creates the unique active revision.
   if (!active) {
-    if (expectedVersion !== formal.version) {
+    // Article-level commands append versions without moving the formal
+    // version, so clients hold the latest article version (#296).
+    const articleVersion = await latestVersion(db, articleId)
+    if (expectedVersion !== articleVersion) {
       return {
         outcome: 'conflict',
         articleId,
         postRef,
         expectedVersion,
-        serverVersion: formal.version,
+        serverVersion: articleVersion,
         revision: true,
         revisionId: null,
         reason: 'stale-formal-version',
@@ -390,7 +395,7 @@ export async function saveRevision(
         outcome: 'replayed',
         articleId,
         postRef,
-        version: formal.version,
+        version: articleVersion,
         operationId,
         existing: true,
         projectionFailures: [],
@@ -414,7 +419,7 @@ export async function saveRevision(
         articleId,
         postRef,
         expectedVersion,
-        serverVersion: formal.version,
+        serverVersion: articleVersion,
         revision: true,
         revisionId: revisionIdFor(articleId, formal.version),
         reason: 'slug-conflict',
@@ -458,7 +463,7 @@ export async function saveRevision(
           articleId,
           formal.version,
           articleId,
-          formal.version,
+          articleVersion,
           articleId,
         )
         .run()
@@ -672,7 +677,9 @@ async function promoteById(
   input: { revision: RevisionRow; articleId: number; postRef: number; formal: FormalRow; actor: string; siteUrl: string; now: number; afterCommit?: PromoteInput['afterCommit'] },
 ): Promise<PromoteResult> {
   const { revision, articleId, postRef, formal, actor, siteUrl, now, afterCommit } = input
-  const promotedVersion = revision.base_version + 1
+  // The next free article version. Article-level commands (pin, hide…) may
+  // have taken base_version + 1 since the revision opened (#296).
+  const promotedVersion = (await latestVersion(db, articleId)) + 1
   const promotionId = promotionIdFor(revision.revision_id)
   const publicUrl = `${siteUrl.replace(/\/+$/, '')}/${revision.slug}`
 
@@ -720,6 +727,10 @@ async function promoteById(
     : sha256OfEmpty()
 
   const promotedRow = revisionToPostRow(revision, postRef, now)
+  // Pin state is owned by the setPinned command, which may have run after the
+  // revision opened: the promoted version keeps the article's current pin.
+  const current = await findLivePostRow(db, articleId, promotedVersion - 1)
+  if (current) promotedRow.is_pinned = current.is_pinned
   const record = buildInitialSnapshot(promotedRow)
   const recordJson = snapshotJson({
     ...record,
@@ -1523,7 +1534,7 @@ export async function restoreRevisionSnapshot(db: Database, input: RestoreInput)
     const routed = await saveRevision(db, {
       articleId: aId,
       postRef: article.post_ref,
-      expectedVersion: serverVersion as number,
+      expectedVersion: await latestVersion(db, aId),
       operationId: `restore:${rp.restore_point_id}:${now}`,
       snapshot,
       formal: { version: serverVersion as number, slug: snapshot.slug, contentHash: (await formalContentHash(db, aId, serverVersion as number)) ?? '' },

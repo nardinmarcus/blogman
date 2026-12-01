@@ -502,6 +502,18 @@ async function keepOwnSlugCase(db: Database, articleId: number, slug: string): P
   return identity?.slug ?? slug
 }
 
+/**
+ * Pin state belongs to the setPinned command (CONTEXT.md, Article-Level
+ * Command); no editor carries it and the route fills 0. A save keeps the
+ * article's current pin instead of silently unpinning it (#296).
+ */
+async function currentPin(db: Database, articleId: number, fallback: number): Promise<number> {
+  const latest = await findLatestVersion(db, articleId)
+  if (!latest) return fallback
+  const fields = (JSON.parse(latest.snapshot_json) as ArticleIdentitySnapshot).fields
+  return fields.is_pinned === 1 ? 1 : 0
+}
+
 export async function save(db: Database, input: SaveArticleInput): Promise<SaveResult> {
   const { articleId, expectedVersion, operationId } = input
   if (!articleId || !operationId || operationId.trim() === '') {
@@ -513,7 +525,11 @@ export async function save(db: Database, input: SaveArticleInput): Promise<SaveR
 
   const article = await findArticleById(db, articleId)
   if (!article) throw new Error(`save: article ${articleId} not found`)
-  const snapshot = { ...input.snapshot, slug: await keepOwnSlugCase(db, articleId, input.snapshot.slug) }
+  const snapshot = {
+    ...input.snapshot,
+    slug: await keepOwnSlugCase(db, articleId, input.snapshot.slug),
+    is_pinned: await currentPin(db, articleId, input.snapshot.is_pinned),
+  }
   const postRef = article.post_ref
 
   // Idempotent replay: the same operation id returns the original result.

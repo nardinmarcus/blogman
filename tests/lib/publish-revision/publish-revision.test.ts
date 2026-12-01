@@ -172,6 +172,70 @@ describe('lib/publish-revision — formal-article pending revision loop', { time
     expect(await activeRevisions(article.articleId)).toHaveLength(0)
   })
 
+  it('置顶后编辑：文章级命令推进了文章版本，首次修订按最新文章版本接受 (#296)', async () => {
+    const article = await createFormalArticle(fresh('pin-then-edit'))
+    const pinned = await setPinned(createDatabase(), {
+      articleId: article.articleId,
+      expectedVersion: 1,
+      operationId: freshOp('pin-then-edit-pin'),
+      is_pinned: 1,
+    })
+    expect(pinned).toMatchObject({ outcome: 'applied', version: 2 })
+
+    // A client that read before the pin is stale and must not drop the pin.
+    const stale = await save(createDatabase(), {
+      articleId: article.articleId,
+      expectedVersion: 1,
+      operationId: freshOp('pin-then-edit-stale'),
+      snapshot: snapshot({ slug: article.slug, title: '旧读者的修改' }),
+    })
+    expect(stale).toMatchObject({ outcome: 'conflict', serverVersion: 2 })
+    expect(await activeRevisions(article.articleId)).toHaveLength(0)
+
+    // The editor holds the latest article version after reload.
+    const edited = await save(createDatabase(), {
+      articleId: article.articleId,
+      expectedVersion: 2,
+      operationId: freshOp('pin-then-edit-save'),
+      // Editors never carry pin state; the route fills is_pinned with 0.
+      snapshot: snapshot({ slug: article.slug, title: '置顶后的修改', is_pinned: 0 }),
+    })
+    expect(edited).toMatchObject({ outcome: 'applied', version: 1 })
+    const [revision] = await activeRevisions(article.articleId)
+    expect(revision).toMatchObject({ title: '置顶后的修改', is_pinned: 1, base_version: 1 })
+
+    // Promotion takes the next free article version (v3; the pin holds v2).
+    const promoted = await promoteRevision(createDatabase(), {
+      revisionId: revision.revision_id,
+      actor: 'b296-fixture',
+      siteUrl: 'https://blog.example.test',
+    })
+    expect(promoted).toMatchObject({ outcome: 'promoted', promotedVersion: 3 })
+    expect(await livePost(article.postRef)).toMatchObject({ title: '置顶后的修改', is_pinned: 1 })
+  })
+
+  it('修订上线时置顶取文章当前状态：修订打开后才置顶也不丢 (#296)', async () => {
+    const article = await createFormalArticle(fresh('edit-then-pin'))
+    const edited = await save(createDatabase(), {
+      articleId: article.articleId,
+      expectedVersion: 1,
+      operationId: freshOp('edit-then-pin-save'),
+      snapshot: snapshot({ slug: article.slug, title: '先改后置顶', is_pinned: 0 }),
+    })
+    expect(edited.outcome).toBe('applied')
+    const pinned = await setPinned(createDatabase(), {
+      articleId: article.articleId,
+      expectedVersion: 1,
+      operationId: freshOp('edit-then-pin-pin'),
+      is_pinned: 1,
+    })
+    expect(pinned.outcome).toBe('applied')
+    const [revision] = await activeRevisions(article.articleId)
+    const promoted = await promoteRevision(createDatabase(), { revisionId: revision.revision_id, actor: 'b296-fixture', siteUrl: 'https://blog.example.test' })
+    expect(promoted.outcome).toBe('promoted')
+    expect(await livePost(article.postRef)).toMatchObject({ title: '先改后置顶', is_pinned: 1 })
+  })
+
   it('跨入口更新：编辑器保存与元数据型 writer（AI/外部形状）写同一活动修订', async () => {
     const article = await createFormalArticle(fresh('cross-entry'))
     // First writer (editor) changes the body → creates the revision at rev 1.
@@ -346,10 +410,11 @@ describe('lib/publish-revision — formal-article pending revision loop', { time
       snapshot: snapshot({ slug: article.slug, title: '中断修订', content: '中断修订正文' }),
     })
 
-    // A conflicting article_versions row already occupies the promoted version
-    // (2) with a DIFFERENT operation id — every promotion guard no-ops, so the
-    // batch lands ZERO facts: no restore point, no event, no formal move, and
-    // the active revision stays intact (atomic rollback ≡ guard no-op).
+    // A racing writer takes the promoted version (2) with a DIFFERENT
+    // operation id after the promotion read the latest version (stale read
+    // below) — every promotion guard no-ops, so the batch lands ZERO facts: no
+    // restore point, no event, no formal move, and the active revision stays
+    // intact (atomic rollback ≡ guard no-op).
     const dirtyVersionJson = '{}'
     await query(
       `INSERT INTO article_versions
@@ -358,7 +423,10 @@ describe('lib/publish-revision — formal-article pending revision loop', { time
     )
 
     const revisionId = `revision:${article.articleId}:v1`
-    const promoted = await promoteRevision(createDatabase(), { revisionId, actor: 'b302' })
+    const promoted = await promoteRevision(
+      createDatabase({ stale: [{ sqlIncludes: 'COALESCE(MAX(version), 0) AS version FROM article_versions', rows: [{ version: 1 }] }] }),
+      { revisionId, actor: 'b302' },
+    )
     expect(promoted.outcome).toBe('conflict')
 
     // Zero new online state: formal stays at v1, posts unchanged, revision active.
