@@ -11,6 +11,7 @@ import {
 } from '@/lib/client-background-task'
 import { renderMarkdownToHtml, replaceEditorRangeWithMarkdown } from '@/lib/editor-markdown'
 import { useToast } from '@/components/Toast'
+import { Button } from '@/components/ui/Button'
 
 interface AiActionItem {
   id: number
@@ -575,15 +576,16 @@ export function AIModal({
                     {item.output}
                   </div>
                   <div className="mt-3 flex flex-wrap justify-end gap-2">
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => copyToClipboard(item.output)}
-                      className="rounded-lg border border-[var(--editor-line)] px-3 py-1.5 text-sm text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] transition"
                     >
                       复制
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => {
                         if (effectiveContext === 'selection' && selectionRange) {
                           insertAiBelow(item.output)
@@ -591,27 +593,26 @@ export function AIModal({
                         }
                         insertAtCursor(item.output)
                       }}
-                      className="rounded-lg border border-[var(--editor-line)] px-3 py-1.5 text-sm text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] transition"
                     >
                       插入
-                    </button>
+                    </Button>
                     {item.contextMode === 'document' && onApplyTitle && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         onClick={() => applyAiAsTitle(item.output)}
-                        className="rounded-lg border border-[var(--editor-line)] px-3 py-1.5 text-sm text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] transition"
                       >
                         使用首行作标题
-                      </button>
+                      </Button>
                     )}
                     {effectiveContext === 'selection' && selectionRange && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="primary"
+                        size="sm"
                         onClick={() => replaceWithAi(item.output)}
-                        className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-medium text-[var(--editor-accent-ink)] hover:brightness-105 transition"
                       >
                         替换
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -657,39 +658,39 @@ export function AIModal({
             <div className="flex flex-wrap justify-end gap-2">
               {effectiveContext === 'selection' && selectionRange ? (
                 <>
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => insertAiBelow()}
-                    className="rounded-lg border border-[var(--editor-line)] px-3 py-1.5 text-sm font-medium text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] transition"
                   >
                     插入下方
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
                     onClick={() => replaceWithAi()}
-                    className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-medium text-[var(--editor-accent-ink)] hover:brightness-105 transition"
                   >
                     替换选区
-                  </button>
+                  </Button>
                 </>
               ) : (
                 <>
                   {onApplyTitle && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => applyAiAsTitle()}
-                      className="rounded-lg border border-[var(--editor-line)] px-3 py-1.5 text-sm font-medium text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] transition"
                     >
                       使用首行作标题
-                    </button>
+                    </Button>
                   )}
-                  <button
-                    type="button"
+                  <Button
+                    variant="primary"
+                    size="sm"
                     onClick={() => insertAtCursor()}
-                    className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-medium text-[var(--editor-accent-ink)] hover:brightness-105 transition"
                   >
                     插入到光标处
-                  </button>
+                  </Button>
                 </>
               )}
             </div>

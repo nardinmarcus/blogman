@@ -50,6 +50,7 @@ import {
   createCommandTransport,
   createLocalDraftStore,
 } from '@/lib/editor-command-transport'
+import { Button } from '@/components/ui/Button'
 
 interface InlineArticleEditorProps {
   slug: string
@@ -521,13 +522,12 @@ export function InlineArticleEditor({
       <div className="fixed top-16 right-4 sm:right-6 z-50 flex items-center gap-2 rounded-lg border border-[var(--editor-line)] bg-[var(--editor-panel)] backdrop-blur px-3 py-2 shadow-lg text-xs">
         {onExitReading ? (
           <>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={onExitReading}
-              className="px-2 py-1 rounded-md border border-[var(--editor-line)] text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] transition"
             >
               阅读
-            </button>
+            </Button>
             <Link
               href="/admin"
               className="px-2 py-1 rounded-md border border-[var(--editor-line)] text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] transition"
@@ -566,14 +566,13 @@ export function InlineArticleEditor({
         ) : dirty ? (
           <>
             {charCount > 0 && <span className="text-[var(--editor-line)]" aria-hidden>|</span>}
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={handleDiscard}
               disabled={saving}
-              className="px-2 py-1 rounded-md border border-[var(--editor-line)] text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] transition disabled:opacity-50"
             >
               放弃
-            </button>
+            </Button>
             <button
               type="button"
               onClick={handleSave}

@@ -16,6 +16,8 @@ import {
   type ModelsResponse,
   type ProviderTemplateGroup,
 } from '@/app/admin/(protected)/settings/provider-manager-shared'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 
 const CUSTOM_PROVIDER_ID = 'custom'
 
@@ -417,13 +419,13 @@ export function AiProviderManager({ usageCounts }: { usageCounts?: Record<number
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-base font-semibold text-[var(--editor-ink)]">AI 模型配置</h3>
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          size="sm"
           onClick={openCreate}
-          className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105"
         >
           + 新增配置
-        </button>
+        </Button>
       </div>
 
       <ProviderListTable
@@ -464,19 +466,20 @@ export function AiProviderManager({ usageCounts }: { usageCounts?: Record<number
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <label htmlFor={`${fieldId}-0`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Temperature</label>
-                <input id={`${fieldId}-0`}
+                <Input
+                  id={`${fieldId}-0`}
                   type="number"
                   min={0}
                   max={2}
                   step={0.1}
                   value={editing.temperature}
                   onChange={e => updateEditing({ temperature: clampTemperature(Number(e.target.value)) })}
-                  className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                 />
               </div>
               <div>
                 <label htmlFor={`${fieldId}-2`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Max Tokens</label>
-                <input id={`${fieldId}-2`}
+                <Input
+                  id={`${fieldId}-2`}
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
@@ -491,7 +494,6 @@ export function AiProviderManager({ usageCounts }: { usageCounts?: Record<number
                       updateEditing({ max_tokens: 2000 })
                     }
                   }}
-                  className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                 />
                 <div className="mt-1 text-xs text-[var(--editor-muted)]">留空默认 2000，支持任意正整数。</div>
               </div>
@@ -515,29 +517,26 @@ export function AiProviderManager({ usageCounts }: { usageCounts?: Record<number
             ) : null}
 
             <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 onClick={handleTest}
                 disabled={testing}
-                className="rounded-lg border border-[var(--editor-line)] px-4 py-2 text-sm text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] disabled:opacity-50"
               >
                 {testing ? '测试中…' : '测试连接'}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
                 onClick={() => setEditing(null)}
-                className="rounded-lg border border-[var(--editor-line)] px-4 py-2 text-sm text-[var(--editor-ink)] hover:bg-[var(--editor-soft)]"
               >
                 取消
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="primary"
                 onClick={handleSave}
                 disabled={saving}
-                className="rounded-lg bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
               >
                 {saving ? '保存中…' : '保存'}
-              </button>
+              </Button>
             </div>
         </ProviderDialog>
       )}

@@ -5,6 +5,7 @@ import { useToast } from './Toast'
 import { Dialog, DialogHeader } from './Dialog'
 import { useArticleCommand } from '@/lib/article-command-client'
 import { generatePassword } from '@/lib/password'
+import { Button } from '@/components/ui/Button'
 
 interface PasswordModalProps {
   isOpen: boolean
@@ -92,13 +93,13 @@ export function PasswordModal({
                   readOnly
                   className="flex-1 px-3 py-2 text-sm rounded-md border border-[var(--editor-line)] bg-[var(--editor-soft)] text-[var(--editor-ink)]"
                 />
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => copyToClipboard(password, 'password')}
-                  className="px-3 py-2 text-sm rounded-md border border-[var(--editor-line)] bg-[var(--background)] text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] transition-colors"
                 >
                   {copied === 'password' ? '✓' : '复制'}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -113,13 +114,13 @@ export function PasswordModal({
                   readOnly
                   className="flex-1 px-3 py-2 text-xs rounded-md border border-[var(--editor-line)] bg-[var(--editor-soft)] text-[var(--editor-muted)] font-mono"
                 />
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => copyToClipboard(fullUrl, 'url')}
-                  className="px-3 py-2 text-sm rounded-md border border-[var(--editor-line)] bg-[var(--background)] text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] transition-colors"
                 >
                   {copied === 'url' ? '✓' : '复制'}
-                </button>
+                </Button>
               </div>
               <p className="mt-2 text-xs text-[var(--stone-gray)]">
                 链接中已包含密码，可直接访问
@@ -140,14 +141,14 @@ export function PasswordModal({
             <p className="text-sm text-[var(--editor-muted)]">
               启用密码保护后，文章将不会在首页、RSS 和搜索结果中显示，只能通过直接链接+密码访问。
             </p>
-            <button
-              type="button"
+            <Button
+              variant="primary"
               onClick={handleToggleEncryption}
               disabled={loading}
-              className="w-full px-4 py-2 text-sm font-semibold bg-[var(--editor-accent)] text-[var(--editor-accent-ink)] rounded-lg hover:brightness-105 transition-all disabled:opacity-50"
+              className="w-full"
             >
               {loading ? '处理中...' : '启用密码保护'}
-            </button>
+            </Button>
           </>
         )}
       </div>

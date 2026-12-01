@@ -20,6 +20,7 @@ import {
   type ModelsResponse,
   type ProviderTemplateGroup,
 } from '@/app/admin/(protected)/settings/provider-manager-shared'
+import { Button } from '@/components/ui/Button'
 
 const CUSTOM_PROVIDER_ID = 'custom'
 
@@ -362,13 +363,13 @@ export function AiImageProviderManager({ usageCounts }: { usageCounts?: Record<n
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-base font-semibold text-[var(--editor-ink)]">图片模型配置</h3>
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          size="sm"
           onClick={openCreate}
-          className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105"
         >
           + 新增配置
-        </button>
+        </Button>
       </div>
 
       <ProviderListTable
@@ -419,21 +420,19 @@ export function AiImageProviderManager({ usageCounts }: { usageCounts?: Record<n
           </div>
 
           <div className="mt-5 flex justify-end gap-2">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={() => setEditing(null)}
-              className="rounded-lg border border-[var(--editor-line)] px-4 py-2 text-sm text-[var(--editor-ink)] hover:bg-[var(--editor-soft)]"
             >
               取消
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="primary"
               onClick={handleSave}
               disabled={saving}
-              className="rounded-lg bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
             >
               {saving ? '保存中…' : '保存'}
-            </button>
+            </Button>
           </div>
         </ProviderDialog>
       )}

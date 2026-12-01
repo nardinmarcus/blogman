@@ -29,6 +29,7 @@ import {
   type MobileScheduleAction,
 } from '@/lib/mobile-schedule/model'
 import type { MobileScheduleView } from '@/lib/mobile-schedule/view'
+import { Button } from '@/components/ui/Button'
 
 /**
  * B8-04 — mobile schedule manager (issue #63).
@@ -306,22 +307,24 @@ export function MobileScheduleManager({
             className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--editor-soft)] px-3 py-2.5 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
           />
           <div className="flex gap-2">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="lg"
               onClick={() => setRescheduleOpen(false)}
-              className="flex-1 rounded-lg border border-[var(--editor-line)] py-2.5 text-sm text-[var(--editor-muted)]"
+              className="flex-1"
               disabled={inFlight !== null}
             >
               取消
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="primary"
+              size="lg"
               onClick={() => void run('reschedule', { newScheduledAt: rescheduleValue })}
               disabled={inFlight !== null}
-              className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-[var(--editor-accent)] py-2.5 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
+              className="flex-1"
             >
               {inFlight === 'reschedule' ? '提交中…' : '确认改期'}
-            </button>
+            </Button>
           </div>
         </section>
       )}

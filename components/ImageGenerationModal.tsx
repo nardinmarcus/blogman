@@ -28,6 +28,8 @@ import {
   type AIImageAspectRatio,
   type AIImageResolution,
 } from '@/lib/ai-image-options'
+import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Field'
 
 interface ImageActionItem {
   id: number
@@ -501,27 +503,27 @@ export function ImageGenerationModal({
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
                     <label htmlFor={`${fieldId}-0`} className="mb-1 block text-xs font-medium text-[var(--editor-muted)]">图片比例</label>
-                    <select id={`${fieldId}-0`}
+                    <Select
+                      id={`${fieldId}-0`}
                       value={selectedAspectRatio}
                       onChange={(event) => setSelectedAspectRatio(event.target.value as AIImageAspectRatio)}
-                      className="w-full rounded-xl border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                     >
                       {AI_IMAGE_ASPECT_RATIO_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>{option.label}</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <div>
                     <label htmlFor={`${fieldId}-2`} className="mb-1 block text-xs font-medium text-[var(--editor-muted)]">分辨率</label>
-                    <select id={`${fieldId}-2`}
+                    <Select
+                      id={`${fieldId}-2`}
                       value={selectedResolution}
                       onChange={(event) => setSelectedResolution(event.target.value as AIImageResolution)}
-                      className="w-full rounded-xl border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                     >
                       {AI_IMAGE_RESOLUTION_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>{option.label}</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <div>
                     <label htmlFor={`${fieldId}-4`} className="mb-1 block text-xs font-medium text-[var(--editor-muted)]">模型</label>
@@ -608,15 +610,15 @@ export function ImageGenerationModal({
               ) : null}
 
               <div className="flex items-center justify-end gap-3">
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
                   onClick={() => void handleGenerate()}
                   disabled={!canGenerate || generating}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="shrink-0"
                 >
                   {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                   {result ? '重新生成' : '开始生成'}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -734,20 +736,18 @@ export function ImageGenerationModal({
                   </div>
 
                   <div className="mt-auto flex justify-end gap-2">
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
                       onClick={onClose}
-                      className="rounded-xl border border-[var(--editor-line)] px-4 py-2 text-sm text-[var(--editor-ink)] transition hover:bg-[var(--editor-soft)]"
                     >
                       关闭
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="primary"
                       onClick={() => onInsert(result.url, result.alt, placementMode)}
-                      className="rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105"
                     >
                       {placementMode === 'replace' ? '替换当前图' : '插入正文'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ) : (

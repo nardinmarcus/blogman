@@ -15,6 +15,8 @@ import {
   WECHAT_DIGEST_MAX_LENGTH,
   trimWechatDigest,
 } from '@/lib/wechat-publish-defaults'
+import { Button } from '@/components/ui/Button'
+import { Input, Select, Textarea } from '@/components/ui/Field'
 
 interface BridgeAccount {
   id: string
@@ -163,11 +165,12 @@ export function WeChatPublishModal({
               公众号账号
             </label>
             <div className="flex gap-2">
-              <select id={`${fieldId}-0`}
+              <Select
+                id={`${fieldId}-0`}
                 value={selectedAccountId}
                 onChange={(event) => setSelectedAccountId(event.target.value)}
                 disabled={loadingAccounts || accounts.length === 0}
-                className="flex-1 rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
+                className="flex-1"
               >
                 {accounts.length === 0 && <option value="">暂无可用账号</option>}
                 {accounts.map((account) => (
@@ -175,15 +178,15 @@ export function WeChatPublishModal({
                     {account.name} · {account.id}
                   </option>
                 ))}
-              </select>
-              <button
-                type="button"
+              </Select>
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => void loadAccounts()}
                 disabled={loadingAccounts}
-                className="rounded-lg border border-[var(--editor-line)] px-3 py-2 text-sm text-[var(--editor-ink)] transition hover:bg-[var(--editor-soft)] disabled:opacity-50"
               >
                 {loadingAccounts ? '刷新中…' : '刷新'}
-              </button>
+              </Button>
             </div>
             {loadError && <p className="text-xs text-danger">{loadError}</p>}
           </div>
@@ -192,12 +195,12 @@ export function WeChatPublishModal({
             <label htmlFor={`${fieldId}-2`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               作者
             </label>
-            <input id={`${fieldId}-2`}
+            <Input
+              id={`${fieldId}-2`}
               type="text"
               value={author}
               onChange={(event) => setAuthor(event.target.value)}
               placeholder={WECHAT_DEFAULT_AUTHOR}
-              className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
             />
           </div>
 
@@ -205,12 +208,12 @@ export function WeChatPublishModal({
             <label htmlFor={`${fieldId}-4`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               原文链接
             </label>
-            <input id={`${fieldId}-4`}
+            <Input
+              id={`${fieldId}-4`}
               type="url"
               value={sourceUrl}
               onChange={(event) => setSourceUrl(event.target.value)}
               placeholder="选填"
-              className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
             />
           </div>
 
@@ -218,13 +221,13 @@ export function WeChatPublishModal({
             <label htmlFor={`${fieldId}-6`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               摘要
             </label>
-            <textarea id={`${fieldId}-6`}
+            <Textarea
+              id={`${fieldId}-6`}
               value={digest}
               onChange={(event) => setDigest(trimWechatDigest(event.target.value))}
               maxLength={WECHAT_DIGEST_MAX_LENGTH}
               rows={3}
               placeholder="默认使用文章描述，选填"
-              className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
             />
             <div className="text-right text-[10px] text-[var(--stone-gray)]">
               {Array.from(digest).length}/{WECHAT_DIGEST_MAX_LENGTH}
@@ -235,12 +238,12 @@ export function WeChatPublishModal({
             <label htmlFor={`${fieldId}-8`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               封面图 URL
             </label>
-            <input id={`${fieldId}-8`}
+            <Input
+              id={`${fieldId}-8`}
               type="url"
               value={coverImageUrl}
               onChange={(event) => setCoverImageUrl(event.target.value)}
               placeholder="留空时会自动使用默认封面"
-              className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
             />
             <p className="text-xs text-[var(--editor-muted)]">
               同域 `/api/images/...` 链接会自动转换成适合微信封面上传的 JPG 版本；留空时会自动使用默认封面。
@@ -286,22 +289,22 @@ export function WeChatPublishModal({
       </div>
 
       <div className="flex justify-end gap-2 border-t border-[var(--editor-line)] px-5 py-4">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={onClose}
           disabled={submitting}
-          className="rounded-lg border border-[var(--editor-line)] px-3 py-2 text-sm text-[var(--editor-ink)] transition hover:bg-[var(--editor-soft)] disabled:opacity-50"
         >
           取消
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="primary"
+          size="sm"
           onClick={() => void handleSubmit()}
           disabled={submitting || loadingAccounts || accounts.length === 0}
-          className="rounded-lg bg-[var(--editor-accent)] px-3 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:opacity-50"
         >
           {submitting ? '提交中…' : publishNow ? '提交发布' : '创建草稿'}
-        </button>
+        </Button>
       </div>
     </Dialog>
   )

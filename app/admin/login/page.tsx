@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Suspense, useState, type FormEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { safeRedirectTarget } from '@/lib/mobile-nav/login-restore'
+import { Button } from '@/components/ui/Button'
 
 function AdminLoginForm() {
   const [password, setPassword] = useState('')
@@ -94,13 +95,15 @@ function AdminLoginForm() {
               </p>
             )}
 
-            <button
+            <Button
+              variant="primary"
+              size="lg"
               type="submit"
               disabled={loading || !password}
-              className="w-full bg-[var(--editor-accent)] text-[var(--editor-accent-ink)] rounded-lg py-2.5 text-sm font-semibold hover:brightness-105 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full"
             >
               {loading ? '登录中…' : '登录'}
-            </button>
+            </Button>
           </form>
         </div>
 
