@@ -122,7 +122,7 @@ Anti-references: SaaS dashboards (gradient cards, metric tiles), and the generic
 
 **Display Font:** Georgia / Noto Serif SC (serif). **Body Font:** Geist with system CJK fallbacks. **Label/Mono Font:** Geist Mono; JetBrains Mono in the `editorial` and `terminal` themes.
 
-The serif carries content headlines; sans carries UI. The reader can pick the article body font (`--body-font`: 系统默认, 楷体（霞鹜文楷）, 衬线体, 黑体) in `lib/appearance.ts`. Fonts are self-hosted under `public/fonts/` because many readers cannot reach Google Fonts.
+The serif carries content headlines; sans carries UI. The site owner sets the article body font in 设置 › 外观 (`--body-font`: 系统默认, 楷体（霞鹜文楷）, 衬线体, 黑体) in `lib/appearance.ts`. Fonts are self-hosted under `public/fonts/` because many readers cannot reach Google Fonts.
 
 ### Hierarchy
 - **Display** (700, 1.875–2.25rem, 1.25): article titles and page headings (`.article-display-title`).
