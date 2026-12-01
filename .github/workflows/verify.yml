@@ -48,9 +48,14 @@ jobs:
 
   verify-migrations:
     runs-on: ubuntu-latest
-    # 75 — the suite applies the whole ledger (11 migrations) through the
-    # Wrangler CLI per test and ran 37-55+ minutes at the previous 55 ceiling.
-    timeout-minutes: 90
+    name: verify-migrations (${{ matrix.shard }}/4)
+    # #297 — the file applies the whole ledger through the Wrangler CLI per
+    # test (78 minutes serially); four shards deal the tests round-robin.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
 
     steps:
       - name: Checkout
@@ -88,6 +93,7 @@ jobs:
         env:
           CI: true
           WRANGLER_SEND_METRICS: 'false'
+          MIGRATION_SHARD: ${{ matrix.shard }}/4
         run: npm run test:run -- tests/migrations/migration-runner.test.ts --reporter=verbose
 
       - name: Report actual migration verification outcome

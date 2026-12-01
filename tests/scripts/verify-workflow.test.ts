@@ -46,7 +46,10 @@ describe('Verify workflow test partition', () => {
     expect(quickJob).toContain('timeout-minutes: 40')
     expect(quickJob.split('\n')).toContain('        run: npm run verify:quick')
 
-    expect(longJob).toContain('timeout-minutes: 90')
+    expect(longJob).toContain('timeout-minutes: 45')
+    expect(longJob).toContain('fail-fast: false')
+    expect(longJob).toContain('shard: [1, 2, 3, 4]')
+    expect(longJob).toContain('MIGRATION_SHARD: ${{ matrix.shard }}/4')
     expect(workflow.match(/node-version: 22\n/g)).toHaveLength(2)
     expect(longJob.split('\n')).toContain(
       `        run: npm run test:run -- ${longMigrationTest} --reporter=verbose`,
