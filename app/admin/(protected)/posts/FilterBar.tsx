@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Dropdown } from '@/components/Dropdown'
+import { Button } from '@/components/ui/Button'
 
 interface FilterBarProps {
   currentStatus?: string
@@ -143,16 +144,17 @@ export function FilterBar({
             </div>
 
             {hasActiveFilters ? (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => {
                   setQuery('')
                   router.push('/admin/posts')
                 }}
-                className="shrink-0 rounded-lg border border-[var(--editor-line)] px-3 py-2 text-sm text-[var(--editor-muted)] transition hover:bg-[var(--editor-soft)] hover:text-[var(--editor-ink)]"
+                className="shrink-0"
               >
                 清空筛选
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>

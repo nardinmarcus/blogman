@@ -11,6 +11,7 @@ import {
   EDITOR_IMAGE_OPTIMIZE_OPTIONS,
   type CropAreaPixels,
 } from '@/lib/client-image'
+import { Button } from '@/components/ui/Button'
 
 type CropAspectPreset = 'free' | '16:9' | '4:3' | '1:1'
 type CropPlacementMode = 'replace' | 'insert'
@@ -193,23 +194,20 @@ export function ImageCropModal({
               ) : null}
 
               <div className="flex items-center justify-end gap-3">
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
                   onClick={onClose}
                   disabled={submitting}
-                  className="rounded-xl border border-[var(--editor-line)] px-4 py-2 text-sm text-[var(--editor-ink)] transition hover:bg-[var(--editor-soft)] disabled:opacity-50"
                 >
                   取消
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="primary"
                   disabled={submitting || !croppedAreaPixels}
                   onClick={async () => {
                     if (!croppedAreaPixels) return
-
                     setSubmitting(true)
                     setError('')
-
                     try {
                       const croppedFile = await cropImageForUpload(
                         imageUrl,
@@ -217,7 +215,6 @@ export function ImageCropModal({
                         EDITOR_IMAGE_OPTIMIZE_OPTIONS,
                         imageAlt || 'cropped-image',
                       )
-
                       await onApply(croppedFile, placementMode)
                     } catch (nextError) {
                       setError(nextError instanceof Error ? nextError.message : '裁剪失败')
@@ -225,11 +222,10 @@ export function ImageCropModal({
                       setSubmitting(false)
                     }
                   }}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crop className="h-4 w-4" />}
                   {placementMode === 'replace' ? '裁剪并替换' : '裁剪并插入'}
-                </button>
+                </Button>
               </div>
             </div>
           </div>

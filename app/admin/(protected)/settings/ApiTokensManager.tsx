@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useToast } from '@/components/Toast'
 import { Modal } from '@/components/Modal'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 
 interface Token {
   id: number
@@ -113,12 +115,14 @@ export function ApiTokensManager() {
             <code className="flex-1 text-sm bg-[var(--background)] border border-warning/30 rounded px-3 py-2 break-all font-mono text-[var(--editor-ink)]">
               {newToken}
             </code>
-            <button
+            <Button
+              variant="primary"
+              size="sm"
               onClick={() => copyToken(newToken)}
-              className="shrink-0 px-3 py-2 text-sm bg-[var(--editor-accent)] text-[var(--editor-accent-ink)] rounded-lg hover:brightness-105"
+              className="shrink-0"
             >
               复制
-            </button>
+            </Button>
           </div>
           <button
             onClick={() => setNewToken(null)}
@@ -131,23 +135,21 @@ export function ApiTokensManager() {
 
       {/* 创建新 Token */}
       <div className="flex gap-2">
-        <input
+        <Input
           type="text"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && createToken()}
           placeholder="Token 用途，如 Obsidian插件"
-          className="flex-1 px-3 py-2 text-sm border border-[var(--editor-line)] rounded-lg bg-[var(--background)] text-[var(--editor-ink)] placeholder:text-[var(--editor-muted)]
-                     focus:outline-none focus:border-[var(--editor-accent)]"
+          className="flex-1"
         />
-        <button
+        <Button
+          variant="primary"
           onClick={createToken}
           disabled={creating || !newName.trim()}
-          className="px-4 py-2 text-sm bg-[var(--editor-accent)] text-[var(--editor-accent-ink)] rounded-lg font-medium
-                     hover:brightness-105 disabled:opacity-50"
         >
             {creating ? '创建中...' : '生成 Token'}
-          </button>
+          </Button>
         </div>
 
       {/* Token 列表 */}

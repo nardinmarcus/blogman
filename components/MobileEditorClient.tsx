@@ -31,6 +31,7 @@ import type {
   MobileAiSuggestionState,
   MobileAiSuggestionRead,
 } from '@/lib/mobile-ai-suggestion/types'
+import { Button } from '@/components/ui/Button'
 
 /**
  * B8-02 — mobile small-edit editor (issue #61).
@@ -397,23 +398,25 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
             }`} />
             <span className="truncate font-medium">{mobileSaveStatusLabel(saveState)}</span>
           </div>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => void handleSave('draft')}
             disabled={saving}
-            className="shrink-0 rounded-lg border border-[var(--editor-line)] px-3 py-1.5 text-sm text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] disabled:opacity-50"
+            className="shrink-0"
           >
             {saving ? '保存中…' : '草稿'}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => void handleSave('published')}
             disabled={saving}
-            className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
+            className="shrink-0"
           >
             <Check className="h-3.5 w-3.5" />
             {editSlugRef.current ? '更新' : '发布'}
-          </button>
+          </Button>
         </div>
         {feedback && (
           <div className={`border-t border-[var(--editor-line)] px-3 py-2 text-sm ${feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
@@ -514,22 +517,24 @@ export function MobileEditorClient({ initialData, skipDraftRestore = false }: Mo
       {/* Mobile bottom action bar (fixed) */}
       <div className="fixed bottom-0 inset-x-0 z-40 border-t border-[var(--editor-line)] bg-[var(--editor-panel)]/95 backdrop-blur">
         <div className="mx-auto max-w-2xl px-4 py-2.5 flex items-center gap-2">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="lg"
             onClick={() => void handleSave('draft')}
             disabled={saving}
-            className="flex-1 rounded-lg border border-[var(--editor-line)] py-2.5 text-sm text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] disabled:opacity-50"
+            className="flex-1"
           >
             保存草稿
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="primary"
+            size="lg"
             onClick={() => void handleSave('published')}
             disabled={saving}
-            className="flex-1 rounded-lg bg-[var(--editor-accent)] py-2.5 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
+            className="flex-1"
           >
             {saving ? '保存中…' : editSlugRef.current ? '更新文章' : '发布文章'}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -623,13 +628,12 @@ function MobileSuggestionRow({
       {(acts.canApply || acts.canRevoke || acts.canIgnore) && (
         <div className="mt-2 flex gap-2">
           {acts.canApply && (
-            <button
-              type="button"
+            <Button
+              variant="primary"
               onClick={() => onAction('apply', suggestion.suggestionId)}
-              className="rounded-md bg-[var(--editor-accent)] px-2.5 py-1 text-xs font-medium text-[var(--editor-accent-ink)]"
             >
               应用
-            </button>
+            </Button>
           )}
           {acts.canRevoke && (
             <button

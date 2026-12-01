@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from 'react'
 import { Dropdown } from '@/components/Dropdown'
 import { Dialog, DialogTitle } from '@/components/Dialog'
+import { Input } from '@/components/ui/Field'
 
 export interface BaseProviderProfile {
   id: number
@@ -272,30 +273,30 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div>
         <label htmlFor={`${fieldId}-0`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">配置名称</label>
-        <input id={`${fieldId}-0`}
+        <Input
+          id={`${fieldId}-0`}
           type="text"
           value={editing.name}
           onChange={(event) => onChange({ name: event.target.value } as Partial<T>)}
-          className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
         />
       </div>
       <div>
         <label htmlFor={`${fieldId}-2`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">平台</label>
-        <input id={`${fieldId}-2`}
+        <Input
+          id={`${fieldId}-2`}
           type="text"
           value={editing.provider_name || editing.provider}
           onChange={(event) => onChange({ provider_name: event.target.value } as Partial<T>)}
-          className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
         />
       </div>
 
       <div className="sm:col-span-2">
         <label htmlFor={`${fieldId}-4`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Base URL</label>
-        <input id={`${fieldId}-4`}
+        <Input
+          id={`${fieldId}-4`}
           type="url"
           value={editing.base_url}
           onChange={(event) => onChange({ base_url: event.target.value } as Partial<T>)}
-          className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
         />
       </div>
 
@@ -313,11 +314,11 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
             </a>
           ) : null}
         </div>
-        <input id={`${fieldId}-6`}
+        <Input
+          id={`${fieldId}-6`}
           type="password"
           value={editing.api_key}
           onChange={(event) => onChange({ api_key: event.target.value } as Partial<T>)}
-          className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
         />
         {editing.api_key_masked ? (
           <div className="mt-1 text-xs text-[var(--editor-muted)]">已保存：{editing.api_key_masked}</div>
@@ -336,11 +337,11 @@ export function ProviderBasicFields<T extends BaseProviderFormState>({
             {loadingModels ? '拉取中…' : fetchModelsLabel}
           </button>
         </div>
-        <input id={`${fieldId}-8`}
+        <Input
+          id={`${fieldId}-8`}
           type="text"
           value={editing.model}
           onChange={(event) => onChange({ model: event.target.value } as Partial<T>)}
-          className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
         />
         {models.length > 0 ? (
           <div className="mt-2 space-y-2">

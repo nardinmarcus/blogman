@@ -78,6 +78,7 @@ import {
   createCommandTransport,
   createLocalDraftStore,
 } from '@/lib/editor-command-transport'
+import { Button } from '@/components/ui/Button'
 
 type SaveFeedback =
   | { type: 'success' | 'error'; message: string; slug?: string }
@@ -1120,22 +1121,22 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
 
                   <div className="border-t border-[var(--editor-line)] px-4 py-3">
                     <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         onClick={() => { setPublishStatus('draft'); void handleSave('draft') }}
                         disabled={saving}
-                        className="px-3 py-1.5 text-sm text-[var(--editor-ink)] border border-[var(--editor-line)] rounded-lg hover:bg-[var(--editor-soft)] transition disabled:opacity-50"
                       >
                         保存草稿
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="primary"
+                        size="sm"
                         onClick={() => void handleSave()}
                         disabled={saving}
-                        className="px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] bg-[var(--editor-accent)] rounded-lg hover:brightness-105 transition disabled:opacity-50"
                       >
                         {saving ? '保存中…' : editSlug ? '更新文章' : '发布'}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </div>

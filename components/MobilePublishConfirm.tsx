@@ -14,6 +14,7 @@ import {
   toDatetimeLocalValue,
 } from '@/lib/mobile-schedule/model'
 import type { ReceiptSurface } from '@/lib/mobile-publish/model'
+import { Button } from '@/components/ui/Button'
 
 /**
  * B8-05 — mobile full-page publish confirmation + receipt (issue #64).
@@ -270,15 +271,16 @@ export function MobilePublishConfirm({
                     onChange={(e) => setScheduleValue(e.target.value)}
                     className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--editor-soft)] px-3 py-2.5 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                   />
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="lg"
                     disabled={inFlight || !ready}
                     onClick={() => void schedule()}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--editor-line)] py-2.5 text-sm font-medium text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] disabled:opacity-50"
+                    className="w-full"
                   >
                     <CalendarClock className="h-4 w-4" />
                     定时发布这个版本
-                  </button>
+                  </Button>
                 </>
               )}
             </section>

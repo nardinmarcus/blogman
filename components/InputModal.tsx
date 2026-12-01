@@ -2,6 +2,8 @@
 
 import { useState, useRef, useCallback } from 'react'
 import { Dialog, DialogTitle } from './Dialog'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 
 interface InputModalProps {
   open: boolean
@@ -37,29 +39,29 @@ export function InputModal({ open, title, placeholder, onConfirm, onCancel }: In
         onSubmit={(e) => { e.preventDefault(); handleSubmit() }}
         className="flex flex-col gap-3"
       >
-        <input
+        <Input
           ref={inputRef}
           type="text"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder={placeholder ?? '请输入链接'}
-          className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)] focus:ring-2 focus:ring-[var(--editor-accent)]/20 transition"
         />
         <div className="flex justify-end gap-2">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handleCancel}
-            className="px-3 py-1.5 text-sm rounded-md border border-[var(--editor-line)] text-[var(--editor-ink)] hover:bg-[var(--editor-soft)] transition"
           >
             取消
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
             type="submit"
             disabled={!value.trim()}
-            className="px-3 py-1.5 text-sm rounded-md bg-[var(--editor-accent)] text-[var(--editor-accent-ink)] hover:opacity-90 transition disabled:opacity-50"
           >
             确认
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

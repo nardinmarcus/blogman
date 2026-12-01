@@ -3,6 +3,8 @@
 import { useEffect, useState, useId } from 'react'
 import { useToast } from '@/components/Toast'
 import { normalizeBaseUrl } from '@/lib/ai-provider-profiles'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 
 interface BridgeConfig {
   enabled: boolean
@@ -189,12 +191,12 @@ export function WeChatBridgeManager() {
             <label htmlFor={`${fieldId}-0`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               Bridge Base URL
             </label>
-            <input id={`${fieldId}-0`}
+            <Input
+              id={`${fieldId}-0`}
               type="url"
               value={baseUrl}
               onChange={(event) => setBaseUrl(event.target.value)}
               placeholder="https://bridge.example.com"
-              className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
             />
           </div>
 
@@ -202,12 +204,12 @@ export function WeChatBridgeManager() {
             <label htmlFor={`${fieldId}-2`} className="block text-xs font-semibold tracking-wider text-[var(--stone-gray)]">
               Bridge Token
             </label>
-            <input id={`${fieldId}-2`}
+            <Input
+              id={`${fieldId}-2`}
               type="password"
               value={token}
               onChange={(event) => setToken(event.target.value)}
               placeholder={config.token_masked ? `已保存：${config.token_masked}；留空表示不修改` : '输入 bridge token'}
-              className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
             />
             <p className="text-xs text-[var(--editor-muted)]">
               这里不保存公众号密钥。后续新增公众号，只需要更新 VPS 上的 bridge 账号清单。
@@ -222,22 +224,22 @@ export function WeChatBridgeManager() {
         )}
 
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handleTest}
             disabled={testing}
-            className="rounded-lg border border-[var(--editor-line)] px-3 py-2 text-sm text-[var(--editor-ink)] transition hover:bg-[var(--editor-soft)] disabled:opacity-50"
           >
             {testing ? '测试中…' : '测试连接'}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
             onClick={handleSave}
             disabled={saving}
-            className="rounded-lg bg-[var(--editor-accent)] px-3 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:opacity-50"
           >
             {saving ? '保存中…' : '保存配置'}
-          </button>
+          </Button>
         </div>
       </section>
 
@@ -250,14 +252,14 @@ export function WeChatBridgeManager() {
             </p>
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => void loadAccounts()}
             disabled={refreshingAccounts || !config.enabled || !config.configured}
-            className="rounded-lg border border-[var(--editor-line)] px-3 py-2 text-sm text-[var(--editor-ink)] transition hover:bg-[var(--editor-soft)] disabled:opacity-50"
           >
             {refreshingAccounts ? '刷新中…' : '刷新列表'}
-          </button>
+          </Button>
         </div>
 
         <div className="mt-4 rounded-xl border border-[var(--editor-line)] bg-[var(--background)]">

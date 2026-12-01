@@ -5,6 +5,7 @@ import { Dropdown } from '@/components/Dropdown'
 import { PostRow } from './PostRow'
 import { useArticleCommand } from '@/lib/article-command-client'
 import type { AdminListPost } from './page'
+import { Button } from '@/components/ui/Button'
 
 /**
  * B2-06 — the admin posts list client. Owns row selection for batch
@@ -80,14 +81,14 @@ export function PostListClient({
               className="w-full"
             />
           </div>
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="sm"
             onClick={applyBatch}
             disabled={applying}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--editor-accent)] px-3 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:opacity-50"
           >
             {applying ? '应用中...' : '应用分类'}
-          </button>
+          </Button>
         </div>
       )}
 

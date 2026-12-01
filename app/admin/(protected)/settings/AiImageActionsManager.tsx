@@ -13,6 +13,8 @@ import {
   type AIImageAspectRatio,
   type AIImageResolution,
 } from '@/lib/ai-image-options'
+import { Button } from '@/components/ui/Button'
+import { Input, Select, Textarea } from '@/components/ui/Field'
 
 interface AiImageAction {
   id: number
@@ -229,17 +231,17 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
         <h3 className={heading ? 'text-sm font-semibold text-[var(--editor-ink)]' : 'text-base font-semibold text-[var(--editor-ink)]'}>
           {heading ?? '图片快捷提示'}
         </h3>
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          size="sm"
           onClick={() => {
             const defaultProfile = profiles.find((profile) => profile.is_default === 1)
             setEditAction({ ...emptyAction, profile_id: defaultProfile?.id ?? null })
             setIsNew(true)
           }}
-          className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105"
         >
           + 新增提示
-        </button>
+        </Button>
       </div>
 
       {query && visibleActions.length === 0 ? (
@@ -247,13 +249,14 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
           <div className="text-sm font-medium text-[var(--editor-ink)]">没有匹配的提示词</div>
           <div className="mt-1 text-sm text-[var(--editor-muted)]">换个关键词，或清除筛选条件。</div>
           {onResetFilter ? (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={onResetFilter}
-              className="mt-4 rounded-lg border border-[var(--editor-line)] px-3.5 py-1.5 text-sm text-[var(--editor-muted)] transition hover:bg-[var(--editor-soft)] hover:text-[var(--editor-ink)]"
+              className="mt-4"
             >
               清除搜索与筛选
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : (
@@ -349,41 +352,41 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
           <div className="space-y-3">
             <div>
               <label htmlFor={`${fieldId}-0`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">提示标识 *</label>
-              <input id={`${fieldId}-0`}
+              <Input
+                id={`${fieldId}-0`}
                 type="text"
                 value={editAction.action_key || ''}
                 onChange={(event) => setEditAction({ ...editAction, action_key: event.target.value })}
-                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
               />
             </div>
 
             <div>
               <label htmlFor={`${fieldId}-2`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">名称 *</label>
-              <input id={`${fieldId}-2`}
+              <Input
+                id={`${fieldId}-2`}
                 type="text"
                 value={editAction.label || ''}
                 onChange={(event) => setEditAction({ ...editAction, label: event.target.value })}
-                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
               />
             </div>
 
             <div>
               <label htmlFor={`${fieldId}-4`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">描述 *</label>
-              <input id={`${fieldId}-4`}
+              <Input
+                id={`${fieldId}-4`}
                 type="text"
                 value={editAction.description || ''}
                 onChange={(event) => setEditAction({ ...editAction, description: event.target.value })}
-                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
               />
             </div>
 
             <div>
               <label htmlFor={`${fieldId}-6`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">风格提示词 *</label>
-              <textarea id={`${fieldId}-6`}
+              <Textarea
+                id={`${fieldId}-6`}
                 rows={6}
                 value={editAction.prompt || ''}
                 onChange={(event) => setEditAction({ ...editAction, prompt: event.target.value })}
-                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
               />
               <div className="mt-1 text-xs text-[var(--editor-muted)]">
                 这里写的是风格模板。编辑器里用户输入的主题与正文上下文会自动拼接进去。
@@ -415,15 +418,15 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor={`${fieldId}-8`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">分辨率</label>
-                  <select id={`${fieldId}-8`}
+                  <Select
+                    id={`${fieldId}-8`}
                     value={editAction.resolution || 'auto'}
                     onChange={(event) => setEditAction({ ...editAction, resolution: event.target.value as AIImageResolution })}
-                    className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                   >
                     {AI_IMAGE_RESOLUTION_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>{option.label}</option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label htmlFor={`${fieldId}-10`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">模型配置</label>
@@ -451,21 +454,19 @@ export function AiImageActionsManager({ searchQuery = '', heading, onResetFilter
           </div>
 
           <div className="mt-5 flex justify-end gap-2">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={() => setEditAction(null)}
-              className="rounded-lg border border-[var(--editor-line)] px-4 py-2 text-sm text-[var(--editor-ink)] hover:bg-[var(--editor-soft)]"
             >
               取消
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="primary"
               onClick={handleSave}
               disabled={saving}
-              className="rounded-lg bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
             >
               {saving ? '保存中…' : '保存'}
-            </button>
+            </Button>
           </div>
         </Dialog>
       )}

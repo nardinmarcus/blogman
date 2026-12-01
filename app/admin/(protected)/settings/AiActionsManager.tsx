@@ -5,6 +5,8 @@ import { Dropdown } from '@/components/Dropdown'
 import { useToast } from '@/components/Toast'
 import { Modal } from '@/components/Modal'
 import { Dialog, DialogTitle } from '@/components/Dialog'
+import { Button } from '@/components/ui/Button'
+import { Input, Textarea } from '@/components/ui/Field'
 
 interface AiAction {
   id: number
@@ -207,17 +209,17 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
         <h3 className={heading ? 'text-sm font-semibold text-[var(--editor-ink)]' : 'text-base font-semibold text-[var(--editor-ink)]'}>
           {heading ?? 'AI 快捷操作'}
         </h3>
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          size="sm"
           onClick={() => {
             const defaultProfile = profiles.find(p => p.is_default === 1)
             setEditAction({ ...emptyAction, profile_id: defaultProfile?.id ?? null })
             setIsNew(true)
           }}
-          className="rounded-lg bg-[var(--editor-accent)] px-3 py-1.5 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105"
         >
           + 新增操作
-        </button>
+        </Button>
       </div>
 
       {query && visibleActions.length === 0 ? (
@@ -225,13 +227,14 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
           <div className="text-sm font-medium text-[var(--editor-ink)]">没有匹配的提示词</div>
           <div className="mt-1 text-sm text-[var(--editor-muted)]">换个关键词，或清除筛选条件。</div>
           {onResetFilter ? (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={onResetFilter}
-              className="mt-4 rounded-lg border border-[var(--editor-line)] px-3.5 py-1.5 text-sm text-[var(--editor-muted)] transition hover:bg-[var(--editor-soft)] hover:text-[var(--editor-ink)]"
+              className="mt-4"
             >
               清除搜索与筛选
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : (
@@ -312,55 +315,55 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
           <div className="space-y-3">
             <div>
               <label htmlFor={`${fieldId}-0`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">操作标识 *</label>
-              <input id={`${fieldId}-0`}
+              <Input
+                id={`${fieldId}-0`}
                 type="text"
                 value={editAction.action_key || ''}
                 onChange={e => setEditAction({ ...editAction, action_key: e.target.value })}
-                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
               />
             </div>
 
             <div>
               <label htmlFor={`${fieldId}-2`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">操作名称 *</label>
-              <input id={`${fieldId}-2`}
+              <Input
+                id={`${fieldId}-2`}
                 type="text"
                 value={editAction.label || ''}
                 onChange={e => setEditAction({ ...editAction, label: e.target.value })}
-                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
               />
             </div>
 
             <div>
               <label htmlFor={`${fieldId}-4`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">描述 *</label>
-              <input id={`${fieldId}-4`}
+              <Input
+                id={`${fieldId}-4`}
                 type="text"
                 value={editAction.description || ''}
                 onChange={e => setEditAction({ ...editAction, description: e.target.value })}
-                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
               />
             </div>
 
             <div>
               <label htmlFor={`${fieldId}-6`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">提示词 *</label>
-              <textarea id={`${fieldId}-6`}
+              <Textarea
+                id={`${fieldId}-6`}
                 rows={5}
                 value={editAction.prompt || ''}
                 onChange={e => setEditAction({ ...editAction, prompt: e.target.value })}
-                className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
               />
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor={`${fieldId}-8`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">温度</label>
-                <input id={`${fieldId}-8`}
+                <Input
+                  id={`${fieldId}-8`}
                   type="number"
                   min={0}
                   max={2}
                   step={0.1}
                   value={editAction.temperature ?? 0.6}
                   onChange={e => setEditAction({ ...editAction, temperature: Number(e.target.value) })}
-                  className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                 />
               </div>
               <div>
@@ -384,21 +387,19 @@ export function AiActionsManager({ searchQuery = '', heading, onResetFilter }: A
           </div>
 
           <div className="mt-5 flex justify-end gap-2">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={() => setEditAction(null)}
-              className="rounded-lg border border-[var(--editor-line)] px-4 py-2 text-sm text-[var(--editor-ink)] hover:bg-[var(--editor-soft)]"
             >
               取消
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="primary"
               onClick={handleSave}
               disabled={saving}
-              className="rounded-lg bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] hover:brightness-105 disabled:opacity-50"
             >
               {saving ? '保存中…' : '保存'}
-            </button>
+            </Button>
           </div>
         </Dialog>
       )}

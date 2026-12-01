@@ -11,6 +11,8 @@ import {
   type AIImageAspectRatio,
   type AIImageResolution,
 } from '@/lib/ai-image-options'
+import { Button } from '@/components/ui/Button'
+import { Input, Select } from '@/components/ui/Field'
 
 type GeneratorTarget = 'summary' | 'tags' | 'slug' | 'cover'
 type ProviderMode = 'workers_ai' | 'profile'
@@ -283,16 +285,16 @@ export function AiPostGeneratorsManager() {
             <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <label htmlFor={`${fieldId}-0`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">模型来源</label>
-                <select id={`${fieldId}-0`}
+                <Select
+                  id={`${fieldId}-0`}
                   value={item.provider_mode}
                   onChange={(event) => updateItem(target, {
                     provider_mode: event.target.value === 'profile' ? 'profile' : 'workers_ai',
                   })}
-                  className="w-full rounded-xl border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2.5 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                 >
                   <option value="workers_ai">Workers AI</option>
                   <option value="profile">{isCover ? '已配置图片模型' : '已配置文本模型'}</option>
-                </select>
+                </Select>
               </div>
 
               {item.provider_mode === 'workers_ai' ? (
@@ -308,10 +310,10 @@ export function AiPostGeneratorsManager() {
                       {loadingWorkersModelsTarget === target ? '拉取中…' : '拉取模型'}
                     </button>
                   </div>
-                  <input id={`${fieldId}-2`}
+                  <Input
+                    id={`${fieldId}-2`}
                     value={item.workers_model}
                     onChange={(event) => updateItem(target, { workers_model: event.target.value })}
-                    className="w-full rounded-xl border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2.5 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                     placeholder={isCover ? '@cf/black-forest-labs/flux-1-schnell' : '@cf/meta/llama-3.1-8b-instruct'}
                   />
                   {workersModelOptions.length > 0 ? (
@@ -355,50 +357,51 @@ export function AiPostGeneratorsManager() {
                 <>
                   <div>
                     <label htmlFor={`${fieldId}-6`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">默认比例</label>
-                    <select id={`${fieldId}-6`}
+                    <Select
+                      id={`${fieldId}-6`}
                       value={item.aspect_ratio}
                       onChange={(event) => updateItem(target, { aspect_ratio: event.target.value as AIImageAspectRatio })}
-                      className="w-full rounded-xl border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2.5 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                     >
                       {AI_IMAGE_ASPECT_RATIO_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
                           {getAiImageAspectRatioLabel(option.value)}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <div>
                     <label htmlFor={`${fieldId}-8`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">默认清晰度</label>
-                    <select id={`${fieldId}-8`}
+                    <Select
+                      id={`${fieldId}-8`}
                       value={item.resolution}
                       onChange={(event) => updateItem(target, { resolution: event.target.value as AIImageResolution })}
-                      className="w-full rounded-xl border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2.5 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                     >
                       {AI_IMAGE_RESOLUTION_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
                           {getAiImageResolutionLabel(option.value)}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 </>
               ) : (
                 <>
                   <div>
                     <label htmlFor={`${fieldId}-10`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Temperature</label>
-                    <input id={`${fieldId}-10`}
+                    <Input
+                      id={`${fieldId}-10`}
                       type="number"
                       min={0}
                       max={2}
                       step={0.1}
                       value={item.temperature}
                       onChange={(event) => updateItem(target, { temperature: Number(event.target.value) })}
-                      className="w-full rounded-xl border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2.5 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                     />
                   </div>
                   <div>
                     <label htmlFor={`${fieldId}-12`} className="mb-1 block text-sm font-medium text-[var(--editor-ink)]">Max Tokens</label>
-                    <input id={`${fieldId}-12`}
+                    <Input
+                      id={`${fieldId}-12`}
                       type="text"
                       inputMode="numeric"
                       value={toNumericInput(item.max_tokens)}
@@ -406,7 +409,6 @@ export function AiPostGeneratorsManager() {
                         const nextValue = Number(event.target.value.replace(/[^\d]/g, ''))
                         updateItem(target, { max_tokens: Number.isFinite(nextValue) && nextValue > 0 ? nextValue : 0 })
                       }}
-                      className="w-full rounded-xl border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2.5 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-accent)]"
                     />
                   </div>
                 </>
@@ -433,14 +435,13 @@ export function AiPostGeneratorsManager() {
                       ? '摘要会截断到 160 字以内。'
                       : '封面默认直接替换当前封面，可继续手动上传或再次生成。'}
               </div>
-              <button
-                type="button"
+              <Button
+                variant="primary"
                 onClick={() => void saveItem(target)}
                 disabled={savingTarget === target}
-                className="inline-flex items-center justify-center rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {savingTarget === target ? '保存中…' : '保存设置'}
-              </button>
+              </Button>
             </div>
           </section>
         )
