@@ -3,10 +3,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it as vitestIt, vi } from 'vitest'
 import { decryptApiKey } from '@/lib/ai-provider-profiles'
 import { DEFAULT_GENERATORS, LEGACY_PROMPT_VARIANTS } from '@/lib/ai-post-generator/constants'
+import { parseShard, shardTests } from './shard'
 
+const it = shardTests(vitestIt, parseShard(process.env.MIGRATION_SHARD))
 const repoRoot = process.cwd()
 const runnerPath = join(repoRoot, 'scripts', 'migrations.mjs')
 const wranglerPath = join(repoRoot, 'node_modules', '.bin', 'wrangler')

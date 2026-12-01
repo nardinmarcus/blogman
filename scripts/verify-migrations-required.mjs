@@ -102,8 +102,10 @@ async function migrationStepSucceeded(run, runApi) {
   const jobs = await runApi(
     `/repos/${run.ghOwner}/${run.ghRepo}/actions/runs/${run.id}/attempts/${run.run_attempt}/jobs?per_page=50`,
   )
-  return (jobs?.jobs ?? []).some((job) => job.name === MIGRATION_JOB_NAME
-    && job.status === 'completed'
+  // #297: the job is a matrix (`verify-migrations (k/N)`); every shard must pass.
+  const shards = (jobs?.jobs ?? []).filter((job) => job.name === MIGRATION_JOB_NAME
+    || job.name?.startsWith(`${MIGRATION_JOB_NAME} (`))
+  return shards.length > 0 && shards.every((job) => job.status === 'completed'
     && job.conclusion === 'success'
     && (job.steps ?? []).some((step) => step.name === MIGRATION_STEP_NAME && step.conclusion === 'success'))
 }

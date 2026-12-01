@@ -171,6 +171,26 @@ describe('trusted migration-test baseline', () => {
     })).resolves.toBe(headSha)
   })
 
+  // #297 — the migration job is a 4-shard matrix; one green shard is not evidence.
+  it('trusts a sharded run only when every migration shard passed', async () => {
+    const shardJob = (k: number, conclusion: string) => ({
+      name: `verify-migrations (${k}/4)`,
+      status: 'completed',
+      conclusion,
+      steps: [{ name: 'Run long migration verification', conclusion }],
+    })
+    const apiWith = (conclusions: string[]) => vi.fn(async (path: string) => {
+      if (path.includes('/actions/runs?head_sha=')) {
+        return { workflow_runs: [verifyRun(11, headSha, { conclusion: 'success' })] }
+      }
+      return { jobs: conclusions.map((c, i) => shardJob(i + 1, c)) }
+    })
+    const find = (runApi: ReturnType<typeof apiWith>) => findTrustedBaseline({ headSha, runApi, runRevList: () => [headSha], owner: 'o', repo: 'r' })
+
+    await expect(find(apiWith(['success', 'success', 'failure', 'success']))).resolves.toBeNull()
+    await expect(find(apiWith(['success', 'success', 'success', 'success']))).resolves.toBe(headSha)
+  })
+
   it('walks past cancelled ancestors to the nearest green one', async () => {
     const runApi = vi.fn(async (path) => {
       if (path.includes(`head_sha=${headSha}`)) return { workflow_runs: [] }
