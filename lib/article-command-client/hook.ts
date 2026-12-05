@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Article Command Client — React interface (CONTEXT.md).
+ * Article Command Client — React interface.
  *
  * Thin glue over the pure client: owns loading, toasts, and the refresh
  * strategy so callers declare intent and react to the normalized result

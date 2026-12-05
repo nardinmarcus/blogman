@@ -791,7 +791,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
     setSaving(true); setSaveState('saving'); setFeedback(null)
 
     // Saving never puts an article live: the first publish and every pending
-    // revision go through the shared confirm page (CONTEXT.md, Publication Intent).
+    // revision go through the shared confirm page (Publication Intent, lib/publication-intent.ts).
     const openPublishConfirm = (articleId?: number) => {
       if (status === 'draft' || !articleId) return false
       setFeedback({ type: 'success', message: '已保存，正在进入发布确认…' })

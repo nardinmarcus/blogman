@@ -91,7 +91,7 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
     ...categories.map((cat) => ({ value: cat, label: cat })),
   ]
 
-  // Publication Intent（CONTEXT.md）——文案与动作同源，分叉不可表达。
+  // Publication Intent——文案与动作同源，分叉不可表达。
   const publicationFacts = {
     articleId: post.articleId,
     expectedVersion: post.version,

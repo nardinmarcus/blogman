@@ -9,6 +9,9 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 cd "${REPO_ROOT}"
 
+# Wrangler telemetry adds ~3 s to every CLI call; the real-D1 suites then time out.
+export WRANGLER_SEND_METRICS="${WRANGLER_SEND_METRICS:-false}"
+
 echo "==> clean build artifacts"
 rm -rf .next .open-next
 

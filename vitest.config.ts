@@ -6,6 +6,8 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
     clearMocks: true,
+    // Wrangler telemetry adds ~3 s to every CLI call; the real-D1 suites then time out.
+    env: { WRANGLER_SEND_METRICS: process.env.WRANGLER_SEND_METRICS || 'false' },
   },
   resolve: {
     alias: {

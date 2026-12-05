@@ -503,7 +503,7 @@ async function keepOwnSlugCase(db: Database, articleId: number, slug: string): P
 }
 
 /**
- * Pin state belongs to the setPinned command (CONTEXT.md, Article-Level
+ * Pin state belongs to the setPinned command (Article-Level
  * Command); no editor carries it and the route fills 0. A save keeps the
  * article's current pin instead of silently unpinning it (#296).
  */

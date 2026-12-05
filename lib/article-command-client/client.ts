@@ -1,5 +1,5 @@
 /**
- * Article Command Client — pure wire adapter (CONTEXT.md).
+ * Article Command Client — pure wire adapter.
  *
  * Factory-injected fetch + operation-id keep the /api/article-commands
  * contract testable without React or a server: tests assert the exact

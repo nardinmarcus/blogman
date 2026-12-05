@@ -1,5 +1,5 @@
 /**
- * Publication Intent (CONTEXT.md) — the single mapping from canonical facts
+ * Publication Intent — the single mapping from canonical facts
  * to the ONE publish-surface action and its copy.
  *
  * Every branch resolves label, modal title/description, wire request, and
