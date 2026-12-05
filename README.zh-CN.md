@@ -140,7 +140,6 @@ D1 schema 变更统一走 fail-closed、基于账本的迁移 runner（`scripts/
 
 - [DEPLOY.md](DEPLOY.md) —— 部署指南
 - [db/MIGRATIONS.md](db/MIGRATIONS.md) —— D1 迁移 runner
-- [docs/adr](docs/adr/) —— 架构决策记录
 - [ecosystem/README.md](ecosystem/README.md) —— 配套发布工具
 
 ## 许可证

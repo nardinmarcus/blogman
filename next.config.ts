@@ -7,6 +7,9 @@ if (process.env.NODE_ENV === "development") {
 }
 
 const nextConfig: NextConfig = {
+  // Measured: the managed AGENTS.md block did not change agent outcomes.
+  agentRules: false,
+
   // 图片优化（Cloudflare 有自己的优化）
   images: {
     unoptimized: true,

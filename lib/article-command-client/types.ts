@@ -1,5 +1,5 @@
 /**
- * Article Command Client — types (CONTEXT.md).
+ * Article Command Client — types.
  *
  * The client-side seam for every admin-surface command on the
  * /api/article-commands wire. Deliberately distinct from:

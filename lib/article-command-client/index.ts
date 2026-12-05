@@ -1,5 +1,5 @@
 /**
- * Article Command Client — public entry (CONTEXT.md).
+ * Article Command Client — public entry.
  *
  * The single client-side seam for admin-surface commands on the
  * /api/article-commands wire: typed requests, operation-id generation,

@@ -140,7 +140,6 @@ D1 schema changes go through a fail-closed, ledger-based migration runner (`scri
 
 - [DEPLOY.md](DEPLOY.md), deployment guide
 - [db/MIGRATIONS.md](db/MIGRATIONS.md), D1 migration runner
-- [docs/adr](docs/adr/), architecture decision records
 - [ecosystem/README.md](ecosystem/README.md), companion publishing tools
 
 ## License

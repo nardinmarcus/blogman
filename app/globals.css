@@ -271,7 +271,7 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Focus states — DESIGN.md 指定的全局唯一冷色 Focus Blue */
+/* Focus states — the only cool colour in the light themes (Focus Blue) */
 :focus-visible {
   outline: 2px solid #3898ec;
   outline-offset: 2px;
