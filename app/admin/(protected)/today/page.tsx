@@ -13,7 +13,9 @@ import {
   ArrowRight,
   User,
   Cpu,
+  PenLine,
 } from 'lucide-react'
+import { AdminPageHeader, adminPrimaryActionClass } from '@/components/AdminPageHeader'
 
 export const metadata = { title: '今天工作台' }
 
@@ -22,6 +24,39 @@ const GROUP_META: Record<string, { icon: typeof FileText; accent: string }> = {
   schedules: { icon: CalendarClock, accent: 'bg-info/10 text-info' },
   'system-in-progress': { icon: Cpu, accent: 'bg-warning/10 text-warning' },
   'author-todos': { icon: Bell, accent: 'bg-danger/10 text-danger' },
+}
+
+function groupCount(workbench: TodayWorkbench | null, group: string) {
+  return workbench?.groups.find((g) => g.group === group)?.items.length ?? 0
+}
+
+function formatTodayKicker(now: Date) {
+  const parts = new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'long',
+  }).formatToParts(now)
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  return `${get('year')}.${get('month')}.${get('day')} · ${get('weekday')}`
+}
+
+function todayTitle(workbench: TodayWorkbench | null) {
+  const todos = groupCount(workbench, 'author-todos')
+  if (!workbench?.projectionEnabled) return '今天'
+  if (todos === 0) return '今天没有需要你处理的事。'
+  return (
+    <>
+      今天有 <span className="text-[var(--editor-accent)]">{todos}</span> 件事等你处理。
+    </>
+  )
+}
+
+function todaySummary(workbench: TodayWorkbench | null) {
+  if (!workbench) return '暂时读不到工作台数据。'
+  if (!workbench.projectionEnabled) return '工作台汇总已关闭，草稿、排期和发布记录不受影响。'
+  return `${groupCount(workbench, 'drafts')} 篇草稿在写，${groupCount(workbench, 'schedules')} 项排期在路上，系统正在处理 ${groupCount(workbench, 'system-in-progress')} 个任务。`
 }
 
 export default async function TodayWorkbenchPage({
@@ -61,60 +96,62 @@ export default async function TodayWorkbenchPage({
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-[var(--editor-ink)]">今天工作台</h1>
-          <p className="text-sm text-[var(--editor-muted)] mt-1">按责任方分组的可追溯读模型 —— 由权威事实重建，非恢复源</p>
-        </div>
-        {workbench && (
-          <span className="text-xs px-2.5 py-1 rounded-full bg-[var(--editor-soft)] text-[var(--editor-muted)]">
-            {workbench.projectionEnabled ? '投影开启' : '投影已关闭'}
-          </span>
-        )}
-      </div>
-
-      {focusResolution && (
-        <div className="flex items-center gap-3 rounded-xl border border-[var(--editor-line)] bg-[var(--editor-soft)] px-4 py-3">
-          {focusResolution.fallback && (
-            <span className="text-[11px] px-2 py-0.5 rounded bg-danger/10 text-danger">过期深链 · 落到当前实况</span>
-          )}
-          <span className="text-sm text-[var(--editor-ink)]">{focusResolution.liveTitle}</span>
-          <span className="text-xs text-[var(--editor-muted)]">{focusResolution.outcome}</span>
-          <Link
-            href={focusResolution.navigation.href}
-            className="ml-auto inline-flex items-center gap-1 text-sm text-[var(--editor-accent)] hover:underline"
-          >
-            前往 <ArrowRight className="w-4 h-4" />
+    <>
+      <AdminPageHeader
+        kicker={formatTodayKicker(new Date())}
+        title={todayTitle(workbench)}
+        description={todaySummary(workbench)}
+        actions={
+          <Link href="/editor" className={adminPrimaryActionClass}>
+            <PenLine className="w-4 h-4" aria-hidden="true" />
+            写文章
           </Link>
-        </div>
-      )}
+        }
+      />
 
-      {!workbench || !workbench.projectionEnabled ? (
-        <div className="text-sm text-[var(--editor-muted)] border border-dashed border-[var(--editor-line)] rounded-xl p-8 text-center">
-          今天工作台投影已关闭。来源草稿、排期与发布事实不受影响。
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {workbench.groups.map((group) => <GroupCard key={group.group} group={group} />)}
-        </div>
-      )}
-
-      <div className="flex items-center gap-2 text-sm text-[var(--editor-muted)]">
-        <Bell className="w-4 h-4" /> 活动通知（D1 为源）
-        <span className="text-xs ml-auto">{notifications.filter((n) => n.status === 'open').length} 条待处理</span>
-      </div>
-      <div className="space-y-2">
-        {notifications.length === 0 && (
-          <div className="text-sm text-[var(--editor-muted)] border border-dashed border-[var(--editor-line)] rounded-xl p-6 text-center">
-            暂无活动通知
+      <div className="space-y-8">
+        {focusResolution && (
+          <div className="flex items-center gap-3 rounded-xl border border-[var(--editor-line)] bg-[var(--editor-soft)] px-4 py-3">
+            {focusResolution.fallback && (
+              <span className="text-[11px] px-2 py-0.5 rounded bg-danger/10 text-danger">过期深链 · 落到当前实况</span>
+            )}
+            <span className="text-sm text-[var(--editor-ink)]">{focusResolution.liveTitle}</span>
+            <span className="text-xs text-[var(--editor-muted)]">{focusResolution.outcome}</span>
+            <Link
+              href={focusResolution.navigation.href}
+              className="ml-auto inline-flex items-center gap-1 text-sm text-[var(--editor-accent)] hover:underline"
+            >
+              前往 <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         )}
-        {notifications.map((n) => (
-          <NotificationRow key={n.id} sourceType={n.source_type} sourceId={n.source_id} title={n.title} detail={n.detail} status={n.status} acknowledged={n.acknowledged === 1} />
-        ))}
+
+        {!workbench || !workbench.projectionEnabled ? (
+          <div className="text-sm text-[var(--editor-muted)] border border-dashed border-[var(--editor-line)] rounded-xl p-8 text-center">
+            工作台汇总已关闭。草稿、排期和发布记录不受影响。
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {workbench.groups.map((group) => <GroupCard key={group.group} group={group} />)}
+          </div>
+        )}
+
+        <div className="flex items-center gap-2 text-sm text-[var(--editor-muted)]">
+          <Bell className="w-4 h-4" /> 活动通知
+          <span className="text-xs ml-auto">{notifications.filter((n) => n.status === 'open').length} 条待处理</span>
+        </div>
+        <div className="space-y-2">
+          {notifications.length === 0 && (
+            <div className="text-sm text-[var(--editor-muted)] border border-dashed border-[var(--editor-line)] rounded-xl p-6 text-center">
+              暂无活动通知
+            </div>
+          )}
+          {notifications.map((n) => (
+            <NotificationRow key={n.id} sourceType={n.source_type} sourceId={n.source_id} title={n.title} detail={n.detail} status={n.status} acknowledged={n.acknowledged === 1} />
+          ))}
+        </div>
       </div>
-    </div>
+    </>
   )
 }
 
