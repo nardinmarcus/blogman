@@ -3,6 +3,7 @@ import { getSetting } from '@/lib/db'
 import { detectRuntimeCapabilities } from '@/lib/runtime-capabilities'
 import { rethrowIfDatabaseMigrationRequired } from '@/lib/database-errors'
 import { SettingsManager } from './SettingsManager'
+import { AdminPageHeader } from '@/components/AdminPageHeader'
 
 export const metadata = { title: '站点设置' }
 
@@ -28,18 +29,15 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5">
-        <h1
-          className="text-2xl font-medium text-[var(--editor-ink)]"
-          style={{ fontFamily: 'Georgia, serif' }}
-        >
-          站点设置
-        </h1>
-        <p className="flex items-center gap-2 text-sm text-[var(--editor-muted)]">
-          <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
-          所有更改自动保存，可撤销
-        </p>
-      </div>
+      <AdminPageHeader
+        title="设置"
+        description={
+          <span className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+            所有更改自动保存，可撤销
+          </span>
+        }
+      />
       <SettingsManager
         initialNavLinks={navLinks}
         initialCustomJs={customJs}

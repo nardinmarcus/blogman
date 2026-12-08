@@ -1192,36 +1192,44 @@ html:has(dialog[data-app-dialog][open]) {
   --status-on: #1a1c2e;
 }
 
-/* ── 后台工作台：固定浅色，不随公开站点主题泄漏 ── */
+/* ── 后台工作台「墨与朱砂」：纯白纸面、墨黑文字、朱砂一色强调；固定浅色，不随公开站点主题泄漏 ── */
 [data-theme-scope="workbench"] {
   color-scheme: light;
-  --background: #f5f4ed;
-  --foreground: #141413;
-  --editor-app-bg: #f5f4ed;
-  --editor-panel: #faf9f5;
-  --editor-soft: #e8e6dc;
-  --editor-line: #f0eee6;
-  --editor-ink: #141413;
-  --editor-muted: #5e5d59;
-  --editor-accent: #b15230;
-  --editor-accent-strong: #a14b2c;
-  --editor-accent-ink: #faf9f5;
-  --editor-secondary-accent: #d97757;
-  --editor-link: #b15230;
-  --editor-code-bg: #faf9f5;
-  --editor-code-border: #e8e6dc;
-  --editor-quote-bg: #faf9f5;
-  --editor-selection: #cfe6ff;
-  --stone-gray: #706f68;
-  --border-warm: #e8e6dc;
-  --coral: #d97757;
-  --article-heading: #17120d;
-  --article-body: #2b241c;
-  --article-quote: #51473a;
-  --article-quote-border: #cdb796;
-  --article-quote-nested-border: #b8a68a;
+  --background: #ffffff;
+  --foreground: #17171a;
+  --editor-app-bg: #ffffff;
+  --editor-panel: #ffffff;
+  --editor-soft: #f5f5f3;
+  --editor-line: #e2e2e2;
+  --editor-ink: #17171a;
+  --editor-muted: #4a4a50;
+  --editor-accent: #b8432f;
+  --editor-accent-strong: #9e3826;
+  --editor-accent-ink: #ffffff;
+  --editor-secondary-accent: #c8644f;
+  --editor-link: #b8432f;
+  --editor-code-bg: #f5f5f3;
+  --editor-code-border: #e2e2e2;
+  --editor-quote-bg: #f5f5f3;
+  --editor-selection: #f3d9d3;
+  --stone-gray: #6b6b70;
+  --border-warm: #e2e2e2;
+  --coral: #c8644f;
+  --article-heading: #17171a;
+  --article-body: #2a2a2e;
+  --article-quote: #4a4a50;
+  --article-quote-border: #d4d4d4;
+  --article-quote-nested-border: #b4b4b4;
   --article-quote-nested-bg: rgba(0, 0, 0, 0.02);
-  --logo-font: Georgia, "Noto Serif SC", serif;
+  --logo-font: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --workbench-rule-strong: #17171a;
+  --workbench-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  /* 收紧圆角：后台的卡片、输入框、按钮统一用克制的小圆角。 */
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
   --status-success: #057447;
   --status-warning: #955506;
   --status-danger: #c51d3a;

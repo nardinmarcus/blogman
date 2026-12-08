@@ -7,6 +7,7 @@ import { FileText, PenLine } from 'lucide-react'
 import Link from 'next/link'
 import { PostListClient } from './PostListClient'
 import { FilterBar } from './FilterBar'
+import { AdminPageHeader, adminPrimaryActionClass } from '@/components/AdminPageHeader'
 
 export const metadata = { title: '文章管理' }
 
@@ -115,6 +116,16 @@ export default async function AdminPostsPage({
 
   return (
     <div>
+      <AdminPageHeader
+        title="文章"
+        description={`共 ${stats.all} 篇，${stats.published} 篇已发布。`}
+        actions={
+          <Link href="/editor" className={adminPrimaryActionClass}>
+            <PenLine className="w-4 h-4" aria-hidden="true" />
+            写文章
+          </Link>
+        }
+      />
       <FilterBar
         currentStatus={status}
         currentCategory={category}
