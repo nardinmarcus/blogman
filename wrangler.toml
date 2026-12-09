@@ -5,10 +5,11 @@ compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 # 免费版 Worker 上传上限 3 MiB；open-next 产物不压缩会超限，部署时必须压缩。
 minify = true
 
-# Smart Placement：让 Worker 跑在 D1（APAC）附近，而不是访客所在节点，
-# 每轮查询都在同地域往返。
+# 让 Worker 跑在 D1 主库（APAC）附近，每轮查询都在同地域往返。
+# smart 模式流量不足时不生效；2026-12-09 实测东京最快（首页 Worker wall
+# 中位数约 280–390ms，新加坡约 710ms，未指定时在 LAX 约 700ms）。
 [placement]
-mode = "smart"
+region = "aws:ap-northeast-1"
 
 [dev]
 port = 8788
