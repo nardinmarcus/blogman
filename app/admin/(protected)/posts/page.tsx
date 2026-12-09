@@ -3,7 +3,7 @@ import { listIdentityFacts } from '@/lib/repositories/articles'
 import type { PostWithTags } from '@/lib/db'
 import { getAppCloudflareEnv } from '@/lib/cloudflare'
 import { rethrowIfDatabaseMigrationRequired } from '@/lib/database-errors'
-import { FileText, PenLine } from 'lucide-react'
+import { PenLine } from 'lucide-react'
 import Link from 'next/link'
 import { PostListClient } from './PostListClient'
 import { FilterBar } from './FilterBar'
@@ -136,27 +136,22 @@ export default async function AdminPostsPage({
       />
 
       {filteredPosts.length === 0 ? (
-        <div className="bg-[var(--editor-panel)] rounded-2xl border border-[var(--editor-line)] p-16 text-center">
-          <div className="max-w-xs mx-auto">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[var(--editor-soft)] flex items-center justify-center text-[var(--stone-gray)]">
-              <FileText className="h-8 w-8" strokeWidth={1.5} />
-            </div>
-            <p className="text-[var(--editor-muted)] mb-2">
-              {q ? '未找到匹配的文章' : '还没有任何文章'}
-            </p>
-            <p className="text-xs text-[var(--stone-gray)] mb-4">
-              {q ? '试试其他关键词' : '开始创作，分享你的思考'}
-            </p>
-            {!q && (
-              <Link
-                href="/editor"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--editor-accent)] px-4 py-2 text-sm font-semibold text-[var(--editor-accent-ink)] transition hover:brightness-105"
-              >
-                <PenLine className="h-4 w-4" />
-                写第一篇文章
-              </Link>
-            )}
-          </div>
+        <div className="border-b border-[var(--editor-line)] py-16 text-center">
+          <p
+            className="text-lg font-semibold text-[var(--editor-ink)]"
+            style={{ fontFamily: 'var(--workbench-serif)' }}
+          >
+            {q ? '没有找到匹配的文章' : '还没有任何文章'}
+          </p>
+          <p className="mt-1 text-sm text-[var(--stone-gray)]">
+            {q ? '换个关键词试试。' : '写下第一篇，它会出现在这里。'}
+          </p>
+          {!q && (
+            <Link href="/editor" className={`${adminPrimaryActionClass} mt-5 !inline-flex`}>
+              <PenLine className="h-4 w-4" aria-hidden="true" />
+              写第一篇文章
+            </Link>
+          )}
         </div>
       ) : (
         <PostListClient posts={filteredPosts} categories={dbCategories} />

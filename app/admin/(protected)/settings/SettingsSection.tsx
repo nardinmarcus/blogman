@@ -9,12 +9,17 @@ interface SettingsSectionProps {
 
 export function SettingsSection({ title, description, action, children }: SettingsSectionProps) {
   return (
-    <section className="rounded-2xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-5 sm:p-6">
-      <div className="mb-4 flex items-start justify-between gap-4">
+    <section className="pb-2">
+      <div className="mb-5 flex items-end justify-between gap-4 border-b border-[var(--workbench-rule-strong)] pb-3">
         <div>
-          <h2 className="text-base font-semibold text-[var(--editor-ink)]">{title}</h2>
+          <h2
+            className="text-[17px] font-bold text-[var(--editor-ink)]"
+            style={{ fontFamily: 'var(--workbench-serif)' }}
+          >
+            {title}
+          </h2>
           {description && (
-            <p className="mt-1 text-sm text-[var(--editor-muted)]">{description}</p>
+            <p className="mt-1 text-[13px] text-[var(--stone-gray)]">{description}</p>
           )}
         </div>
         {action}
