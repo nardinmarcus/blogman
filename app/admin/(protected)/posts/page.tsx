@@ -30,6 +30,13 @@ export default async function AdminPostsPage({
   const { q, status, category } = params
 
   const env = await getAppCloudflareEnv()
+  // 分类列表与文章列表互不依赖：提前发起，和文章查询并行。
+  const categoriesPromise = env?.DB
+    ? getCategories(env.DB).then(
+        (cats) => ({ ok: true as const, cats }),
+        (error: unknown) => ({ ok: false as const, error }),
+      )
+    : null
   let sourcePosts: Awaited<ReturnType<typeof getPosts>> = []
 
   if (env?.DB) {
@@ -66,13 +73,10 @@ export default async function AdminPostsPage({
 
   // 从 categories 表获取正式分类列表（用于 PostRow 下拉菜单）
   let dbCategories: string[] = []
-  if (env?.DB) {
-    try {
-      const cats = await getCategories(env.DB)
-      dbCategories = cats.map(c => c.name).filter(n => n !== '未分类')
-    } catch (error) {
-      rethrowIfDatabaseMigrationRequired(error)
-    }
+  if (categoriesPromise) {
+    const result = await categoriesPromise
+    if (result.ok) dbCategories = result.cats.map(c => c.name).filter(n => n !== '未分类')
+    else rethrowIfDatabaseMigrationRequired(result.error)
   }
 
   // 从文章数据提取分类（用于 FilterBar 筛选）

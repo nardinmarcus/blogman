@@ -131,17 +131,18 @@ async function listLatestArticleFacts(db: Database): Promise<ArticleVersionFacts
   return results ?? []
 }
 
-/** Canonical author drafts — draft articles whose current version is a draft and not deleted. */
-async function listAuthorDrafts(db: Database): Promise<DraftRow[]> {
-  const facts = await listLatestArticleFacts(db)
-  // A formal article (published OR unpublished) is never a `draft` — the
-  // canonical "is a draft" fact is `NOT formally published`, not fields.status.
-  const formalIds = new Set<number>()
-  const { results: formalResults } = await db
+/** Article ids that have a formal publication (published OR unpublished). */
+async function listFormalArticleIds(db: Database): Promise<Set<number>> {
+  const { results } = await db
     .prepare('SELECT article_id FROM formal_publications')
     .all<{ article_id: number }>()
-  for (const row of formalResults ?? []) formalIds.add(row.article_id)
+  return new Set((results ?? []).map((row) => row.article_id))
+}
 
+/** Canonical author drafts — draft articles whose current version is a draft and not deleted. */
+function selectAuthorDrafts(facts: ArticleVersionFacts[], formalIds: Set<number>): DraftRow[] {
+  // A formal article (published OR unpublished) is never a `draft` — the
+  // canonical "is a draft" fact is `NOT formally published`, not fields.status.
   const drafts: DraftRow[] = []
   for (const fact of facts) {
     if (formalIds.has(fact.article_id)) continue
@@ -159,8 +160,7 @@ async function listAuthorDrafts(db: Database): Promise<DraftRow[]> {
 }
 
 /** Canonical article titles keyed by article id (from latest version snapshot). */
-async function canonicalArticleTitles(db: Database): Promise<Map<number, string>> {
-  const facts = await listLatestArticleFacts(db)
+function canonicalArticleTitles(facts: ArticleVersionFacts[]): Map<number, string> {
   const map = new Map<number, string>()
   for (const fact of facts) {
     map.set(
@@ -171,11 +171,8 @@ async function canonicalArticleTitles(db: Database): Promise<Map<number, string>
   return map
 }
 
-/** Map schedule rows to titled entries; titles come from canonical article facts. */
-async function listSchedulesByStatus(
-  db: Database,
-  statuses: string[],
-): Promise<{ row: ScheduleRow; title: string }[]> {
+/** Schedule rows in the given statuses, newest first. */
+async function listScheduleRows(db: Database, statuses: string[]): Promise<ScheduleRow[]> {
   if (statuses.length === 0) return []
   const placeholders = statuses.map(() => '?').join(', ')
   const { results } = await db
@@ -188,11 +185,12 @@ async function listSchedulesByStatus(
     )
     .bind(...statuses)
     .all<ScheduleRow>()
-  const titles = await canonicalArticleTitles(db)
-  return (results ?? []).map((r) => ({
-    row: r,
-    title: titles.get(r.article_id) ?? '',
-  }))
+  return results ?? []
+}
+
+/** Map schedule rows to titled entries; titles come from canonical article facts. */
+function withTitles(rows: ScheduleRow[], titles: Map<number, string>): { row: ScheduleRow; title: string }[] {
+  return rows.map((r) => ({ row: r, title: titles.get(r.article_id) ?? '' }))
 }
 
 /* ------------------------------------------------------------------ */
@@ -212,8 +210,19 @@ export async function buildTodayWorkbench(
     return { projectionEnabled: false, generatedAt: now, groups, _facts: { articles: 0, schedules: 0 } }
   }
 
+  // Independent reads run in parallel; the latest-version snapshot scan is the
+  // expensive one, so it is read once and shared by drafts and schedule titles.
+  const [facts, formalIds, pendingRows, claimedRows, todoRows] = await Promise.all([
+    listLatestArticleFacts(db),
+    listFormalArticleIds(db),
+    listScheduleRows(db, ['pending']),
+    listScheduleRows(db, ['claimed']),
+    listScheduleRows(db, ['stale', 'paused']),
+  ])
+  const titles = canonicalArticleTitles(facts)
+
   // author · drafts
-  const drafts = await listAuthorDrafts(db)
+  const drafts = selectAuthorDrafts(facts, formalIds)
   groups.push({
     group: 'drafts',
     responsible: 'author',
@@ -231,7 +240,7 @@ export async function buildTodayWorkbench(
   })
 
   // author · schedules (pending)
-  const pending = await listSchedulesByStatus(db, ['pending'])
+  const pending = withTitles(pendingRows, titles)
   groups.push({
     group: 'schedules',
     responsible: 'author',
@@ -253,7 +262,7 @@ export async function buildTodayWorkbench(
   })
 
   // system · in-progress (claimed)
-  const claimed = await listSchedulesByStatus(db, ['claimed'])
+  const claimed = withTitles(claimedRows, titles)
   groups.push({
     group: 'system-in-progress',
     responsible: 'system',
@@ -271,7 +280,7 @@ export async function buildTodayWorkbench(
   })
 
   // author · todos (stale / paused)
-  const todos = await listSchedulesByStatus(db, ['stale', 'paused'])
+  const todos = withTitles(todoRows, titles)
   groups.push({
     group: 'author-todos',
     responsible: 'author',

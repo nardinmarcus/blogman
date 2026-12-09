@@ -63,6 +63,16 @@ export const THEME_DEFINITIONS = [
     fontResources: [THEME_FONT_RESOURCES.jetBrainsMono, THEME_FONT_RESOURCES.notoSerifSc],
   },
   {
+    id: 'ink',
+    label: '墨与朱砂',
+    description: '纯白纸面、墨黑宋体与朱砂一色强调，和后台同一套设计',
+    home: 'ink',
+    header: 'ink',
+    colorScheme: 'light',
+    scope: 'public',
+    fontResources: [THEME_FONT_RESOURCES.jetBrainsMono, THEME_FONT_RESOURCES.notoSerifSc],
+  },
+  {
     id: 'terminal',
     label: 'AI 终端',
     description: '偏技术感的深色终端界面',

@@ -150,6 +150,51 @@
   --status-on: #ffffff;
 }
 
+/* 墨与朱砂：纯白纸面、墨黑文字、朱砂一色强调；与后台工作台同源，固定浅色。 */
+[data-theme="ink"] {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #17171a;
+  --editor-app-bg: #ffffff;
+  --editor-panel: #f5f5f3;
+  --editor-soft: #f2f2f0;
+  --editor-line: #e2e2e2;
+  --editor-ink: #17171a;
+  --editor-muted: #4a4a50;
+  --editor-accent: #b8432f;
+  --editor-accent-strong: #9e3826;
+  --editor-accent-ink: #ffffff;
+  --editor-secondary-accent: #c8644f;
+  --editor-link: #b8432f;
+  --editor-code-bg: #f5f5f3;
+  --editor-code-border: #e2e2e2;
+  --editor-quote-bg: #f5f5f3;
+  --editor-selection: #f3d9d3;
+  --stone-gray: #6b6b70;
+  --border-warm: #e2e2e2;
+  --coral: #c8644f;
+  --article-heading: #17171a;
+  --article-body: #2a2a2e;
+  --article-quote: #4a4a50;
+  --article-quote-border: #d4d4d4;
+  --article-quote-nested-border: #b4b4b4;
+  --article-quote-nested-bg: rgba(0, 0, 0, 0.02);
+  --logo-font: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --category-ai-tools: #b8432f;
+  --category-ai-tutorials: #b8432f;
+  --category-product: #b8432f;
+  --category-startup: #b8432f;
+  --category-brain-gym: #b8432f;
+  --category-tech: #b8432f;
+  --category-life: #b8432f;
+  --category-default: #b8432f;
+  --status-success: #057447;
+  --status-warning: #955506;
+  --status-danger: #c51d3a;
+  --status-info: #026aa0;
+  --status-on: #ffffff;
+}
+
 @media (prefers-color-scheme: dark) {
   [data-theme="default"],
   [data-theme="refined"] {
@@ -1373,6 +1418,29 @@ html:has(dialog[data-app-dialog][open]) {
 [data-theme="editorial"] .article-page-main,
 [data-theme="terminal"] .article-page-main {
   max-width: min(100%, 92rem);
+}
+
+/* 墨与朱砂：页头与首页同宽 1200px，内容页回到 860px 阅读宽度 */
+[data-theme="ink"] .site-header-inner {
+  max-width: 1200px;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+[data-theme="ink"] .site-header > .site-header-inner > div {
+  height: 72px;
+}
+
+[data-theme="ink"] .page-main {
+  max-width: 860px;
+}
+
+[data-theme="ink"] .article-page-main {
+  max-width: min(100%, 92rem);
+}
+
+[data-theme="ink"] ::selection {
+  background: var(--editor-selection);
 }
 
 /* 精致极简主页：列表首尾不画分隔线，页脚不加上边线 */

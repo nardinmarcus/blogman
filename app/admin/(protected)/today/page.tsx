@@ -57,8 +57,10 @@ export default async function TodayWorkbenchPage({
 
   if (env?.DB) {
     try {
-      workbench = await buildTodayWorkbench(env.DB)
-      notifications = await listNotifications(env.DB)
+      ;[workbench, notifications] = await Promise.all([
+        buildTodayWorkbench(env.DB),
+        listNotifications(env.DB),
+      ])
     } catch (error) {
       rethrowIfDatabaseMigrationRequired(error)
       console.error('workbench fetch error:', error)

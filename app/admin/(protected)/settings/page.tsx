@@ -17,11 +17,12 @@ export default async function SettingsPage() {
   try {
     const env = await getAppCloudflareEnv()
     runtimeCapabilities = detectRuntimeCapabilities(env)
-    if (env?.DB) {
-      navLinks = (await getSetting(env.DB, 'nav_links')) || ''
-      customJs = (await getSetting(env.DB, 'custom_js')) || ''
-      bodyFont = (await getSetting(env.DB, 'body_font')) || ''
-      defaultTheme = (await getSetting(env.DB, 'default_theme')) || ''
+    const db = env?.DB
+    if (db) {
+      const values = await Promise.all(
+        ['nav_links', 'custom_js', 'body_font', 'default_theme'].map((key) => getSetting(db, key)),
+      )
+      ;[navLinks, customJs, bodyFont, defaultTheme] = values.map((value) => value || '')
     }
   } catch (error) {
     rethrowIfDatabaseMigrationRequired(error)

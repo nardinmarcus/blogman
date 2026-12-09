@@ -32,11 +32,16 @@ const HomeVariantC = dynamic<HomeProps>(() =>
   import('@/components/themes/HomeVariantC').then((module) => module.HomeVariantC)
 )
 
+const HomeInk = dynamic<HomeProps>(() =>
+  import('@/components/themes/HomeInk').then((module) => module.HomeInk)
+)
+
 const HOME_COMPONENTS: Record<ThemeDefinition['home'], ComponentType<HomeProps>> = {
   default: HomeDefault,
   refined: HomeVariantA,
   editorial: HomeVariantB,
   terminal: HomeVariantC,
+  ink: HomeInk,
 }
 
 export function HomeClient(props: HomeProps) {

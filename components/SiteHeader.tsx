@@ -150,6 +150,23 @@ export function SiteHeader({
       )
     }
 
+    if (headerStyle === 'ink') {
+      return (
+        <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 text-[var(--editor-ink)] hover:text-[var(--editor-ink)]">
+          <span
+            aria-hidden="true"
+            className="grid size-8 place-items-center rounded-[6px] bg-[var(--editor-accent)] text-[18px] font-bold text-[var(--editor-accent-ink)]"
+            style={{ fontFamily: 'var(--logo-font)' }}
+          >
+            木
+          </span>
+          <span className="text-[22px] font-bold tracking-wide" style={{ fontFamily: 'var(--logo-font)' }}>
+            Namoo
+          </span>
+        </Link>
+      )
+    }
+
     if (headerStyle === 'editorial') {
       const { vol, month, year } = getIssueInfo()
       return (
