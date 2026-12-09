@@ -57,8 +57,6 @@ vi.mock('@/lib/server/route-helpers', () => ({
 
 vi.mock('@/lib/background-jobs', () => ({
   enqueueBackgroundJob: mocks.enqueueBackgroundJob,
-  aiProcessPostOperationId: (postRef: number, version: number) =>
-    `ai:process-post:${postRef}:v${version}`,
 }))
 
 vi.mock('@/lib/db', () => ({

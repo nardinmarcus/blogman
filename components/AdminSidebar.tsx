@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { CalendarDays, ExternalLink, FileText, Folder, LogOut, PenLine, SlidersHorizontal } from 'lucide-react'
+import { ExternalLink, FileText, Folder, LogOut, PenLine, SlidersHorizontal } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 interface SidebarItem {
@@ -12,7 +12,6 @@ interface SidebarItem {
 }
 
 const ITEMS: SidebarItem[] = [
-  { href: '/admin/today', label: '今天', icon: CalendarDays },
   { href: '/admin/posts', label: '文章', icon: FileText },
   { href: '/admin/categories', label: '分类', icon: Folder },
   { href: '/admin/settings', label: '设置', icon: SlidersHorizontal },

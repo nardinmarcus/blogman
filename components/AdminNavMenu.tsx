@@ -10,7 +10,7 @@ import { Menu as MenuIcon, Settings, ExternalLink, LayoutGrid, LogOut } from 'lu
  *
  * Mobile-only (`md:hidden`) overflow menu that moves 设置 / 查看博客 / 退出 out
  * of the cramped inline header into a single tap target, keeping the primary
- * 今天/文章/新建 actions on the bottom bar. Desktop keeps its inline nav.
+ * 文章/新建 actions on the bottom bar. Desktop keeps its inline nav.
  * Purely navigational (logout is the only action and it just clears the session
  * and returns to login).
  */

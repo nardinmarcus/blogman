@@ -13,7 +13,7 @@
  *   - 版本变化: a version bump during confirmation aborts and returns conflict
  *     (no partial publish),
  *   - 修订上线: a formal article's active revision promotes through #34,
- *   - 回执事实: the combined receipt distinguishes 博客 / 排期 progress.
+ *   - 回执事实: the receipt reports the 博客 state from D1.
  */
 
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -255,38 +255,14 @@ describe('mobile-publish — revision promote (#34 kernel)', { timeout: 600_000 
   })
 })
 
-describe('mobile-publish — receipt fact surfaces (博客 / 排期)', { timeout: 600_000 }, () => {
-  it('distinguishes schedule progress after a publish', async () => {
-    const { articleId, slug } = await createDraftArticle(fresh('m-s1'), '排期回执', '# 正文')
-    await confirm(articleId, 1, 'first')
-
-    // An independent schedule fact for the published version.
-    await createDatabase()
-      .prepare(
-        `INSERT INTO publish_schedules
-           (schedule_id, article_id, version, scheduled_at, timezone, status, created_at, updated_at)
-         VALUES (?, ?, 1, ?, 'Asia/Shanghai', 'pending', ?, ?)`,
-      )
-      .bind(`sched-${slug}`, articleId, T0 + 100, T0, T0)
-      .run()
-
-    const surfaces = await readReceiptSurfaces(createDatabase(), articleId)
-    expect(surfaces.map((s) => s.key)).toEqual(['blog', 'schedule'])
-    const blog = surfaces.find((s) => s.key === 'blog')!
-    const schedule = surfaces.find((s) => s.key === 'schedule')!
-    expect(blog.present).toBe(true)
-    expect(blog.state).toBe('已上线')
-    expect(schedule.present).toBe(true)
-    expect(schedule.state).toBe('已排期')
-  })
-
-  it('reports an absent schedule as not present (never fabricated)', async () => {
+describe('mobile-publish — receipt fact surface (博客)', { timeout: 600_000 }, () => {
+  it('reports the blog surface as live after a publish', async () => {
     const { articleId } = await createDraftArticle(fresh('m-s2'))
     await confirm(articleId, 1, 'first')
     const surfaces = await readReceiptSurfaces(createDatabase(), articleId)
-    expect(surfaces[0].present).toBe(true) // blog always present after success
-    expect(surfaces[1].present).toBe(false) // schedule absent
-    expect(surfaces[1].state).toBe('未排期')
-    expect(surfaces).toHaveLength(2)
+    expect(surfaces).toHaveLength(1)
+    expect(surfaces[0].key).toBe('blog')
+    expect(surfaces[0].present).toBe(true)
+    expect(surfaces[0].state).toBe('已上线')
   })
 })

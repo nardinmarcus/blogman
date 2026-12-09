@@ -33,6 +33,7 @@ import {
   SlashMenu,
 } from '@/lib/editor-extensions'
 import { generatePassword } from '@/lib/password'
+import { publishNow } from '@/lib/publish-now'
 import { InputModal } from '@/components/InputModal'
 import { SaveConflictDialog } from '@/components/SaveConflictDialog'
 import { CategorySelector } from '@/components/CategorySelector'
@@ -790,20 +791,23 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
 
     setSaving(true); setSaveState('saving'); setFeedback(null)
 
-    // Saving never puts an article live: the first publish and every pending
-    // revision go through the shared confirm page (Publication Intent, lib/publication-intent.ts).
-    const openPublishConfirm = (articleId?: number) => {
-      if (status === 'draft' || !articleId) return false
-      setFeedback({ type: 'success', message: '已保存，正在进入发布确认…' })
-      router.push(`/admin/publish/${articleId}`)
-      return true
-    }
+    // Saving never puts an article live by itself: a non-draft save is followed
+    // by one publish call (first publish or pending revision) against the exact
+    // version just saved (Publication Intent, lib/publication-intent.ts).
+    const shouldPublish = (articleId?: number): articleId is number => status !== 'draft' && Boolean(articleId)
 
     try {
       if (isEdit) {
         const res = await coordinator.saveAndPublish(target)
-        if (res.ok && openPublishConfirm(res.articleId)) {
-          // navigating to the confirm page
+        if (res.ok && shouldPublish(res.articleId)) {
+          if (editSlug) syncPersistedSlug(editSlug, editSlug, true)
+          const published = await publishNow(res.articleId)
+          if (published.ok) {
+            setFeedback({ type: 'success', message: '已发布。', slug: editSlug ?? undefined })
+            router.refresh()
+          } else {
+            setFeedback({ type: 'error', message: `已保存，但发布失败：${published.message}` })
+          }
         } else if (res.ok) {
           if (editSlug) syncPersistedSlug(editSlug, editSlug, true)
           if (!description && content) setDescription(buildAutoDescription(content) || '')
@@ -817,8 +821,19 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
         }
       } else {
         const res = await coordinator.createNew(target)
-        if (res.ok && openPublishConfirm(res.articleId)) {
-          // navigating to the confirm page; keep the editor contents until it unmounts
+        if (res.ok && shouldPublish(res.articleId)) {
+          const published = await publishNow(res.articleId)
+          if (published.ok) {
+            setFeedback({ type: 'success', message: '已发布', slug: res.slug })
+            setTitle('')
+            latestTitleRef.current = ''
+            editor.commands.clearContent()
+            coordinator.resetForNewPost(freshCreationId())
+          } else {
+            // Keep the saved draft open so the author can fix it and retry.
+            toast.error(`已保存为草稿，但发布失败：${published.message}`)
+            if (res.slug) router.replace(`/editor?edit=${encodeURIComponent(res.slug)}`)
+          }
         } else if (res.ok) {
           const msgs = { public: '已发布', draft: '草稿已保存', encrypted: '已发布（加密）', unlisted: '已发布（链接访问）' }
           setFeedback({ type: 'success', message: `${msgs[status]}`, slug: res.slug })
@@ -968,20 +983,20 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
       <header className="sticky top-0 z-40 h-14 border-b border-[var(--editor-line)] bg-[color-mix(in_srgb,var(--background)_90%,transparent)] backdrop-blur-lg">
         <div className="flex h-full items-center gap-2 px-4">
           {/* Left: Back */}
-          {/* B8-01 — short tasks (new/edit) return explicitly to 今天. */}
+          {/* B8-01 — short tasks (new/edit) return explicitly to the post list. */}
           <Link
-            href="/admin/today"
+            href="/admin/posts"
             className="flex items-center gap-1 shrink-0 text-sm text-[var(--editor-muted)] hover:text-[var(--editor-ink)] transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">今天工作台</span>
+            <span className="hidden sm:inline">文章</span>
           </Link>
 
           <div className="mx-1 h-4 w-px bg-[var(--editor-line)]" />
 
           {/* Center: Save status + Word count */}
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className={`flex items-center gap-1.5 text-sm min-w-[140px] ${saveStatusColor}`}>
+            <div className={`flex min-w-0 items-center gap-1.5 text-sm sm:min-w-[140px] ${saveStatusColor}`}>
               <span className={`inline-block h-2 w-2 rounded-full shrink-0 ${
                 saveState === 'saved' ? 'bg-success' :
                 saveState === 'conflict' ? 'bg-warning' :
@@ -1014,11 +1029,11 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
           )}
 
           {/* Right: Actions */}
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={handleCopyWechat}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] hover:text-[var(--editor-accent)] transition"
+              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] hover:text-[var(--editor-accent)] transition"
               title="复制公众号格式"
             >
               <Copy className="h-4 w-4" />
@@ -1027,7 +1042,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
             <button
               type="button"
               onClick={handleOpenWechatPublish}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] hover:text-[var(--editor-accent)] transition"
+              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] hover:text-[var(--editor-accent)] transition"
               title="发布到公众号"
             >
               <Send className="h-4 w-4" />
@@ -1036,7 +1051,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
             <button
               type="button"
               onClick={handleDownloadPdf}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] hover:text-[var(--editor-accent)] transition"
+              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] hover:text-[var(--editor-accent)] transition"
               title="下载 PDF"
             >
               <FileDown className="h-4 w-4" />
@@ -1045,7 +1060,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
             <button
               type="button"
               onClick={(e) => openDocumentAIModal(e.currentTarget)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] hover:text-[var(--editor-accent)] transition"
+              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] hover:text-[var(--editor-accent)] transition"
               title="Ask AI（基于标题和正文）"
             >
               <WandSparkles className="h-4 w-4" />
@@ -1054,7 +1069,7 @@ export function NovelEditor({ initialData, skipDraftRestore = false }: NovelEdit
             <button
               type="button"
               onClick={openDocumentImageModal}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] hover:text-[var(--editor-accent)] transition"
+              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] hover:text-[var(--editor-accent)] transition"
               title="生成图片"
             >
               <ImageIcon className="h-4 w-4" />

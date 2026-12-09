@@ -2,8 +2,7 @@
  * #234 Phase A — canonical live authoring state.
  *
  * The legacy `posts` row was the "current state" read by peripheral kernels
- * (deep-link, publish-suggestions,
- * background-jobs, external write API). With the projection retired (ADR 0008)
+ * (background jobs, external write API). With the projection retired (ADR 0008)
  * the same facts resolve from the LATEST frozen version snapshot. Management
  * / access fields therefore reflect article-level commands immediately
  * (ADR 0007); content-bearing fields mirror the latest saved body.
@@ -72,23 +71,6 @@ export async function findLiveStateByArticleId(
   const row = await db
     .prepare(LATEST_BY_ARTICLE)
     .bind(articleId)
-    .first<SnapshotRow>()
-  return materialise(row)
-}
-
-/** Live state of an article, resolved by its legacy numeric post_ref. */
-export async function findLiveStateByPostRef(
-  db: Database,
-  postRef: number,
-): Promise<CanonicalLiveState | null> {
-  const row = await db
-    .prepare(
-      `SELECT v.snapshot_json FROM articles a
-       JOIN article_versions v ON v.article_id = a.id
-        AND v.version = (SELECT MAX(version) FROM article_versions WHERE article_id = a.id)
-       WHERE a.post_ref = ?`,
-    )
-    .bind(postRef)
     .first<SnapshotRow>()
   return materialise(row)
 }

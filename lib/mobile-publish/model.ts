@@ -19,9 +19,8 @@
  *            the #33 intent/outbox uniqueness; a version/content change is a
  *            fresh auditable operation. Revision promote is idempotent by the
  *            active revision id in the #34 kernel.
- *   - 回执:  a receipt distinguishes 博客 (public page) / 排期 (schedule)
- *            progress — each surface is an independent read, never a client
- *            guess.
+ *   - 回执:  the receipt reports the 博客 (public page) state from a fresh
+ *            D1 read, never a client guess.
  */
 
 /** Which publish kernel the mobile full page will drive for an article. */
@@ -101,13 +100,6 @@ export const CONFIRM_BLOCKER_LABELS: Record<keyof MobileConfirmationBlockers, st
   content: '标题或正文仍为空，无法公开。',
 }
 
-/** What a passing check says; the failure copy above reads wrong next to a tick. */
-export const CONFIRM_CHECK_PASS_LABELS: Record<keyof MobileConfirmationBlockers, string> = {
-  saved: '确认的是最新保存的版本',
-  lifecycle: '文章未删除或停用',
-  content: '标题和正文都已填写',
-}
-
 /**
  * Compute the confirmation blockers the mobile full page must satisfy before
  * the single result-type button is enabled. `saved` fails the moment the
@@ -174,16 +166,15 @@ export function formatPublishTime(epochSec: number): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* receipt shaping — 区分博客 / 排期                                   */
+/* receipt shaping                                   */
 /* ------------------------------------------------------------------ */
 
 /** One progress surface of the publish receipt. */
 export interface ReceiptSurface {
-  key: 'blog' | 'schedule'
+  key: 'blog'
   label: string
-  /** Human progress state (已上线 / 已排期 / 未生成 …). */
+  /** Human progress state (已上线 / 未上线 …). */
   state: string
-  /** false = not applicable / absent (e.g. no schedule). */
   present: boolean
   url?: string
 }
@@ -191,23 +182,9 @@ export interface ReceiptSurface {
 /** Raw per-surface facts read from D1 after a successful publish. */
 export interface ReceiptSurfacesInput {
   blog: { present: boolean; url?: string; verified?: boolean }
-  schedule: { present: boolean; status: string | null }
 }
 
-const SCHEDULE_STATUS_LABELS: Record<string, string> = {
-  pending: '已排期',
-  paused: '已暂停',
-  stale: '需处理',
-  claimed: '处理中',
-  fired: '已发布',
-  cancelled: '已取消',
-}
-
-/**
- * Shape the independent receipt surfaces from the post-publish D1 facts.
- * 博客 always present after success; 排期 is independent and reported
- * as `present:false` when no fact exists (never fabricated).
- */
+/** Shape the receipt surface from the post-publish D1 facts. */
 export function shapeReceiptSurfaces(input: ReceiptSurfacesInput): ReceiptSurface[] {
   const blogState = input.blog.present
     ? (input.blog.verified === false ? '已上线（待确证）' : '已上线')
@@ -219,11 +196,5 @@ export function shapeReceiptSurfaces(input: ReceiptSurfacesInput): ReceiptSurfac
     present: true,
     url: input.blog.url,
   }
-  const schedule: ReceiptSurface = {
-    key: 'schedule',
-    label: '排期',
-    state: input.schedule.status ? (SCHEDULE_STATUS_LABELS[input.schedule.status] ?? input.schedule.status) : '未排期',
-    present: input.schedule.present,
-  }
-  return [blog, schedule]
+  return [blog]
 }

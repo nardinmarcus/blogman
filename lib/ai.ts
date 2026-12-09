@@ -14,18 +14,11 @@ import {
   getWorkersAiAssistantPayload,
   shouldRetryAssistantPayload,
 } from '@/lib/ai-post-generator/parsers'
-import { buildAutoDescription } from '@/lib/post-utils'
 import { rethrowIfDatabaseMigrationRequired } from '@/lib/database-errors'
 
 const DEFAULT_EXTERNAL_BASE_URL = 'https://api.siliconflow.cn/v1'
 const DEFAULT_EXTERNAL_MODEL = 'Qwen/Qwen2.5-7B-Instruct'
 const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct'
-
-export interface AIProcessResult {
-  category: string
-  description: string
-  tags: string[]
-}
 
 /** Cloudflare Workers env bindings（secrets 不走 process.env） */
 export interface AIEnv {
@@ -183,29 +176,6 @@ function createTextStream(output: string): ReadableStream<Uint8Array> {
       controller.close()
     },
   })
-}
-
-async function runWorkersAiText(
-  config: Extract<ResolvedConfig, { strategy: 'workers-ai' }>,
-  messages: Array<{ role: 'system' | 'user'; content: string }>,
-): Promise<string> {
-  const result = await config.binding.run(config.model, {
-    messages,
-    max_tokens: config.maxTokens,
-    temperature: config.temperature,
-  })
-
-  return extractWorkersAiText(result)
-}
-
-function parseJsonObject(text: string): Record<string, unknown> | null {
-  if (!text.trim()) return null
-  try {
-    const parsed = JSON.parse(text)
-    return parsed && typeof parsed === 'object' ? parsed as Record<string, unknown> : null
-  } catch {
-    return null
-  }
 }
 
 /** 优先读数据库后台配置，环境变量降级 */
@@ -416,93 +386,4 @@ export async function transformEditorSelectionStream(
   }
 
   return createTextStream('')
-}
-
-export async function processPost(
-  title: string,
-  content: string,
-  env?: AIEnv,
-  retries = 2,
-  db?: D1Database,
-): Promise<AIProcessResult | null> {
-  let lastError: Error | null = null
-  const resolved = db ? await resolveConfig(env, db) : resolveEnv(env)
-
-  if (resolved.strategy === 'disabled') {
-    return null
-  }
-
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try {
-      const messages: Array<{ role: 'system' | 'user'; content: string }> = [
-        {
-          role: 'system',
-          content: `分析文章，返回 JSON 格式：
-{
-  "category": "从【技术、生活、读书、思考、旅行】中选择最合适的",
-  "description": "生成 120-160 字符的 SEO 描述",
-  "tags": ["提取 3-5 个关键标签"]
-}`,
-        },
-        {
-          role: 'user',
-          content: `标题：${title}\n\n内容：${content.slice(0, 2000)}`,
-        },
-      ]
-
-      let resultText = ''
-
-      if (resolved.strategy === 'workers-ai') {
-        resultText = await runWorkersAiText(
-          {
-            ...resolved,
-            temperature: 0.5,
-            maxTokens: Math.min(resolved.maxTokens, 2000),
-          },
-          messages,
-        )
-      } else {
-        const client = getClientFromConfig(resolved)
-        const response = await client.chat.completions.create(
-          isWorkersAiBaseUrl(resolved.baseURL)
-            ? {
-                model: resolved.model,
-                messages,
-                temperature: 0.5,
-                max_tokens: Math.min(resolved.maxTokens, 2000),
-              }
-            : {
-                model: resolved.model,
-                messages,
-                temperature: 0.5,
-                max_tokens: Math.min(resolved.maxTokens, 2000),
-                response_format: { type: 'json_object' },
-              },
-        )
-
-        resultText = getExternalAssistantPayload(response).content || ''
-      }
-
-      const result = parseJsonObject(resultText) || {}
-
-      return {
-        category: typeof result.category === 'string' && result.category.trim() ? result.category : '技术',
-        description:
-          typeof result.description === 'string' && result.description.trim()
-            ? result.description
-            : buildAutoDescription(content),
-        tags: Array.isArray(result.tags) ? result.tags.map((item) => String(item)).filter(Boolean) : [],
-      }
-    } catch (error) {
-      lastError = error instanceof Error ? error : new Error(String(error))
-      console.error(`AI processing error (attempt ${attempt + 1}/${retries + 1}):`, lastError)
-
-      if (attempt < retries) {
-        await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)))
-      }
-    }
-  }
-
-  console.error('AI processing failed after all retries:', lastError)
-  return null
 }
