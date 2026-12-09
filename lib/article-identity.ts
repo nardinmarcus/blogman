@@ -82,11 +82,6 @@ export interface ArticleIdentitySnapshot {
 
 const markdownTurndown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced' })
 
-/** Stable operation key so a re-run of the backfill is idempotent. */
-export function operationIdFor(postRef: number): string {
-  return `backfill:post:${postRef}:v1`
-}
-
 function sha256Hex(data: string): string {
   return createHash('sha256').update(data, 'utf8').digest('hex')
 }

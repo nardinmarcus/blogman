@@ -1,4 +1,4 @@
-export { getDB, type Database } from '@/lib/repositories/schema'
+export { type Database } from '@/lib/repositories/schema'
 export {
   isPubliclyAccessiblePost,
   isSearchIndexablePost,
@@ -11,7 +11,6 @@ export {
   type SettingRow,
   type StatsRow,
 } from '@/lib/repositories/types'
-export { mapPostWithTags, normalizePostStatus, parsePostTags } from '@/lib/repositories/post-mappers'
 export { getPostBySlug, getPosts } from '@/lib/repositories/posts'
 export { searchPosts } from '@/lib/repositories/search'
 export {

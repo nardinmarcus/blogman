@@ -28,7 +28,6 @@ beforeAll(async () => {
   state = mkdtempSync(join(tmpdir(), 'blogman-fix-publish-facts-'))
   cleanup.push(state)
   await bootstrapState(state)
-  const db = createDatabase()
 }, 300_000)
 
 afterAll(async () => {

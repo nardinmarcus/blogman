@@ -50,7 +50,6 @@ import type {
 import { blockersAllPass, failingBlockers } from './types'
 
 export const FIRST_PUBLISH_DEFAULT_SITE_URL = 'https://blog.namooca.com'
-export const FIRST_PUBLISH_DRAFT_LIFECYCLE = 'draft' as const
 export const FIRST_PUBLISH_PUBLISHED_LIFECYCLE = 'published' as const
 
 function unixNow(): number {

@@ -30,7 +30,7 @@ import {
 import { migrationRequiredResponse } from '@/lib/database-errors'
 import { enqueueBackgroundJob } from '@/lib/background-jobs'
 import { autoPostSlug, normalizePostSlug } from '@/lib/post-utils'
-import { getByPostRef, latestAppliedFacts, latestVersionAuthority, listVersions } from '@/lib/repositories/articles'
+import { latestAppliedFacts, latestVersionAuthority } from '@/lib/repositories/articles'
 import { resolveArticleIdBySlug } from '@/lib/server/resolve-article'
 import { getSiteUrl } from '@/lib/site-config'
 import type { ArticleIdentitySnapshot } from '@/lib/article-identity'

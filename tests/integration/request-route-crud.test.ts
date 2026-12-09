@@ -48,7 +48,6 @@ import { GET as getGenerators, PUT as updateGenerator } from '@/app/api/admin/ai
 import {
   DELETE as deleteAdminPost,
   GET as getAdminPost,
-  PUT as updateAdminPost,
 } from '@/app/api/admin/posts/[slug]/route'
 import {
   DELETE as deleteCategory,

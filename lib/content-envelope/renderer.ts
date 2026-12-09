@@ -21,13 +21,6 @@ function escapeAttr(value: unknown): string {
   return escapeHtml(String(value ?? ''))
 }
 
-function attrString(attrs: Record<string, unknown> | undefined): string {
-  if (!attrs) return ''
-  return Object.keys(attrs)
-    .map((key) => ` ${key}="${escapeAttr(attrs[key])}"`)
-    .join('')
-}
-
 /** Render mark-wrapped text content (used within inline nodes). */
 function renderTextWithMarks(text: string, marks: TiptapMark[] | undefined): string {
   let out = escapeHtml(text)

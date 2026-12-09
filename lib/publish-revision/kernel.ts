@@ -1096,11 +1096,6 @@ export async function readRevisionState(db: Database, articleId: number): Promis
   return { articleId, formal: formalAnchor, active, promotions: promotions ?? [], latestRestorePoint, restorePoints: restorePoints ?? [] }
 }
 
-/** @internal — reuse the first-publish snapshot hashing for the record builder. */
-export function buildPromotedVersionRecord(row: PostAuthorityRow): ReturnType<typeof buildInitialSnapshot> {
-  return buildInitialSnapshot(row)
-}
-
 /** Coerce a kernel save snapshot into the revision snapshot shape. */
 export function revisionSnapshotFromSave(snapshot: ArticleCommandSnapshot): RevisionSnapshotInput {
   return {
@@ -1311,25 +1306,6 @@ export async function compareRevision(db: Database, input: CompareRevisionInput)
     liveContentSha256: snapshotContentHash(liveSnapshot),
     targetContentSha256: snapshotContentHash(targetSnapshot),
   }
-}
-
-/**
- * Materialise the given restore point as the target snapshot for subsequent
- * diffing (read-only parse of a previously saved full editable snapshot).
- */
-export async function readRestorePointSnapshot(
-  _db: Database,
-  restorePointId: string,
-): Promise<RevisionSnapshotInput | null> {
-  const row = await _db
-    .prepare(
-      `SELECT id, restore_point_id, article_id, formal_version, promoted_version,
-              snapshot_json, content_sha256, reason, created_at
-       FROM publish_restore_points WHERE restore_point_id = ?`,
-    )
-    .bind(restorePointId)
-    .first<RestorePointRow>()
-  return row ? snapshotFromRestorePoint(row.snapshot_json) : null
 }
 
 /**

@@ -419,8 +419,6 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
   ]
 }
 
-export const editorExtensions = createEditorExtensions()
-
 export function buildEditorProps(
   onImageUpload?: (file: File) => Promise<string>,
   onNonImageFile?: (file: File) => void,
@@ -1003,34 +1001,6 @@ export function FormattingBubble() {
         </div>
       )}
     </EditorBubble>
-  )
-}
-
-export type DraftSaveStatus = 'idle' | 'saving' | 'saved'
-
-export function EditorFooter({ saveStatus }: { saveStatus: DraftSaveStatus }) {
-  const { editor } = useEditor()
-  if (!editor) return null
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const storage = editor.storage as any
-  const chars: number = storage.characterCount?.characters?.() ?? 0
-
-  return (
-    <div className="pointer-events-none absolute right-4 top-3 flex items-center gap-2 z-10">
-      <span className="rounded-full bg-[var(--editor-soft)] px-2.5 py-1 text-[11px] tabular-nums text-[var(--editor-muted)]">
-        {chars.toLocaleString()} 字
-      </span>
-      <span className={`rounded-full px-2.5 py-1 text-[11px] transition-opacity duration-300 ${
-        saveStatus === 'idle' ? 'opacity-0' : 'opacity-100'
-      } ${
-        saveStatus === 'saving'
-          ? 'bg-[var(--editor-soft)] text-[var(--editor-muted)]'
-          : 'bg-success/10 text-success'
-      }`}>
-        {saveStatus === 'saving' ? '正在保存…' : '已保存'}
-      </span>
-    </div>
   )
 }
 
