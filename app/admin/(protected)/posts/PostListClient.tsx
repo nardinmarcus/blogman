@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Dropdown } from '@/components/Dropdown'
-import { PostRow } from './PostRow'
+import { PostRow, POST_ROW_GRID } from './PostRow'
 import { useArticleCommand } from '@/lib/article-command-client'
 import type { AdminListPost } from './page'
 import { Button } from '@/components/ui/Button'
@@ -67,10 +67,10 @@ export function PostListClient({
   }
 
   return (
-    <div className="overflow-visible rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)]">
+    <div className="overflow-visible">
       {/* 批量分类操作条 */}
       {selected.size > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-t-xl border-b border-[var(--editor-line)] bg-[var(--editor-soft)] px-5 py-3">
+        <div className="my-2 flex flex-wrap items-center gap-3 rounded bg-[var(--editor-soft)] px-4 py-2.5">
           <span className="text-sm font-medium text-[var(--editor-ink)]">已选 {selected.size} 篇</span>
           <div className="min-w-[160px]">
             <Dropdown
@@ -93,25 +93,25 @@ export function PostListClient({
       )}
 
       {/* 表头 */}
-      <div className="hidden rounded-t-xl border-b border-[var(--editor-line)] bg-[var(--editor-soft)] px-5 py-3.5 md:grid md:grid-cols-[32px_50px_1fr_120px_90px_150px] gap-3">
-        <span>
+      <div className={`hidden md:grid ${POST_ROW_GRID} items-end gap-4 border-b border-[var(--editor-line)] pb-2.5 pt-4 font-mono text-[11px] tracking-[0.1em] text-[var(--stone-gray)]`}>
+        <span className="flex items-center">
           <input
             type="checkbox"
             checked={allVisibleSelected}
             onChange={toggleAll}
-            className="accent-[var(--editor-accent)]"
+            className="h-[15px] w-[15px] accent-[var(--editor-ink)]"
             aria-label="全选"
           />
         </span>
-        <span className="text-xs font-semibold text-[var(--editor-muted)] uppercase tracking-wide text-center">状态</span>
-        <span className="text-xs font-semibold text-[var(--editor-muted)] uppercase tracking-wide">标题</span>
-        <span className="text-xs font-semibold text-[var(--editor-muted)] uppercase tracking-wide">分类</span>
-        <span className="text-xs font-semibold text-[var(--editor-muted)] uppercase tracking-wide text-center">阅读</span>
-        <span className="text-xs font-semibold text-[var(--editor-muted)] uppercase tracking-wide text-right">操作</span>
+        <span>标题</span>
+        <span>状态</span>
+        <span>分类</span>
+        <span className="text-right">更新 · 阅读</span>
+        <span className="sr-only">操作</span>
       </div>
 
       {/* 文章列表 */}
-      <div className="divide-y divide-[var(--editor-line)]">
+      <div className="divide-y divide-[var(--editor-line)] border-b border-[var(--editor-line)]">
         {posts.map((post, index) => (
           <PostRow
             key={post.slug}

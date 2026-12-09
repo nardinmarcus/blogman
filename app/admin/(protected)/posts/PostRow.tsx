@@ -22,6 +22,33 @@ interface PostRowProps {
   onSelectChange?: () => void
 }
 
+/** Desktop column template shared by the list header and each row. */
+export const POST_ROW_GRID = 'grid-cols-[20px_minmax(0,1fr)_76px_132px_84px_132px]'
+
+/** Inline mono flags after a title: 置顶 / 加密 / 仅链接. */
+function PostFlags({ post }: { post: AdminListPost }) {
+  if (post.is_pinned !== 1 && !post.password && post.is_hidden !== 1) return null
+  return (
+    <span className="flex shrink-0 items-center gap-2 font-mono text-[11px]">
+      {post.is_pinned === 1 && (
+        <span className="inline-flex items-center gap-0.5 text-[var(--editor-accent)]">
+          <Pin className="h-3 w-3" aria-hidden="true" />置顶
+        </span>
+      )}
+      {post.password && (
+        <span className="inline-flex items-center gap-0.5 text-[var(--stone-gray)]">
+          <Lock className="h-3 w-3" aria-hidden="true" />加密
+        </span>
+      )}
+      {post.is_hidden === 1 && (
+        <span className="inline-flex items-center gap-0.5 text-[var(--stone-gray)]">
+          <EyeOff className="h-3 w-3" aria-hidden="true" />仅链接
+        </span>
+      )}
+    </span>
+  )
+}
+
 function formatDate(ts: number) {
   const date = new Date(ts * 1000)
   const now = new Date()
@@ -69,16 +96,17 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
 
   const isDeleted = post.status === 'deleted'
   const statusLabel = isDeleted ? '已删除' : post.status === 'published' ? '已发布' : '草稿'
-  const statusChipClass = isDeleted
-    ? 'border-[var(--editor-line)] bg-[var(--editor-soft)] text-[var(--editor-muted)]'
+  const statusInkClass = isDeleted
+    ? 'text-[var(--stone-gray)]'
     : post.status === 'published'
-      ? 'border-success/30 bg-success/10 text-success'
-      : 'border-warning/30 bg-warning/10 text-warning'
+      ? 'text-success'
+      : 'text-warning'
+  const statusDotClass = isDeleted ? 'bg-[var(--stone-gray)]' : post.status === 'published' ? 'bg-success' : 'bg-warning'
   const menuButtonClass =
     'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[var(--editor-ink)] transition-colors hover:bg-[var(--editor-soft)] disabled:cursor-not-allowed disabled:opacity-50'
   const menuVerticalClass = preferMenuUp ? 'bottom-full mb-2' : 'top-full mt-2'
   const desktopMenuClass = `absolute right-0 z-30 w-48 rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-1 shadow-xl ${menuVerticalClass}`
-  const mobileMenuClass = `absolute left-0 z-30 w-48 rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-1 shadow-xl ${menuVerticalClass}`
+  const mobileMenuClass = `absolute right-0 z-30 w-48 rounded-xl border border-[var(--editor-line)] bg-[var(--editor-panel)] p-1 shadow-xl ${menuVerticalClass}`
 
   const handleMoreAction = (action: () => void) => {
     setShowMoreMenu(false)
@@ -189,7 +217,7 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
   return (
     <>
       {/* 桌面端 */}
-      <div className="hidden md:grid grid-cols-[32px_50px_1fr_120px_90px_150px] gap-3 px-5 py-3 hover:bg-[var(--editor-panel)] transition-colors items-center">
+      <div className={`hidden md:grid ${POST_ROW_GRID} items-center gap-4 py-3.5 transition-colors hover:bg-[var(--editor-soft)]/60`}>
         {/* 选择列 */}
         <span className="flex items-center">
           {onSelectChange && (
@@ -197,76 +225,32 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
               type="checkbox"
               checked={selected}
               onChange={() => onSelectChange()}
-              className="accent-[var(--editor-accent)]"
+              className="h-[15px] w-[15px] accent-[var(--editor-ink)]"
               aria-label={`选择 ${post.title}`}
             />
           )}
         </span>
-        {/* 状态列 */}
-        <div className="flex flex-col items-center gap-1.5">
-          {/* 状态圆点 */}
-          <span
-            className={`w-2.5 h-2.5 rounded-full ${
-              post.status === 'published'
-                ? 'bg-success'
-                : post.status === 'deleted'
-                ? 'bg-[var(--stone-gray)]'
-                : 'bg-warning'
-            }`}
-            title={post.status === 'published' ? '已发布' : post.status === 'deleted' ? '已删除' : '草稿'}
-          />
-          {/* 图标行 */}
-          <div className="flex items-center gap-1">
-            {post.is_pinned === 1 && (
-              <Pin className="w-3 h-3 text-[var(--editor-accent)]" />
-            )}
-            {post.password && (
-              <Lock className="w-3 h-3 text-[var(--stone-gray)]" />
-            )}
-            {post.is_hidden === 1 && (
-              <EyeOff className="w-3 h-3 text-[var(--stone-gray)]" />
-            )}
-          </div>
-        </div>
 
         {/* 标题列 */}
         <div className="min-w-0">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
             <Link
               href={`/editor?edit=${post.slug}`}
-              className="block min-w-0 truncate font-medium text-[var(--editor-ink)] transition-colors hover:text-[var(--editor-accent)]"
+              className="block min-w-0 truncate text-base font-semibold text-[var(--editor-ink)] transition-colors hover:text-[var(--editor-accent)]"
+              style={{ fontFamily: 'var(--workbench-serif)' }}
             >
               {post.title}
             </Link>
-            <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusChipClass}`}>
-              {statusLabel}
-            </span>
+            <PostFlags post={post} />
           </div>
-          {(post.is_pinned === 1 || post.password || post.is_hidden === 1) && (
-            <div className="mt-1 flex flex-wrap gap-1.5">
-              {post.is_pinned === 1 && (
-                <span className="rounded-full bg-[var(--editor-accent)]/8 px-2 py-0.5 text-[10px] font-medium text-[var(--editor-accent)]">
-                  置顶
-                </span>
-              )}
-              {post.password && (
-                <span className="rounded-full bg-[var(--editor-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--editor-muted)]">
-                  加密
-                </span>
-              )}
-              {post.is_hidden === 1 && (
-                <span className="rounded-full bg-[var(--editor-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--editor-muted)]">
-                  链接访问
-                </span>
-              )}
-            </div>
-          )}
-          {post.description && (
-            <p className="text-xs text-[var(--editor-muted)] line-clamp-1 leading-relaxed mt-0.5">
-              {post.description}
-            </p>
-          )}
+          <div className="truncate font-mono text-xs text-[var(--stone-gray)]">/{post.slug}</div>
         </div>
+
+        {/* 状态列 */}
+        <span className={`inline-flex items-center gap-2 text-[13px] ${statusInkClass}`}>
+          <span aria-hidden="true" className={`h-[7px] w-[7px] rounded-[1px] ${statusDotClass}`} />
+          {statusLabel}
+        </span>
 
         {/* 分类列 */}
         <div className="flex items-center">
@@ -280,14 +264,10 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
           />
         </div>
 
-        {/* 阅读/日期列 */}
-        <div className="flex flex-col items-center justify-center text-xs">
-          <span className="text-[var(--editor-ink)] font-medium tabular-nums">
-            {post.view_count.toLocaleString()}
-          </span>
-          <span className="text-[var(--stone-gray)] text-[11px]">
-            {formatDate(post.published_at)}
-          </span>
+        {/* 日期/阅读列 */}
+        <div className="flex flex-col items-end font-mono text-xs leading-5 text-[var(--stone-gray)]">
+          <span>{formatDate(post.published_at)}</span>
+          <span className="tabular-nums">{post.view_count.toLocaleString()} 阅读</span>
         </div>
 
         {/* 操作列 */}
@@ -410,80 +390,42 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
       </div>
 
       {/* 移动端 */}
-      <div className="md:hidden p-4 hover:bg-[var(--editor-panel)] transition-colors">
-        <div className="flex items-start gap-3 mb-2">
+      <div className="md:hidden py-4">
+        <div className="flex items-start gap-3">
           {onSelectChange && (
-            <span className="flex-shrink-0 pt-0.5">
+            <span className="flex-shrink-0 pt-1">
               <input
                 type="checkbox"
                 checked={selected}
                 onChange={() => onSelectChange()}
-                className="accent-[var(--editor-accent)]"
+                className="h-[15px] w-[15px] accent-[var(--editor-ink)]"
                 aria-label={`选择 ${post.title}`}
               />
             </span>
           )}
-          {/* 状态列 */}
-          <div className="flex flex-col items-center gap-1 flex-shrink-0">
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                post.status === 'published'
-                  ? 'bg-success'
-                  : post.status === 'deleted'
-                  ? 'bg-[var(--stone-gray)]'
-                  : 'bg-warning'
-              }`}
-            />
-            <div className="flex flex-col gap-0.5">
-              {post.is_pinned === 1 && <Pin className="w-3 h-3 text-[var(--editor-accent)]" />}
-              {post.password && <Lock className="w-3 h-3 text-[var(--stone-gray)]" />}
-              {post.is_hidden === 1 && <EyeOff className="w-3 h-3 text-[var(--stone-gray)]" />}
-            </div>
-          </div>
-
-          {/* 标题 */}
           <div className="min-w-0 flex-1">
-            <div className="flex min-w-0 items-center gap-2">
-              <Link
-                href={`/editor?edit=${post.slug}`}
-                className="min-w-0 flex-1 line-clamp-2 font-medium text-[var(--editor-ink)] transition-colors hover:text-[var(--editor-accent)]"
-              >
-                {post.title}
-              </Link>
-              <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusChipClass}`}>
+            <Link
+              href={`/editor?edit=${post.slug}`}
+              className="line-clamp-2 text-base font-semibold text-[var(--editor-ink)] transition-colors hover:text-[var(--editor-accent)]"
+              style={{ fontFamily: 'var(--workbench-serif)' }}
+            >
+              {post.title}
+            </Link>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <span className={`inline-flex items-center gap-1.5 ${statusInkClass}`}>
+                <span aria-hidden="true" className={`h-[7px] w-[7px] rounded-[1px] ${statusDotClass}`} />
                 {statusLabel}
               </span>
+              <PostFlags post={post} />
+              <span className="font-mono text-[var(--stone-gray)]">
+                {formatDate(post.published_at)} · {post.view_count.toLocaleString()} 阅读
+              </span>
             </div>
-            {(post.is_pinned === 1 || post.password || post.is_hidden === 1) && (
-              <div className="mt-1 flex flex-wrap gap-1.5">
-                {post.is_pinned === 1 && (
-                  <span className="rounded-full bg-[var(--editor-accent)]/8 px-2 py-0.5 text-[10px] font-medium text-[var(--editor-accent)]">
-                    置顶
-                  </span>
-                )}
-                {post.password && (
-                  <span className="rounded-full bg-[var(--editor-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--editor-muted)]">
-                    加密
-                  </span>
-                )}
-                {post.is_hidden === 1 && (
-                  <span className="rounded-full bg-[var(--editor-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--editor-muted)]">
-                    链接访问
-                  </span>
-                )}
-              </div>
-            )}
           </div>
         </div>
 
-        {post.description && (
-          <p className="text-xs text-[var(--editor-muted)] line-clamp-2 leading-relaxed mb-3 ml-9">
-            {post.description}
-          </p>
-        )}
-
-        <div className="flex items-center gap-2 text-xs text-[var(--stone-gray)] mb-3 ml-9">
-          <div className="w-24">
+        <div className={`mt-3 flex items-center gap-2 ${onSelectChange ? 'ml-[27px]' : ''}`}>
+          <div className="w-32">
             <Dropdown
               options={categoryOptions}
               value={post.category || ''}
@@ -493,126 +435,121 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
               disabled={loading || isDeleted}
             />
           </div>
-          <span>·</span>
-          <span className="tabular-nums">{post.view_count.toLocaleString()} 次</span>
-          <span>·</span>
-          <span>{formatDate(post.published_at)}</span>
-        </div>
-
-        <div className="flex items-center gap-2 ml-9 flex-wrap">
-          {isDeleted ? (
-            <button
-              type="button"
-              onClick={handleRestore}
-              disabled={loading}
-              className="p-1.5 rounded hover:bg-[var(--editor-soft)] transition-colors disabled:opacity-50"
-              title="恢复"
-            >
-              <Check className="w-4 h-4 text-success" />
-            </button>
-          ) : (
-            <>
+          <div className="ml-auto flex items-center gap-1">
+            {isDeleted ? (
               <button
                 type="button"
-                onClick={handleView}
-                className="p-1.5 rounded hover:bg-[var(--editor-soft)] transition-colors"
-                aria-label="查看文章"
+                onClick={handleRestore}
+                disabled={loading}
+                className="p-1.5 rounded hover:bg-[var(--editor-soft)] transition-colors disabled:opacity-50"
+                title="恢复"
               >
-                <Eye className="w-4 h-4 text-[var(--stone-gray)]" />
+                <Check className="w-4 h-4 text-success" />
               </button>
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className="p-1.5 rounded hover:bg-[var(--editor-soft)] transition-colors"
-                aria-label="复制链接"
-              >
-                <Link2 className="w-4 h-4 text-[var(--stone-gray)]" />
-              </button>
-              <Link
-                href={`/editor?edit=${post.slug}`}
-                className="p-1.5 rounded hover:bg-[var(--editor-soft)] transition-colors"
-                aria-label="编辑"
-              >
-                <Edit className="w-4 h-4 text-[var(--stone-gray)]" />
-              </Link>
-              <div className="relative">
+            ) : (
+              <>
                 <button
                   type="button"
-                  onClick={() => setShowMoreMenu((value) => !value)}
-                  disabled={loading}
-                  aria-expanded={showMoreMenu}
-                  aria-label="更多操作"
-                  className="p-1.5 rounded hover:bg-[var(--editor-soft)] transition-colors disabled:opacity-50"
+                  onClick={handleView}
+                  className="p-1.5 rounded hover:bg-[var(--editor-soft)] transition-colors"
+                  aria-label="查看文章"
                 >
-                  <MoreHorizontal className="w-4 h-4 text-[var(--stone-gray)]" />
+                  <Eye className="w-4 h-4 text-[var(--stone-gray)]" />
                 </button>
-                {showMoreMenu && (
-                  <div className={mobileMenuClass}>
-                    <button
-                      type="button"
-                      onClick={() => handleMoreAction(() => setShowPinModal(true))}
-                      disabled={loading}
-                      className={menuButtonClass}
-                    >
-                      {post.is_pinned === 1 ? (
-                        <PinOff className="w-4 h-4 text-[var(--editor-accent)]" />
-                      ) : (
-                        <Pin className="w-4 h-4 text-[var(--stone-gray)]" />
-                      )}
-                      <span>{post.is_pinned === 1 ? '取消置顶' : '置顶文章'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleMoreAction(() => setShowHiddenModal(true))}
-                      disabled={loading}
-                      className={menuButtonClass}
-                    >
-                      {post.is_hidden === 1 ? (
-                        <EyeOff className="w-4 h-4 text-[var(--stone-gray)]" />
-                      ) : (
-                        <EyeIcon className="w-4 h-4 text-[var(--stone-gray)]" />
-                      )}
-                      <span>{post.is_hidden === 1 ? '取消隐藏' : '隐藏文章'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleMoreAction(() => setShowPasswordModal(true))}
-                      className={menuButtonClass}
-                    >
-                      {post.password ? (
-                        <Lock className="w-4 h-4 text-[var(--editor-accent)]" />
-                      ) : (
-                        <Unlock className="w-4 h-4 text-[var(--stone-gray)]" />
-                      )}
-                      <span>{post.password ? '管理密码' : '设置密码'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleMoreAction(() => setShowStatusModal(true))}
-                      disabled={loading}
-                      className={menuButtonClass}
-                    >
-                      {post.status === 'published' ? (
-                        <FileText className="w-4 h-4 text-warning" />
-                      ) : (
-                        <Check className="w-4 h-4 text-success" />
-                      )}
-                      <span>{publishLabel}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleMoreAction(() => setShowDeleteModal(true))}
-                      disabled={loading}
-                      className={`${menuButtonClass} text-danger hover:bg-danger/10`}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      <span>删除文章</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="p-1.5 rounded hover:bg-[var(--editor-soft)] transition-colors"
+                  aria-label="复制链接"
+                >
+                  <Link2 className="w-4 h-4 text-[var(--stone-gray)]" />
+                </button>
+                <Link
+                  href={`/editor?edit=${post.slug}`}
+                  className="p-1.5 rounded hover:bg-[var(--editor-soft)] transition-colors"
+                  aria-label="编辑"
+                >
+                  <Edit className="w-4 h-4 text-[var(--stone-gray)]" />
+                </Link>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowMoreMenu((value) => !value)}
+                    disabled={loading}
+                    aria-expanded={showMoreMenu}
+                    aria-label="更多操作"
+                    className="p-1.5 rounded hover:bg-[var(--editor-soft)] transition-colors disabled:opacity-50"
+                  >
+                    <MoreHorizontal className="w-4 h-4 text-[var(--stone-gray)]" />
+                  </button>
+                  {showMoreMenu && (
+                    <div className={mobileMenuClass}>
+                      <button
+                        type="button"
+                        onClick={() => handleMoreAction(() => setShowPinModal(true))}
+                        disabled={loading}
+                        className={menuButtonClass}
+                      >
+                        {post.is_pinned === 1 ? (
+                          <PinOff className="w-4 h-4 text-[var(--editor-accent)]" />
+                        ) : (
+                          <Pin className="w-4 h-4 text-[var(--stone-gray)]" />
+                        )}
+                        <span>{post.is_pinned === 1 ? '取消置顶' : '置顶文章'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoreAction(() => setShowHiddenModal(true))}
+                        disabled={loading}
+                        className={menuButtonClass}
+                      >
+                        {post.is_hidden === 1 ? (
+                          <EyeOff className="w-4 h-4 text-[var(--stone-gray)]" />
+                        ) : (
+                          <EyeIcon className="w-4 h-4 text-[var(--stone-gray)]" />
+                        )}
+                        <span>{post.is_hidden === 1 ? '取消隐藏' : '隐藏文章'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoreAction(() => setShowPasswordModal(true))}
+                        className={menuButtonClass}
+                      >
+                        {post.password ? (
+                          <Lock className="w-4 h-4 text-[var(--editor-accent)]" />
+                        ) : (
+                          <Unlock className="w-4 h-4 text-[var(--stone-gray)]" />
+                        )}
+                        <span>{post.password ? '管理密码' : '设置密码'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoreAction(() => setShowStatusModal(true))}
+                        disabled={loading}
+                        className={menuButtonClass}
+                      >
+                        {post.status === 'published' ? (
+                          <FileText className="w-4 h-4 text-warning" />
+                        ) : (
+                          <Check className="w-4 h-4 text-success" />
+                        )}
+                        <span>{publishLabel}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoreAction(() => setShowDeleteModal(true))}
+                        disabled={loading}
+                        className={`${menuButtonClass} text-danger hover:bg-danger/10`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        <span>删除文章</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 

@@ -4,6 +4,8 @@ import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/Toast'
 import { Modal } from '@/components/Modal'
+import { ArrowDown, ArrowUp } from 'lucide-react'
+import { AdminSectionHeader } from '@/components/AdminPageHeader'
 
 interface Category {
   name: string
@@ -145,112 +147,126 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
     }
   }
 
-  return (
-    <div className="space-y-6">
-      {/* 添加分类 */}
-      <form onSubmit={handleAdd} className="bg-[var(--editor-panel)] rounded-xl border border-[var(--editor-line)] p-5">
-        <h2 className="text-sm font-semibold text-[var(--editor-ink)] mb-3">添加分类</h2>
-        <div className="flex gap-3 items-end">
-          <div className="flex-1">
-            <label htmlFor={`${fieldId}-0`} className="text-xs text-[var(--editor-muted)] mb-1 block">名称</label>
-            <input id={`${fieldId}-0`}
-              type="text"
-              value={name}
-              onChange={(e) => handleNameChange(e.target.value)}
-              placeholder="如：AI工具"
-              className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-ink)] transition"
-            />
-          </div>
-          <div className="flex-1">
-            <label htmlFor={`${fieldId}-2`} className="text-xs text-[var(--editor-muted)] mb-1 block">Slug</label>
-            <input id={`${fieldId}-2`}
-              type="text"
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
-              placeholder="如：ai-tools"
-              className="w-full rounded-lg border border-[var(--editor-line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--editor-ink)] outline-none focus:border-[var(--editor-ink)] transition"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading || !name.trim() || !slug.trim()}
-            className="px-4 py-2 text-sm rounded-lg bg-[var(--editor-ink)] text-[var(--background)] font-medium hover:brightness-110 transition disabled:opacity-50"
-          >
-            {loading ? '添加中…' : '添加'}
-          </button>
-        </div>
-        {error && <p className="text-xs text-danger mt-2">{error}</p>}
-      </form>
+  const rowGrid = 'grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_56px_auto] gap-x-4 gap-y-1 items-center'
+  const iconBtn = 'grid h-8 w-8 place-items-center rounded text-[var(--stone-gray)] hover:bg-[var(--editor-soft)] hover:text-[var(--editor-ink)] disabled:opacity-30 disabled:hover:bg-transparent'
 
+  return (
+    <div className="grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_280px]">
       {/* 分类列表 */}
-      <div className="bg-[var(--editor-panel)] rounded-xl border border-[var(--editor-line)] overflow-hidden">
-        <div className="grid grid-cols-[1fr_auto_auto_auto] gap-4 px-5 py-3 border-b border-[var(--editor-line)] bg-[var(--editor-soft)]">
-          <span className="text-xs font-semibold text-[var(--editor-muted)] uppercase tracking-wide">名称</span>
-          <span className="text-xs font-semibold text-[var(--editor-muted)] uppercase tracking-wide">Slug</span>
-          <span className="text-xs font-semibold text-[var(--editor-muted)] uppercase tracking-wide text-right">文章数</span>
-          <span className="text-xs font-semibold text-[var(--editor-muted)] uppercase tracking-wide text-right">操作</span>
+      <section aria-labelledby="category-list" className="min-w-0">
+        <h2 id="category-list" className="sr-only">分类列表</h2>
+        <div className={`${rowGrid} border-b border-[var(--editor-line)] pb-2.5 font-mono text-[11px] tracking-[0.1em] text-[var(--stone-gray)]`}>
+          <span>名称</span>
+          <span className="hidden sm:block">SLUG</span>
+          <span className="hidden sm:block text-right">文章</span>
+          <span className="text-right">操作</span>
         </div>
-        <div className="divide-y divide-[var(--editor-line)]">
-          {categories.map((cat) => (
-            <div key={cat.slug} className="grid grid-cols-[1fr_auto_auto_auto] gap-4 items-center px-5 py-3.5">
+        <ul className="divide-y divide-[var(--editor-line)] border-b border-[var(--editor-line)]">
+          {categories.map((cat, index) => (
+            <li key={cat.slug} className={`${rowGrid} py-3.5`}>
               {editingSlug === cat.slug ? (
                 <>
                   <input
                     type="text"
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="text-sm rounded border border-[var(--editor-line)] bg-[var(--background)] px-2 py-1 text-[var(--editor-ink)] outline-none focus:border-[var(--editor-ink)]"
+                    aria-label="分类名称"
+                    className="h-9 min-w-0 rounded border border-[var(--editor-line)] bg-[var(--background)] px-2.5 text-[var(--editor-ink)] outline-none focus:border-[var(--editor-ink)] text-sm"
                   />
                   <input
                     type="text"
                     value={editSlugVal}
                     onChange={(e) => setEditSlugVal(e.target.value)}
-                    className="text-xs font-mono rounded border border-[var(--editor-line)] bg-[var(--background)] px-2 py-1 text-[var(--editor-ink)] outline-none focus:border-[var(--editor-ink)]"
+                    aria-label="分类 slug"
+                    className="h-9 min-w-0 rounded border border-[var(--editor-line)] bg-[var(--background)] px-2.5 text-[var(--editor-ink)] outline-none focus:border-[var(--editor-ink)] font-mono text-xs max-sm:col-start-1 max-sm:row-start-2"
                   />
-                  <span className="text-xs text-[var(--editor-muted)] text-right tabular-nums">{cat.post_count}</span>
-                  <div className="flex gap-2">
-                    <button type="button" onClick={handleUpdate} className="text-xs text-success hover:underline">保存</button>
-                    <button type="button" onClick={() => setEditingSlug(null)} className="text-xs text-[var(--editor-muted)] hover:underline">取消</button>
+                  <span className="hidden sm:block text-right font-mono text-xs tabular-nums text-[var(--stone-gray)]">{cat.post_count}</span>
+                  <div className="flex justify-end gap-3 text-[13px] max-sm:col-start-2 max-sm:row-start-1">
+                    <button type="button" onClick={handleUpdate} className="font-medium text-[var(--editor-accent)] hover:underline">保存</button>
+                    <button type="button" onClick={() => setEditingSlug(null)} className="text-[var(--stone-gray)] hover:underline">取消</button>
                   </div>
                 </>
               ) : (
                 <>
-                  <span className="text-sm font-medium text-[var(--editor-ink)]">{cat.name}</span>
-                  <span className="text-xs text-[var(--editor-muted)] font-mono">{cat.slug}</span>
-                  <span className="text-xs text-[var(--editor-muted)] text-right tabular-nums">{cat.post_count}</span>
-                  <div className="flex items-center gap-2">
-                    <div className="flex gap-0.5">
-                      <button
-                        type="button"
-                        disabled={categories.findIndex((c) => c.slug === cat.slug) === 0}
-                        onClick={() => moveCategory(categories.findIndex((c) => c.slug === cat.slug), 'up')}
-                        title="上移"
-                        className="rounded px-1 text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] disabled:opacity-30"
-                      >
-                        ↑
-                      </button>
-                      <button
-                        type="button"
-                        disabled={categories.findIndex((c) => c.slug === cat.slug) === categories.length - 1}
-                        onClick={() => moveCategory(categories.findIndex((c) => c.slug === cat.slug), 'down')}
-                        title="下移"
-                        className="rounded px-1 text-[var(--editor-muted)] hover:bg-[var(--editor-soft)] disabled:opacity-30"
-                      >
-                        ↓
-                      </button>
-                    </div>
-                    <button type="button" onClick={() => startEditing(cat)} className="text-xs text-[var(--editor-accent)] hover:underline">编辑</button>
-                    <button type="button" onClick={() => handleDelete(cat.slug, cat.name)} className="text-xs text-danger hover:underline">删除</button>
+                  <span
+                    className="truncate text-base font-semibold text-[var(--editor-ink)]"
+                    style={{ fontFamily: 'var(--workbench-serif)' }}
+                  >
+                    {cat.name}
+                  </span>
+                  <span className="truncate font-mono text-xs text-[var(--stone-gray)] max-sm:col-start-1 max-sm:row-start-2">
+                    /{cat.slug}
+                    <span className="sm:hidden"> · {cat.post_count} 篇</span>
+                  </span>
+                  <span className="hidden sm:block text-right font-mono text-xs tabular-nums text-[var(--editor-muted)]">{cat.post_count}</span>
+                  <div className="flex items-center justify-end gap-1 max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1">
+                    <button
+                      type="button"
+                      disabled={index === 0}
+                      onClick={() => moveCategory(index, 'up')}
+                      aria-label={`上移 ${cat.name}`}
+                      title="上移"
+                      className={iconBtn}
+                    >
+                      <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={index === categories.length - 1}
+                      onClick={() => moveCategory(index, 'down')}
+                      aria-label={`下移 ${cat.name}`}
+                      title="下移"
+                      className={iconBtn}
+                    >
+                      <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button type="button" onClick={() => startEditing(cat)} className="ml-2 text-[13px] text-[var(--editor-ink)] hover:text-[var(--editor-accent)]">编辑</button>
+                    <button type="button" onClick={() => handleDelete(cat.slug, cat.name)} className="ml-2 text-[13px] text-[var(--stone-gray)] hover:text-danger">删除</button>
                   </div>
                 </>
               )}
-            </div>
+            </li>
           ))}
           {categories.length === 0 && (
-            <div className="px-5 py-8 text-center text-sm text-[var(--editor-muted)]">暂无分类</div>
+            <li className="py-8 text-sm text-[var(--editor-muted)]">还没有分类。在右侧添加第一个。</li>
           )}
-        </div>
-      </div>
+        </ul>
+      </section>
+
+      {/* 添加分类 */}
+      <section aria-labelledby="category-add" className="lg:sticky lg:top-8 lg:self-start">
+        <AdminSectionHeader id="category-add" title="添加分类" />
+        <form onSubmit={handleAdd} className="space-y-4 pt-5">
+          <div>
+            <label htmlFor={`${fieldId}-0`} className="mb-1.5 block text-[13px] font-medium text-[var(--editor-ink)]">名称</label>
+            <input id={`${fieldId}-0`}
+              type="text"
+              value={name}
+              onChange={(e) => handleNameChange(e.target.value)}
+              placeholder="如：AI工具"
+              className="h-10 w-full rounded border border-[var(--editor-line)] bg-[var(--background)] px-3 text-sm text-[var(--editor-ink)] outline-none transition focus:border-[var(--editor-ink)]"
+            />
+          </div>
+          <div>
+            <label htmlFor={`${fieldId}-2`} className="mb-1.5 block text-[13px] font-medium text-[var(--editor-ink)]">Slug</label>
+            <input id={`${fieldId}-2`}
+              type="text"
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              placeholder="如：ai-tools"
+              className="h-10 w-full rounded border border-[var(--editor-line)] bg-[var(--background)] px-3 text-sm text-[var(--editor-ink)] outline-none transition focus:border-[var(--editor-ink)] font-mono"
+            />
+          </div>
+          {error && <p className="text-xs text-danger">{error}</p>}
+          <button
+            type="submit"
+            disabled={loading || !name.trim() || !slug.trim()}
+            className="inline-flex h-10 w-full items-center justify-center rounded bg-[var(--editor-ink)] px-4 text-sm font-medium text-[var(--background)] transition hover:bg-[var(--editor-accent)] disabled:opacity-40 disabled:hover:bg-[var(--editor-ink)]"
+          >
+            {loading ? '添加中…' : '添加分类'}
+          </button>
+        </form>
+      </section>
 
       {/* Delete confirmation modal */}
       <Modal
