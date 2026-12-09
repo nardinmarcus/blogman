@@ -59,6 +59,7 @@
     "esbuild": "^0.28.0",
     "eslint": "^9",
     "eslint-config-next": "^16.4.6",
+    "fast-check": "^4.11.0",
     "jsdom": "26.0.0",
     "miniflare": "5.20261119.0-beta",
     "tailwindcss": "^4",

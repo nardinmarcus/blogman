@@ -38,6 +38,17 @@ export function searchPublicPosts(db: Database, query: string, limit = 20): Prom
   return searchCanonical(db, query, limit, discoveryConditions(), 'public')
 }
 
+/**
+ * FTS5 safety: a raw user query containing ':' (e.g. a title "in 2026: 12
+ * steps") makes FTS5 parse "2026:" as a column filter → "no such column".
+ * Quote the whole query as one phrase and escape embedded quotes, so the
+ * MATCH argument is always a syntactically-safe string literal. FTS5 ends a
+ * string at NUL ("unterminated string"), so NUL is dropped first.
+ */
+export function toFtsPhrase(query: string): string {
+  return `"${query.replace(/\0/g, '').replace(/"/g, '""')}"`
+}
+
 /** Canonical FTS: article_fts → articles → formal_publications → article_versions. */
 async function searchCanonical(
   db: Database,
@@ -47,12 +58,7 @@ async function searchCanonical(
   audience: 'public' | 'admin',
 ): Promise<PostWithTags[]> {
   if (!query.trim()) return []
-  // FTS5 safety: a raw user query containing ':' (e.g. a title "in 2026: 12
-  // steps") makes FTS5 parse "2026:" as a column filter → "no such column".
-  // Quote the whole query as one phrase and escape embedded quotes, so the
-  // MATCH argument is always a syntactically-safe string literal.
-  const ftsSafeQuery = `"${query.replace(/"/g, '""')}"`
-  const params: unknown[] = [ftsSafeQuery]
+  const params: unknown[] = [toFtsPhrase(query)]
   const whereClause = conditions.length > 0 ? ` AND ${conditions.join(' AND ')}` : ''
   // BASE admin reads did not consult the registry; retain its formal fallback.
   const columns = audience === 'admin'
