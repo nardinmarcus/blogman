@@ -4,7 +4,7 @@
  * Rebuilds a fresh, authoritative full-page confirmation from D1 on every
  * read — never a client-optimistic snapshot. It resolves the publish path
  * (#33 first vs #34 revision), surfaces the EXACT version content + blocker
- * status, and pre-reads the receipt surfaces (博客 / 排期) so the
+ * status, and pre-reads the receipt surface (博客) so the
  * confirmation page shows real D1 facts. Pure reads; writes nothing here.
  */
 
@@ -208,16 +208,13 @@ export async function getMobilePublishConfirmation(
 /**
  * Re-read the receipt surfaces from D1 after a publish so the receipt
  * reflects real committed facts. Blog is authoritative from
- * `formal_publications` + the receipt verifier; the schedule is an
- * independent read, guarded so a ledger-only DB (table absent) degrades to
- * "not present" instead of erroring the receipt.
+ * `formal_publications` + the receipt verifier.
  */
 export async function readReceiptSurfaces(
   db: Database,
   articleId: number,
 ): Promise<ReceiptSurface[]> {
   let blog: ReceiptSurfacesInput['blog'] = { present: false }
-  let schedule: ReceiptSurfacesInput['schedule'] = { present: false, status: null }
 
   try {
     const formal = await db
@@ -244,16 +241,6 @@ export async function readReceiptSurfaces(
     blog = { present: false }
   }
 
-  try {
-    const sched = await db
-      .prepare(`SELECT status FROM publish_schedules WHERE article_id = ? ORDER BY id DESC LIMIT 1`)
-      .bind(articleId)
-      .first<{ status: string }>()
-    schedule = { present: Boolean(sched), status: sched?.status ?? null }
-  } catch {
-    schedule = { present: false, status: null }
-  }
 
-
-  return shapeReceiptSurfaces({ blog, schedule })
+  return shapeReceiptSurfaces({ blog })
 }

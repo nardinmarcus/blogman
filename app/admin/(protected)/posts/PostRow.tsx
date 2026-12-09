@@ -9,6 +9,7 @@ import { Modal } from '@/components/Modal'
 import { PasswordModal } from '@/components/PasswordModal'
 import { Dropdown } from '@/components/Dropdown'
 import { useArticleCommand } from '@/lib/article-command-client'
+import { publishNow } from '@/lib/publish-now'
 import type { ArticleCommandRequest } from '@/lib/article-command-client'
 import { publicationActionCopy, resolvePublicationIntent } from '@/lib/publication-intent'
 import { getSiteUrl } from '@/lib/site-config'
@@ -173,8 +174,8 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
   }
 
   // 状态切换（上/下公共面）—— Publication Intent 唯一映射：
-  //   · 从未正式发布（含临时发布态）→ 首次发布确认页（prepare → 阻塞项 →
-  //     confirm → publicUrl 回执），绝不走临时命令；
+  //   · 从未正式发布（含临时发布态）→ 直接走首次发布内核（服务端复核版本与
+  //     阻塞项后 confirm），绝不走临时命令；
   //   · 曾正式发布 → unpublish / relive 生命周期命令；
   //   · 无版本化权限 → 客户端拒绝（ADR 0011：旁路已退役）。
   const handleStatusToggle = async () => {
@@ -185,10 +186,16 @@ export function PostRow({ post, categories, preferMenuUp = false, selected = fal
       return false
     }
     if (intent.kind === 'first-publish') {
-      // 首次上线：交给共享 #33/#34 发布确认页（服务端 prepare/confirm + 回执）。
-      router.push(`/admin/publish/${intent.articleId}`)
-      setShowStatusModal(false)
-      return true
+      // 首次上线：共享 #33/#34 发布内核（服务端 prepare/confirm）。
+      const published = await publishNow(intent.articleId)
+      if (published.ok) {
+        toast.success('已发布')
+        setShowStatusModal(false)
+        router.refresh()
+        return true
+      }
+      toast.error(published.message)
+      return false
     }
     const ok = await run(intent.request, intent.successMsg)
     if (ok) {

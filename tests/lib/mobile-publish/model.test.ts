@@ -4,7 +4,7 @@
  * Pure node tests (no browser, no D1): publish path selection, confirmation
  * blockers (incl. the version-drift "confirm during → abort" rule), the
  * deterministic first-publish ids behind single-event/outbox idempotency, and
- * the combined 博客/排期 receipt shaping. Client-safe (no node:crypto).
+ * the 博客 receipt shaping. Client-safe (no node:crypto).
  */
 
 import { describe, expect, it } from 'vitest'
@@ -109,33 +109,19 @@ describe('mobile-publish model — fixed Asia/Shanghai publish time', () => {
   })
 })
 
-describe('mobile-publish model — receipt distinguishes 博客 / 排期', () => {
-  const noExtras = { schedule: { present: false, status: null } }
-
+describe('mobile-publish model — receipt (博客)', () => {
   it('always reports the blog surface with the public url after success', () => {
     const surfaces = shapeReceiptSurfaces({
       blog: { present: true, url: 'https://blog.example.test/x', verified: true },
-      ...noExtras,
     })
-    expect(surfaces.map((s) => s.key)).toEqual(['blog', 'schedule'])
+    expect(surfaces.map((s) => s.key)).toEqual(['blog'])
     expect(surfaces[0].label).toBe('博客')
     expect(surfaces[0].state).toBe('已上线')
     expect(surfaces[0].url).toBe('https://blog.example.test/x')
-    expect(surfaces[1].state).toBe('未排期')
-    expect(surfaces[1].present).toBe(false)
   })
 
   it('an unverified receipt surfaces "待确证" on the blog surface', () => {
-    const surfaces = shapeReceiptSurfaces({ blog: { present: true, verified: false }, ...noExtras })
+    const surfaces = shapeReceiptSurfaces({ blog: { present: true, verified: false } })
     expect(surfaces[0].state).toBe('已上线（待确证）')
-  })
-
-  it('reports schedule status independently (fired = 已发布)', () => {
-    const surfaces = shapeReceiptSurfaces({
-      blog: { present: true },
-      schedule: { present: true, status: 'fired' },
-    })
-    expect(surfaces[1].state).toBe('已发布')
-    expect(surfaces[1].present).toBe(true)
   })
 })

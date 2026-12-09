@@ -29,7 +29,7 @@ export type PublicationCommandRequest =
 export type PublicationIntent =
   /** Versioned authority missing — admin writes are refused (ADR 0011). */
   | { kind: 'refused'; message: string }
-  /** Never formally published: the shared prepare/confirm page owns the flow. */
+  /** Never formally published: the shared prepare/confirm kernel owns the flow. */
   | { kind: 'first-publish'; articleId: number }
   | { kind: 'command'; request: PublicationCommandRequest; successMsg: string }
 
@@ -71,7 +71,7 @@ export function publicationActionCopy(facts: PublicationFacts): PublicationActio
       return {
         label: '发布（首次上线）',
         modalTitle: '发布（首次上线）',
-        modalDescription: '将进入首次发布确认：展示精确版本与四项阻塞检查，确认后创建正式发布并生成公开地址。',
+        modalDescription: '发布最新保存的版本，创建正式发布并生成公开地址。',
       }
     case 'command':
       return intent.request.action === 'unpublish'

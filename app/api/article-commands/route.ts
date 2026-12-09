@@ -28,7 +28,7 @@ import {
   type RouteDbEnv,
 } from '@/lib/server/route-helpers'
 import { migrationRequiredResponse } from '@/lib/database-errors'
-import { enqueueBackgroundJob, aiProcessPostOperationId } from '@/lib/background-jobs'
+import { enqueueBackgroundJob } from '@/lib/background-jobs'
 import { autoPostSlug, normalizePostSlug } from '@/lib/post-utils'
 import { getByPostRef, latestAppliedFacts, latestVersionAuthority, listVersions } from '@/lib/repositories/articles'
 import { resolveArticleIdBySlug } from '@/lib/server/resolve-article'
@@ -79,19 +79,6 @@ function afterCommit(env: RouteEnv, ctx?: RouteCtx): ArticleCommandProjections {
           { type: 'sync-post-related-index', postId: result.postRef },
           { waitUntil: ctx?.waitUntil?.bind(ctx) },
         )
-        if (result.operationId.startsWith('create:') && !result.existing) {
-          await enqueueBackgroundJob(
-            env,
-            {
-              type: 'process-post-ai',
-              postId: result.postRef,
-              articleId: result.articleId,
-              expectedVersion: result.version,
-              operationId: aiProcessPostOperationId(result.postRef, result.version),
-            },
-            { waitUntil: ctx?.waitUntil?.bind(ctx) },
-          )
-        }
       }
     },
   }

@@ -36,7 +36,7 @@ import {
 } from '@/lib/server/route-helpers'
 import { latestAppliedFacts } from '@/lib/repositories/articles'
 import { migrationRequiredResponse } from '@/lib/database-errors'
-import { aiProcessPostOperationId, enqueueBackgroundJob } from '@/lib/background-jobs'
+import { enqueueBackgroundJob } from '@/lib/background-jobs'
 
 type RouteEnv = RouteDbEnv
 
@@ -50,19 +50,6 @@ function afterCommit(env: RouteEnv, ctx?: { waitUntil?: (promise: Promise<unknow
           { type: 'sync-post-related-index', postId: result.postRef },
           { waitUntil: ctx?.waitUntil?.bind(ctx) },
         )
-        if (result.operationId.startsWith('create:') && !result.existing) {
-          await enqueueBackgroundJob(
-            env,
-            {
-              type: 'process-post-ai',
-              postId: result.postRef,
-              articleId: result.articleId,
-              expectedVersion: result.version,
-              operationId: aiProcessPostOperationId(result.postRef, result.version),
-            },
-            { waitUntil: ctx?.waitUntil?.bind(ctx) },
-          )
-        }
       }
     },
   }

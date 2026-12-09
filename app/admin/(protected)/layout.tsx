@@ -48,7 +48,7 @@ export default async function AdminProtectedLayout({
         <div className="mx-auto max-w-6xl w-full px-4 sm:px-8 lg:px-14 py-8 md:py-12 pb-20 md:pb-16">{children}</div>
       </main>
 
-      {/* B8-01 — mobile bottom navigation: 今天/文章/新建. */}
+      {/* B8-01 — mobile bottom navigation: 文章/新建. */}
       <MobileAdminNav />
     </div>
   )
