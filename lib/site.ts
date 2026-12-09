@@ -12,6 +12,7 @@ export interface SiteNavLink {
 export interface SiteCategoryLink {
   name: string
   slug: string
+  postCount?: number
 }
 
 export async function getSiteHeaderData(db: D1Database): Promise<{
@@ -44,6 +45,7 @@ export async function getSiteHeaderData(db: D1Database): Promise<{
       .map((category) => ({
         name: category.name,
         slug: category.slug,
+        postCount: category.post_count,
       }))
 
     defaultTheme = normalizeTheme(themeValue)

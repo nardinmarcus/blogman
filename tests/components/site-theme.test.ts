@@ -74,6 +74,7 @@ describe('#247 owner-controlled site theme', () => {
     await render(h(HomeClient, { ...props, initialTheme: id }))
     expectNoThemeControl()
     expect(Boolean(host.querySelector('.theme-home-refined'))).toBe(id === 'refined' || id === 'porcelain' || id === 'mist')
+    expect(Boolean(host.querySelector('.theme-home-ink'))).toBe(id === 'ink')
     expect(Boolean(host.querySelector('.theme-home-editorial'))).toBe(id === 'editorial')
     expect(Boolean(host.querySelector('.theme-home-terminal'))).toBe(id === 'terminal')
     const before = host.innerHTML
@@ -97,6 +98,68 @@ describe('#247 owner-controlled site theme', () => {
     await render(h(HomeClient, { ...props, initialTheme: 'default' }))
     expect(host.querySelector('.theme-home-editorial')).toBeNull()
     expect(host.querySelector('.theme-home-terminal')).toBeNull()
+  })
+
+  it('renders the ink home with real posts, pinned featured block, categories, and RSS links', async () => {
+    const samplePosts: HomeProps['posts'] = [
+      {
+        id: 1,
+        slug: 'latest-note',
+        title: '最新一篇笔记',
+        content: '',
+        html: '',
+        description: '普通文章摘要',
+        category: '随笔',
+        tags: ['写作'],
+        status: 'published',
+        password: null,
+        is_pinned: 0,
+        is_hidden: 0,
+        cover_image: null,
+        deleted_at: null,
+        published_at: 1763683200,
+        updated_at: 1763683200,
+        view_count: 10,
+      },
+      {
+        id: 2,
+        slug: 'pinned-essay',
+        title: '置顶文章标题',
+        content: '',
+        html: '',
+        description: '置顶文章摘要',
+        category: '工程',
+        tags: ['Workers', 'D1'],
+        status: 'published',
+        password: null,
+        is_pinned: 1,
+        is_hidden: 0,
+        cover_image: null,
+        deleted_at: null,
+        published_at: 1764288000,
+        updated_at: 1764288000,
+        view_count: 20,
+      },
+    ]
+    await render(h(HomeClient, {
+      ...props,
+      initialTheme: 'ink',
+      posts: samplePosts,
+      categories: [
+        { name: '工程', slug: 'engineering', postCount: 4 },
+        { name: '随笔', slug: 'essays', postCount: 2 },
+      ],
+      navLinks: [{ label: '关于', url: '/about', openInNewTab: false }],
+      categorySlugMap: { '工程': 'engineering', '随笔': 'essays' },
+    }))
+    expect(host.querySelector('.theme-home-ink')).not.toBeNull()
+    expect(host.querySelector('.ink-featured-title')?.textContent).toContain('置顶文章标题')
+    expect(host.querySelector('.ink-featured-art-glyph')?.textContent).toBe('工程')
+    expect(host.querySelectorAll('.ink-post-row')).toHaveLength(1)
+    expect(host.querySelector('.ink-post-title')?.textContent).toContain('最新一篇笔记')
+    expect(host.querySelector('.ink-aside-cat-count')?.textContent).toBe('4')
+    expect(host.querySelector('.ink-hero a[href="/feed.xml"]')).not.toBeNull()
+    expect(host.querySelector('.ink-hero a[href="/about"]')).not.toBeNull()
   })
 
   it('bootstrap leaves the server theme intact despite old local storage', () => {

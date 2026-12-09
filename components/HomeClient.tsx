@@ -24,6 +24,10 @@ const HomeVariantA = dynamic<HomeProps>(() =>
   import('@/components/themes/HomeVariantA').then((module) => module.HomeVariantA)
 )
 
+const HomeVariantInk = dynamic<HomeProps>(() =>
+  import('@/components/themes/HomeVariantInk').then((module) => module.HomeVariantInk)
+)
+
 const HomeVariantB = dynamic<HomeProps>(() =>
   import('@/components/themes/HomeVariantB').then((module) => module.HomeVariantB)
 )
@@ -35,6 +39,7 @@ const HomeVariantC = dynamic<HomeProps>(() =>
 const HOME_COMPONENTS: Record<ThemeDefinition['home'], ComponentType<HomeProps>> = {
   default: HomeDefault,
   refined: HomeVariantA,
+  ink: HomeVariantInk,
   editorial: HomeVariantB,
   terminal: HomeVariantC,
 }

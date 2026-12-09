@@ -58,7 +58,7 @@ describe('#249 complete theme registry', () => {
     for (const definition of THEME_DEFINITIONS) {
       expect(definition.label.length).toBeGreaterThan(0)
       expect(definition.description.length).toBeGreaterThan(0)
-      expect(definition.home).toMatch(/^(default|refined|editorial|terminal)$/)
+      expect(definition.home).toMatch(/^(default|refined|ink|editorial|terminal)$/)
       expect(definition.header).toMatch(/^(standard|editorial|terminal)$/)
       expect(definition.colorScheme).toMatch(/^(system|light|dark)$/)
       expect(definition.scope).toBe('public')
@@ -72,11 +72,13 @@ describe('#249 complete theme registry', () => {
       'refined',
       'porcelain',
       'mist',
+      'ink',
       'editorial',
       'terminal',
     ])
     expect(getThemeDefinition('porcelain')).toMatchObject({ home: 'refined', header: 'standard', colorScheme: 'system' })
     expect(getThemeDefinition('mist')).toMatchObject({ home: 'refined', header: 'standard', colorScheme: 'system' })
+    expect(getThemeDefinition('ink')).toMatchObject({ home: 'ink', header: 'standard', colorScheme: 'light' })
     expect(normalizeTheme('not-a-theme')).toBe('default')
   })
 
@@ -110,6 +112,11 @@ describe('#249 complete theme registry', () => {
     expect(adminLayout).toContain('data-theme-scope="workbench"')
     expect(css).toContain('[data-theme-scope="workbench"]')
     expect(css).toContain('color-scheme: light;')
+  })
+
+  it('shares one ink-and-vermilion palette between the public ink theme and the workbench', () => {
+    const css = readFileSync('app/globals.css', 'utf8')
+    expect(css).toMatch(/\[data-theme="ink"\],\s*\[data-theme-scope="workbench"\]\s*\{[^}]*--editor-accent: #b8432f;/)
   })
 
   it.each(THEME_DEFINITIONS.map((theme) => theme.id))('declares the complete token surface for %s', (id) => {
