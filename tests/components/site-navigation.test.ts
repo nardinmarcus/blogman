@@ -133,7 +133,7 @@ describe('#253 configured navigation', () => {
     expect([...host.querySelectorAll('button')].some(button => button.textContent === '搜索')).toBe(true)
   })
 
-  it.each(THEME_OPTIONS)('$id SiteHeader keeps desktop icons, mobile text and close callbacks', async ({ id }) => {
+  it.each(THEME_OPTIONS)('$id SiteHeader keeps desktop icons (text links for ink), mobile text and close callbacks', async ({ id }) => {
     await render(h(SiteHeader, { initialTheme: id, navLinks: cases }))
     const [desktop, mobile] = host.querySelectorAll('nav')
     for (const scope of [desktop, mobile]) {
@@ -144,7 +144,7 @@ describe('#253 configured navigation', () => {
       })
       expect(anchors(scope)).toHaveLength(cases.length)
     }
-    expect(desktop.querySelectorAll('svg')).toHaveLength(2)
+    expect(desktop.querySelectorAll('svg')).toHaveLength(id === 'ink' ? 0 : 2)
     expect(mobile.querySelector('svg')).toBeNull()
     for (const anchor of anchors(mobile)) {
       await click(host.querySelector('[aria-label="打开菜单"]')!)

@@ -59,7 +59,7 @@ describe('#249 complete theme registry', () => {
       expect(definition.label.length).toBeGreaterThan(0)
       expect(definition.description.length).toBeGreaterThan(0)
       expect(definition.home).toMatch(/^(default|refined|ink|editorial|terminal)$/)
-      expect(definition.header).toMatch(/^(standard|editorial|terminal)$/)
+      expect(definition.header).toMatch(/^(standard|ink|editorial|terminal)$/)
       expect(definition.colorScheme).toMatch(/^(system|light|dark)$/)
       expect(definition.scope).toBe('public')
       expect(getThemeDefinition(definition.id)).toEqual(definition)
@@ -78,7 +78,7 @@ describe('#249 complete theme registry', () => {
     ])
     expect(getThemeDefinition('porcelain')).toMatchObject({ home: 'refined', header: 'standard', colorScheme: 'system' })
     expect(getThemeDefinition('mist')).toMatchObject({ home: 'refined', header: 'standard', colorScheme: 'system' })
-    expect(getThemeDefinition('ink')).toMatchObject({ home: 'ink', header: 'standard', colorScheme: 'light' })
+    expect(getThemeDefinition('ink')).toMatchObject({ home: 'ink', header: 'ink', colorScheme: 'light' })
     expect(normalizeTheme('not-a-theme')).toBe('default')
   })
 

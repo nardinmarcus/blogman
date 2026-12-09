@@ -57,7 +57,7 @@ export const THEME_DEFINITIONS = [
     label: '墨与朱砂',
     description: '纯白纸面、墨黑文字、朱砂一色强调，与后台一致',
     home: 'ink',
-    header: 'standard',
+    header: 'ink',
     colorScheme: 'light',
     scope: 'public',
     fontResources: [THEME_FONT_RESOURCES.jetBrainsMono, THEME_FONT_RESOURCES.notoSerifSc],

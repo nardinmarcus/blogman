@@ -4,51 +4,37 @@ import Link from 'next/link'
 import { formatDateCompact } from '@/lib/public-date'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
-import { SiteNavLink } from '@/components/SiteNavLink'
 import { Pagination } from '@/components/Pagination'
 import type { HomeProps } from '@/components/HomeClient'
 import type { PostWithTags } from '@/lib/db'
 
-function splitInkDate(ts: number): { day: string; ym: string; full: string } {
-  const [year = '', month = '', day = ''] = formatDateCompact(ts).split('-')
-  return {
-    day,
-    ym: `${year}.${month}`,
-    full: `${year}.${month}.${day}`,
-  }
+function inkDate(ts: number): { iso: string; year: string; monthDay: string; full: string } {
+  const iso = formatDateCompact(ts)
+  const [year = '', month = '', day = ''] = iso.split('-')
+  return { iso, year, monthDay: `${month}.${day}`, full: `${year}.${month}.${day}` }
 }
 
-function getFeaturedGlyph(post: PostWithTags): string {
+function getSealGlyph(post: PostWithTags): string {
   const source = (post.category || post.title).trim()
   return Array.from(source).slice(0, 2).join('')
 }
 
-function RssIcon({ size = 16 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      style={{ flexShrink: 0 }}
-    >
-      <path d="M4 11a9 9 0 0 1 9 9" />
-      <path d="M4 4a16 16 0 0 1 16 16" />
-      <circle cx="5" cy="19" r="1" />
-    </svg>
-  )
+function groupByYear(posts: PostWithTags[]): { year: string; posts: PostWithTags[] }[] {
+  const groups: { year: string; posts: PostWithTags[] }[] = []
+  for (const post of posts) {
+    const { year } = inkDate(post.published_at)
+    const last = groups[groups.length - 1]
+    if (last && last.year === year) last.posts.push(post)
+    else groups.push({ year, posts: [post] })
+  }
+  return groups
 }
 
 function PinIcon() {
   return (
     <svg
-      width="15"
-      height="15"
+      width="13"
+      height="13"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -93,21 +79,9 @@ export function HomeVariantInk({
   totalPages,
 }: HomeProps) {
   const pinnedPost = currentPage === 1 ? posts.find((post) => post.is_pinned === 1) : undefined
-  const featuredPost = currentPage === 1 ? (pinnedPost ?? posts[0] ?? null) : null
-  const listPosts = featuredPost
-    ? posts.filter((post) => post.slug !== featuredPost.slug)
-    : posts
-
-  const aboutLink = navLinks.find(
-    (link) => /关于|about/i.test(link.label) || /^\/?about(\/|$)/i.test(link.url)
-  )
-
-  const featuredDate = featuredPost ? splitInkDate(featuredPost.published_at) : null
-  const featuredLabel = featuredPost
-    ? featuredPost.tags.length > 0
-      ? featuredPost.tags.slice(0, 3).join(' · ')
-      : featuredPost.category || ''
-    : ''
+  const leadPost = currentPage === 1 ? (pinnedPost ?? posts[0] ?? null) : null
+  const listPosts = leadPost ? posts.filter((post) => post.slug !== leadPost.slug) : posts
+  const leadDate = leadPost ? inkDate(leadPost.published_at) : null
 
   return (
     <div
@@ -121,198 +95,108 @@ export function HomeVariantInk({
       />
 
       <main className="ink-home-main flex-1 mx-auto w-full">
-        {/* Hero */}
-        <section className="ink-hero">
-          <h1 className="ink-hero-title">Namoo</h1>
-          <div className="ink-hero-meta">
-            <p className="ink-hero-desc">记录思考，分享所学。</p>
-            <div className="ink-hero-actions">
-              <a href="/feed.xml" className="ink-btn-primary">
-                <RssIcon size={16} />
-                <span>RSS 订阅</span>
-              </a>
-              {aboutLink && (
-                <SiteNavLink link={aboutLink} className="ink-btn-secondary">
-                  {aboutLink.label}
-                </SiteNavLink>
-              )}
-            </div>
-          </div>
-        </section>
+        <header className="ink-intro">
+          <h1 className="ink-intro-title">记录思考，分享所学。</h1>
+        </header>
 
-        {/* Category pills */}
-        {categories.length > 0 && (
-          <nav aria-label="文章分类" className="ink-cat-pills">
-            <Link href="/" aria-current="page" className="ink-cat-pill ink-cat-pill-active">
-              全部
-            </Link>
-            {categories.map((cat) => (
-              <Link key={cat.slug} href={`/category/${cat.slug}`} className="ink-cat-pill">
-                {cat.name}
-              </Link>
-            ))}
-          </nav>
-        )}
-
-        {/* Featured post */}
-        {featuredPost && featuredDate && (
-          <article className="ink-featured">
-            <Link
-              href={`/${featuredPost.slug}`}
-              aria-label={`阅读：${featuredPost.title}`}
-              className="ink-featured-art"
-            >
-              {featuredLabel && (
-                <span aria-hidden="true" className="ink-featured-art-kicker">
-                  {featuredLabel}
-                </span>
-              )}
-              <span aria-hidden="true" className="ink-featured-art-ring" />
-              <span aria-hidden="true" className="ink-featured-art-glyph">
-                {getFeaturedGlyph(featuredPost)}
+        {leadPost && leadDate && (
+          <article className="ink-lead">
+            <Link href={`/${leadPost.slug}`} className="ink-lead-link">
+              <span aria-hidden="true" className="ink-seal">
+                {getSealGlyph(leadPost)}
               </span>
-            </Link>
 
-            <div className="ink-featured-body">
-              {(featuredPost.is_pinned === 1 || featuredPost.category) && (
-                <div className="ink-featured-kicker">
-                  {featuredPost.is_pinned === 1 && <PinIcon />}
-                  <span>
-                    {[
-                      featuredPost.is_pinned === 1 ? '置顶' : null,
-                      featuredPost.category,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
+              <div className="ink-lead-body">
+                <h2 className="ink-lead-title">
+                  {leadPost.title}
+                  {leadPost.password && <LockIcon />}
+                </h2>
+
+                {leadPost.description && (
+                  <p className="ink-lead-desc">{leadPost.description}</p>
+                )}
+
+                <div className="ink-lead-meta">
+                  {leadPost.is_pinned === 1 && (
+                    <span className="ink-lead-pin">
+                      <PinIcon />
+                      置顶
+                    </span>
+                  )}
+                  {leadPost.category && (
+                    <span className="ink-post-cat">{leadPost.category}</span>
+                  )}
+                  <time dateTime={leadDate.iso}>{leadDate.full}</time>
+                  {leadPost.tags.slice(0, 3).map((tag) => (
+                    <span key={tag}>#{tag}</span>
+                  ))}
                 </div>
-              )}
-
-              <h2 className="ink-featured-title">
-                <Link href={`/${featuredPost.slug}`} className="ink-title-link">
-                  {featuredPost.title}
-                  {featuredPost.password && <LockIcon />}
-                </Link>
-              </h2>
-
-              {featuredPost.description && (
-                <p className="ink-featured-desc">{featuredPost.description}</p>
-              )}
-
-              <div className="ink-featured-meta">
-                <time dateTime={formatDateCompact(featuredPost.published_at)}>
-                  {featuredDate.full}
-                </time>
-                {featuredPost.tags.slice(0, 3).map((tag) => (
-                  <span key={tag}>#{tag}</span>
-                ))}
               </div>
-            </div>
+            </Link>
           </article>
         )}
 
-        {/* Two-column body: Latest posts + Aside */}
-        <div className="ink-body-grid">
-          <section aria-labelledby="ink-latest-heading" className="ink-latest-section">
-            <div className="ink-latest-head">
-              <h2 id="ink-latest-heading" className="ink-latest-heading">
-                最新文章
-              </h2>
-              {posts.length > 0 && (
-                <span className="ink-latest-page">
-                  第 {currentPage} / {totalPages} 页
-                </span>
-              )}
-            </div>
+        <section aria-labelledby="ink-latest-heading">
+          <h2 id="ink-latest-heading" className="sr-only">
+            最新文章
+          </h2>
 
-            {posts.length === 0 ? (
-              <div className="ink-empty-state">还没有文章</div>
-            ) : listPosts.length > 0 ? (
-              <div>
-                {listPosts.map((post) => {
-                  const { day, ym } = splitInkDate(post.published_at)
-                  return (
-                    <article key={post.slug}>
-                      <Link href={`/${post.slug}`} className="ink-post-row">
-                        <time
-                          dateTime={formatDateCompact(post.published_at)}
-                          className="ink-post-date"
-                        >
-                          <span className="ink-post-day">{day}</span>
-                          <span className="ink-post-ym">{ym}</span>
-                        </time>
+          {posts.length === 0 ? (
+            <div className="ink-empty-state">还没有文章</div>
+          ) : (
+            listPosts.length > 0 && (
+              <div className="ink-list">
+                {groupByYear(listPosts).map((group, index) => (
+                  <div key={`${group.year}-${index}`} className="ink-year">
+                    <div className="ink-year-label">{group.year}</div>
+                    <div className="ink-year-posts">
+                      {group.posts.map((post) => {
+                        const date = inkDate(post.published_at)
+                        return (
+                          <article key={post.slug}>
+                            <Link href={`/${post.slug}`} className="ink-post-row">
+                              <time dateTime={date.iso} className="ink-post-date">
+                                {date.monthDay}
+                              </time>
 
-                        <div className="ink-post-content">
-                          <h3 className="ink-post-title">
-                            {post.title}
-                            {post.password && <LockIcon />}
-                          </h3>
-                          {post.description && (
-                            <p className="ink-post-summary">{post.description}</p>
-                          )}
-                          {(post.category || post.is_pinned === 1 || post.tags.length > 0) && (
-                            <div className="ink-post-meta">
-                              {post.category && (
-                                <span className="ink-post-cat">{post.category}</span>
+                              <div className="ink-post-content">
+                                <h3 className="ink-post-title">
+                                  {post.title}
+                                  {post.password && <LockIcon />}
+                                </h3>
+                                {post.description && (
+                                  <p className="ink-post-summary">{post.description}</p>
+                                )}
+                              </div>
+
+                              {(post.category || post.is_pinned === 1 || post.tags.length > 0) && (
+                                <div className="ink-post-meta">
+                                  {post.category && (
+                                    <span className="ink-post-cat">{post.category}</span>
+                                  )}
+                                  {post.is_pinned === 1 && (
+                                    <span className="ink-post-pin">置顶</span>
+                                  )}
+                                  {post.tags.slice(0, 2).map((tag) => (
+                                    <span key={tag}>#{tag}</span>
+                                  ))}
+                                </div>
                               )}
-                              {post.is_pinned === 1 && (
-                                <span className="ink-post-pin">置顶</span>
-                              )}
-                              {post.tags.slice(0, 2).map((tag) => (
-                                <span key={tag}>#{tag}</span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </Link>
-                    </article>
-                  )
-                })}
+                            </Link>
+                          </article>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
-            ) : (
-              <div className="ink-empty-state">暂无更多文章</div>
-            )}
+            )
+          )}
 
-            <div className="ink-pagination-wrap">
-              <Pagination currentPage={currentPage} totalPages={totalPages} basePath="/" />
-            </div>
-          </section>
-
-          <aside className="ink-aside" aria-label="侧边栏">
-            {categories.length > 0 && (
-              <section>
-                <h2 className="ink-aside-heading">分类</h2>
-                <div className="ink-aside-cats">
-                  {categories.map((cat) => (
-                    <Link
-                      key={cat.slug}
-                      href={`/category/${cat.slug}`}
-                      className="ink-aside-cat-link"
-                    >
-                      <span>{cat.name}</span>
-                      {typeof cat.postCount === 'number' && (
-                        <span className="ink-aside-cat-count">{cat.postCount}</span>
-                      )}
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            <section className="ink-rss-box">
-              <div className="ink-rss-head">
-                <span className="ink-rss-badge" aria-hidden="true">
-                  <RssIcon size={16} />
-                </span>
-                <h2 className="ink-rss-title">RSS 订阅</h2>
-              </div>
-              <p className="ink-rss-desc">通过 RSS 阅读器订阅最新文章更新。</p>
-              <a href="/feed.xml" className="ink-rss-link">
-                通过 RSS 订阅 →
-              </a>
-            </section>
-          </aside>
-        </div>
+          <div className="ink-pagination-wrap">
+            <Pagination currentPage={currentPage} totalPages={totalPages} basePath="/" />
+          </div>
+        </section>
       </main>
 
       <SiteFooter />

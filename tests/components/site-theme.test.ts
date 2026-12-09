@@ -100,7 +100,7 @@ describe('#247 owner-controlled site theme', () => {
     expect(host.querySelector('.theme-home-terminal')).toBeNull()
   })
 
-  it('renders the ink home with real posts, pinned featured block, categories, and RSS links', async () => {
+  it('renders the ink home as a pinned lead plus a year-grouped index, leaving categories and RSS to the site header', async () => {
     const samplePosts: HomeProps['posts'] = [
       {
         id: 1,
@@ -146,20 +146,23 @@ describe('#247 owner-controlled site theme', () => {
       initialTheme: 'ink',
       posts: samplePosts,
       categories: [
-        { name: '工程', slug: 'engineering', postCount: 4 },
-        { name: '随笔', slug: 'essays', postCount: 2 },
+        { name: '工程', slug: 'engineering' },
+        { name: '随笔', slug: 'essays' },
       ],
       navLinks: [{ label: '关于', url: '/about', openInNewTab: false }],
       categorySlugMap: { '工程': 'engineering', '随笔': 'essays' },
     }))
     expect(host.querySelector('.theme-home-ink')).not.toBeNull()
-    expect(host.querySelector('.ink-featured-title')?.textContent).toContain('置顶文章标题')
-    expect(host.querySelector('.ink-featured-art-glyph')?.textContent).toBe('工程')
+    expect(host.querySelector('.ink-lead-title')?.textContent).toContain('置顶文章标题')
+    expect(host.querySelector('.ink-seal')?.textContent).toBe('工程')
     expect(host.querySelectorAll('.ink-post-row')).toHaveLength(1)
     expect(host.querySelector('.ink-post-title')?.textContent).toContain('最新一篇笔记')
-    expect(host.querySelector('.ink-aside-cat-count')?.textContent).toBe('4')
-    expect(host.querySelector('.ink-hero a[href="/feed.xml"]')).not.toBeNull()
-    expect(host.querySelector('.ink-hero a[href="/about"]')).not.toBeNull()
+    expect(host.querySelector('.ink-post-row .ink-post-cat')?.textContent).toBe('随笔')
+    expect(host.querySelector('.ink-year-label')?.textContent).toBe('2025')
+    expect(host.querySelector('.ink-post-date')?.textContent).toBe('11.21')
+    expect(host.querySelector('aside')).toBeNull()
+    expect(host.querySelector('main a[href="/feed.xml"]')).toBeNull()
+    expect(host.querySelector('.site-header button[aria-expanded]')?.textContent).toContain('分类')
   })
 
   it('bootstrap leaves the server theme intact despite old local storage', () => {
