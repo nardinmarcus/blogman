@@ -37,11 +37,17 @@ function normalizeWhitespace(value: string): string {
   return value.replace(/\s+/g, ' ').trim()
 }
 
+/** `slice(0, maxLength)` that never ends on the first half of a surrogate pair. */
+function sliceWholeCharacters(value: string, maxLength: number): string {
+  const clipped = value.slice(0, maxLength)
+  return /[\uD800-\uDBFF]$/.test(clipped) ? clipped.slice(0, -1) : clipped
+}
+
 function truncateDescription(value: string, maxLength: number): string {
   const normalized = normalizeWhitespace(value)
   if (!normalized || normalized.length <= maxLength) return normalized
 
-  const clipped = normalized.slice(0, maxLength).trim()
+  const clipped = sliceWholeCharacters(normalized, maxLength).trim()
   const boundary = Math.max(
     clipped.lastIndexOf('.'),
     clipped.lastIndexOf('!'),
