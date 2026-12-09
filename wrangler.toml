@@ -5,6 +5,11 @@ compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 # 免费版 Worker 上传上限 3 MiB；open-next 产物不压缩会超限，部署时必须压缩。
 minify = true
 
+# Smart Placement：让 Worker 跑在 D1（APAC）附近，而不是访客所在节点，
+# 每轮查询都在同地域往返。
+[placement]
+mode = "smart"
+
 [dev]
 port = 8788
 
