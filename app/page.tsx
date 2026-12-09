@@ -36,8 +36,10 @@ export default async function Home({
   try {
     const env = await getAppCloudflareEnv()
     if (env?.DB) {
-      const headerData = await getSiteHeaderData(env.DB)
-      ;[posts, totalCount] = await Promise.all([
+      // One wave: header data and the article list don't depend on each other.
+      let headerData: Awaited<ReturnType<typeof getSiteHeaderData>>
+      ;[headerData, posts, totalCount] = await Promise.all([
+        getSiteHeaderData(env.DB),
         listPublicArticles(env.DB, { limit: PAGE_SIZE, offset: (currentPage - 1) * PAGE_SIZE }),
         countPublicArticles(env.DB),
       ])
