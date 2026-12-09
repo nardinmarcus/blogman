@@ -15,12 +15,6 @@ const markdownParser = markdownit({
   linkify: true,
 })
 
-function attrMap(token: { attrs?: [string, string][] | null }): Record<string, string> {
-  const out: Record<string, string> = {}
-  if (token.attrs) for (const [key, value] of token.attrs) out[key] = value
-  return out
-}
-
 function getAttr(token: { attrs?: [string, string][] | null }, name: string): string | undefined {
   if (!token.attrs) return undefined
   const found = token.attrs.find(([key]) => key === name)

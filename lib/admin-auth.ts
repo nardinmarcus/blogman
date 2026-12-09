@@ -41,10 +41,6 @@ export async function getAdminAuthConfigError(): Promise<string | null> {
   return `管理员鉴权未配置完成：缺少 ${missing.join('、')}`
 }
 
-export async function isAdminAuthConfigured(): Promise<boolean> {
-  return (await getAdminAuthConfigError()) === null
-}
-
 export const COOKIE_NAME = 'blogman_admin'
 export const COOKIE_MAX_AGE = 60 * 60 * 24 * 30 // 30 天
 

@@ -31,16 +31,6 @@ function sameMarks(a?: TiptapMark[], b?: TiptapMark[]): boolean {
   return true
 }
 
-function mergeMarks(a: TiptapMark[], b: TiptapMark[]): TiptapMark[] {
-  const out = [...a]
-  for (const m of b) {
-    if (!out.some((x) => x.type === m.type && JSON.stringify(x.attrs) === JSON.stringify(m.attrs))) {
-      out.push(m)
-    }
-  }
-  return out
-}
-
 function normalizeMarks(marks?: TiptapMark[]): TiptapMark[] | undefined {
   if (!marks || marks.length === 0) return undefined
   const seen = new Map<string, TiptapMark>()
@@ -70,10 +60,6 @@ function normalizeMarks(marks?: TiptapMark[]): TiptapMark[] | undefined {
   }
   const sorted = [...seen.values()].sort((a, b) => a.type.localeCompare(b.type))
   return sorted
-}
-
-interface NormalizedOutput {
-  node: TiptapNode | null
 }
 
 /**

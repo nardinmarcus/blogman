@@ -7,7 +7,7 @@
  * Anything outside the whitelist FAILS CLOSED with a readable error.
  */
 
-import type { TiptapMark, TiptapNode, TiptapJSONDocument } from './types'
+import type { TiptapNode, TiptapJSONDocument } from './types'
 
 /**
  * Allowed node names → allowed attribute keys. Unknown attribute keys are

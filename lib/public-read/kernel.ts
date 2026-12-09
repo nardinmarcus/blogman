@@ -20,7 +20,6 @@ import {
   discoveryConditions,
   readCanonicalRows,
 } from './canon'
-import { resolveArticleAddress } from '@/lib/slug-address'
 import type {
   PublicArticle,
   PublicArticleResolution,

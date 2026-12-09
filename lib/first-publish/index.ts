@@ -20,7 +20,6 @@ export {
   readPublicationState,
   recordReceipt,
   FIRST_PUBLISH_DEFAULT_SITE_URL,
-  FIRST_PUBLISH_DRAFT_LIFECYCLE,
   FIRST_PUBLISH_PUBLISHED_LIFECYCLE,
 } from './kernel'
 export type {

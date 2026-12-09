@@ -927,34 +927,6 @@ function authorityRowFromSnapshot(
   }
 }
 
-/** Rebuild a full authority row from the latest frozen snapshot + a field patch. */
-function nextAuthorityRow(
-  postRef: number,
-  current: ArticleIdentitySnapshot,
-  patch: Partial<ArticleSnapshotFields>,
-  now: number,
-): PostAuthorityRow {
-  const fields = { ...current.fields, ...patch }
-  return {
-    id: postRef,
-    slug: fields.slug,
-    title: fields.title,
-    content: current.original_content ?? '',
-    html: current.original_html ?? '',
-    description: fields.description,
-    category: fields.category,
-    tags: fields.tags,
-    status: fields.status,
-    password: fields.password,
-    is_pinned: fields.is_pinned ?? 0,
-    is_hidden: fields.is_hidden ?? 0,
-    cover_image: fields.cover_image,
-    deleted_at: fields.deleted_at,
-    published_at: fields.published_at,
-    updated_at: now,
-  }
-}
-
 async function runArticleLevelCommand(
   db: Database,
   spec: ArticleLevelSpec,

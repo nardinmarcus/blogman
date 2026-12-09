@@ -10,7 +10,6 @@
  */
 
 export {
-  buildPromotedVersionRecord,
   compareRevision,
   discardRevision,
   evidenceDigest,
@@ -19,7 +18,6 @@ export {
   promoteRevision,
   promotionIdFor,
   pruneRestorePoints,
-  readRestorePointSnapshot,
   readRevisionState,
   resolveFormalAnchor,
   restoreOperationIdFor,
