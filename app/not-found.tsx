@@ -3,7 +3,7 @@ import { getAppCloudflareEnv } from '@/lib/cloudflare'
 import { getSiteHeaderData, type SiteCategoryLink, type SiteNavLink } from '@/lib/site'
 import { listPublicArticles } from '@/lib/public-read'
 import { formatDate } from '@/lib/public-date'
-import type { Theme } from '@/lib/appearance'
+import { DEFAULT_THEME, type Theme } from '@/lib/appearance'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
 
@@ -14,7 +14,7 @@ const RECENT_LIMIT = 5
 export default async function NotFound() {
   let navLinks: SiteNavLink[] = []
   let categories: SiteCategoryLink[] = []
-  let defaultTheme: Theme = 'default'
+  let defaultTheme: Theme = DEFAULT_THEME
   let recent: Awaited<ReturnType<typeof listPublicArticles>> = []
   try {
     const env = await getAppCloudflareEnv()

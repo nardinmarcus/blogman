@@ -87,6 +87,8 @@ export const THEME_DEFINITIONS = [
 export type Theme = (typeof THEME_DEFINITIONS)[number]['id']
 export type ThemeDefinition = (typeof THEME_DEFINITIONS)[number]
 
+export const DEFAULT_THEME: Theme = 'ink'
+
 export const THEME_OPTIONS = THEME_DEFINITIONS.map(({ id, label, description }) => ({
   id,
   label,
@@ -101,6 +103,6 @@ export function isTheme(value: string | null | undefined): value is Theme {
   return THEME_DEFINITIONS.some((theme) => theme.id === value)
 }
 
-export function normalizeTheme(value: string | null | undefined, fallback: Theme = 'default'): Theme {
+export function normalizeTheme(value: string | null | undefined, fallback: Theme = DEFAULT_THEME): Theme {
   return isTheme(value) ? value : fallback
 }

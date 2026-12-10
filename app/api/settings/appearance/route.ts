@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { normalizeTheme } from '@/lib/appearance'
+import { DEFAULT_THEME, normalizeTheme } from '@/lib/appearance'
 import { getAppCloudflareEnv } from '@/lib/cloudflare'
 import { getSetting } from '@/lib/db'
 import { migrationRequiredResponse } from '@/lib/database-errors'
@@ -8,7 +8,7 @@ export async function GET() {
   try {
     const env = await getAppCloudflareEnv()
     if (!env?.DB) {
-      return NextResponse.json({ font: '', defaultTheme: 'default' })
+      return NextResponse.json({ font: '', defaultTheme: DEFAULT_THEME })
     }
 
     const [font, defaultTheme] = await Promise.all([
@@ -23,6 +23,6 @@ export async function GET() {
   } catch (error) {
     const response = migrationRequiredResponse(error)
     if (response) return response
-    return NextResponse.json({ font: '', defaultTheme: 'default' })
+    return NextResponse.json({ font: '', defaultTheme: DEFAULT_THEME })
   }
 }

@@ -5,7 +5,7 @@ import "./globals.css";
 import { GlobalShortcuts } from "@/components/GlobalShortcuts";
 import { ToastProvider } from "@/components/Toast";
 import { CustomJsInjector } from "@/components/CustomJsInjector";
-import { FONT_CONFIG, normalizeTheme, type Theme } from "@/lib/appearance";
+import { DEFAULT_THEME, FONT_CONFIG, normalizeTheme, type Theme } from "@/lib/appearance";
 import { getThemeDefinition } from "@/lib/themes";
 import { getAppCloudflareEnv } from "@/lib/cloudflare";
 import { getPublicSettingForRequest } from "@/lib/public-request-data";
@@ -97,7 +97,7 @@ export default async function RootLayout({
 
   let customJs = ''
   let bodyFont = ''
-  let defaultTheme: Theme = 'default'
+  let defaultTheme: Theme = DEFAULT_THEME
   try {
     const env = await getAppCloudflareEnv()
     if (env?.DB) {

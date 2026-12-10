@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { THEME_OPTIONS, normalizeTheme } from '@/lib/appearance'
+import { DEFAULT_THEME, THEME_OPTIONS, normalizeTheme } from '@/lib/appearance'
 import { THEME_DEFINITIONS, getThemeDefinition } from '@/lib/themes'
 
 const REQUIRED_THEME_TOKENS = [
@@ -79,7 +79,8 @@ describe('#249 complete theme registry', () => {
     expect(getThemeDefinition('porcelain')).toMatchObject({ home: 'refined', header: 'standard', colorScheme: 'system' })
     expect(getThemeDefinition('mist')).toMatchObject({ home: 'refined', header: 'standard', colorScheme: 'system' })
     expect(getThemeDefinition('ink')).toMatchObject({ home: 'ink', header: 'ink', colorScheme: 'light' })
-    expect(normalizeTheme('not-a-theme')).toBe('default')
+    expect(normalizeTheme('not-a-theme')).toBe('ink')
+    expect(normalizeTheme(null)).toBe(DEFAULT_THEME)
   })
 
   it('keeps registry color-scheme policies consistent with the CSS dark-mode surface', () => {

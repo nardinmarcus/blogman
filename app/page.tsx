@@ -1,5 +1,5 @@
 import { getAppCloudflareEnv } from '@/lib/cloudflare'
-import { type Theme } from '@/lib/appearance'
+import { DEFAULT_THEME, type Theme } from '@/lib/appearance'
 import type { SiteCategoryLink, SiteNavLink } from '@/lib/site'
 import { getSiteHeaderData } from '@/lib/site'
 import { HomeClient } from '@/components/HomeClient'
@@ -32,7 +32,7 @@ export default async function Home({
   let totalCount = 0
   let navLinks: SiteNavLink[] = []
   let categories: SiteCategoryLink[] = []
-  let defaultTheme: Theme = 'default'
+  let defaultTheme: Theme = DEFAULT_THEME
   try {
     const env = await getAppCloudflareEnv()
     if (env?.DB) {

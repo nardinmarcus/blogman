@@ -7,7 +7,7 @@ import { SearchEntry } from './SearchEntry'
 import { SiteNavLink as ConfiguredSiteNavLink } from './SiteNavLink'
 import { useAdminSession } from '@/lib/admin-session-client'
 import type { Theme } from '@/lib/appearance'
-import { getThemeDefinition } from '@/lib/themes'
+import { DEFAULT_THEME, getThemeDefinition } from '@/lib/themes'
 import type { SiteCategoryLink, SiteNavLink } from '@/lib/site'
 
 export type NavLink = SiteNavLink
@@ -87,7 +87,7 @@ export function SiteHeader({
   categories = [],
   activeCategorySlug = null,
   stickyOnMobile = true,
-  initialTheme = 'default',
+  initialTheme = DEFAULT_THEME,
 }: SiteHeaderProps) {
   const links = navLinks && navLinks.length > 0 ? navLinks : defaultNavLinks
   const { authenticated: isAdmin } = useAdminSession()
