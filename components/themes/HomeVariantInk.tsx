@@ -171,15 +171,19 @@ export function HomeVariantInk({
 
                               {(post.category || post.is_pinned === 1 || post.tags.length > 0) && (
                                 <div className="ink-post-meta">
+                                  {(post.is_pinned === 1 || post.tags.length > 0) && (
+                                    <div className="ink-post-tags">
+                                      {post.is_pinned === 1 && (
+                                        <span className="ink-post-pin">置顶</span>
+                                      )}
+                                      {post.tags.slice(0, 2).map((tag) => (
+                                        <span key={tag}>#{tag}</span>
+                                      ))}
+                                    </div>
+                                  )}
                                   {post.category && (
-                                    <span className="ink-post-cat">{post.category}</span>
+                                    <span className="ink-post-chip">{post.category}</span>
                                   )}
-                                  {post.is_pinned === 1 && (
-                                    <span className="ink-post-pin">置顶</span>
-                                  )}
-                                  {post.tags.slice(0, 2).map((tag) => (
-                                    <span key={tag}>#{tag}</span>
-                                  ))}
                                 </div>
                               )}
                             </Link>
