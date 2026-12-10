@@ -6,7 +6,7 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
 import type { SiteCategoryLink, SiteNavLink } from '@/lib/site'
 import { getSiteHeaderData } from '@/lib/site'
-import type { Theme } from '@/lib/appearance'
+import { DEFAULT_THEME, type Theme } from '@/lib/appearance'
 import { rethrowIfDatabaseMigrationRequired } from '@/lib/database-errors'
 
 export const metadata = {
@@ -25,7 +25,7 @@ export default async function SearchPage({
   let posts: Awaited<ReturnType<typeof searchPublicArticles>> = []
   let navLinks: SiteNavLink[] = []
   let categories: SiteCategoryLink[] = []
-  let defaultTheme: Theme = 'default'
+  let defaultTheme: Theme = DEFAULT_THEME
 
   try {
     const env = await getAppCloudflareEnv()

@@ -1192,7 +1192,9 @@ html:has(dialog[data-app-dialog][open]) {
   --status-on: #1a1c2e;
 }
 
-/* ── 后台工作台「墨与朱砂」：纯白纸面、墨黑文字、朱砂一色强调；固定浅色，不随公开站点主题泄漏 ── */
+/* ── 「墨与朱砂」：纯白纸面、墨黑文字、朱砂一色强调；固定浅色。
+   公开主题 ink 与后台工作台共用同一组颜色，保证前后台一致；后台的圆角收紧只作用于工作台。 ── */
+[data-theme="ink"],
 [data-theme-scope="workbench"] {
   color-scheme: light;
   --background: #ffffff;
@@ -1224,17 +1226,32 @@ html:has(dialog[data-app-dialog][open]) {
   --logo-font: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
   --workbench-rule-strong: #17171a;
   --workbench-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --status-success: #057447;
+  --status-warning: #955506;
+  --status-danger: #c51d3a;
+  --status-info: #026aa0;
+  --status-on: #ffffff;
+}
+
+/* 公开主题 ink：分类只用墨与朱砂两色，不再出现彩色分类点。 */
+[data-theme="ink"] {
+  --category-ai-tools: #b8432f;
+  --category-ai-tutorials: #b8432f;
+  --category-product: #b8432f;
+  --category-startup: #b8432f;
+  --category-brain-gym: #b8432f;
+  --category-tech: #b8432f;
+  --category-life: #b8432f;
+  --category-default: #b8432f;
+}
+
+[data-theme-scope="workbench"] {
   /* 收紧圆角：后台的卡片、输入框、按钮统一用克制的小圆角。 */
   --radius-md: 4px;
   --radius-lg: 4px;
   --radius-xl: 4px;
   --radius-2xl: 6px;
   --radius-3xl: 8px;
-  --status-success: #057447;
-  --status-warning: #955506;
-  --status-danger: #c51d3a;
-  --status-info: #026aa0;
-  --status-on: #ffffff;
 }
 
 /* ── 终端主题：文章内容深色适配 ── */
@@ -1275,6 +1292,10 @@ html:has(dialog[data-app-dialog][open]) {
 }
 
 /* ── 杂志编辑主题：文章内容适配 ── */
+[data-theme="ink"] :is(.novel-prose, .rich-content) :is(h1, h2, h3) {
+  font-family: var(--workbench-serif);
+}
+
 [data-theme="editorial"] :is(.novel-prose, .rich-content) h1,
 [data-theme="editorial"] :is(.novel-prose, .rich-content) h2,
 [data-theme="editorial"] :is(.novel-prose, .rich-content) h3 {
@@ -1308,6 +1329,19 @@ html:has(dialog[data-app-dialog][open]) {
   max-width: 860px;
   padding-left: 32px;
   padding-right: 32px;
+}
+
+/* 墨与朱砂：1200px 宽度 */
+[data-theme="ink"] .site-header-inner {
+  max-width: 1200px;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+[data-theme="ink"] .site-header button[aria-label="搜索"] svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
 }
 
 /* 杂志编辑：全宽 + 48px 内边距 */
@@ -1351,7 +1385,8 @@ html:has(dialog[data-app-dialog][open]) {
 /* 精致极简：860px */
 [data-theme="refined"] .page-main,
 [data-theme="porcelain"] .page-main,
-[data-theme="mist"] .page-main {
+[data-theme="mist"] .page-main,
+[data-theme="ink"] .page-main {
   max-width: 860px;
 }
 
@@ -1370,6 +1405,7 @@ html:has(dialog[data-app-dialog][open]) {
 [data-theme="refined"] .article-page-main,
 [data-theme="porcelain"] .article-page-main,
 [data-theme="mist"] .article-page-main,
+[data-theme="ink"] .article-page-main,
 [data-theme="editorial"] .article-page-main,
 [data-theme="terminal"] .article-page-main {
   max-width: min(100%, 92rem);
@@ -1378,6 +1414,294 @@ html:has(dialog[data-app-dialog][open]) {
 /* 精致极简主页：列表首尾不画分隔线，页脚不加上边线 */
 .theme-home-refined footer {
   border-top: 0;
+}
+
+/* ── 墨与朱砂首页 ── */
+.theme-home-ink {
+  overflow-x: clip;
+}
+
+.theme-home-ink footer {
+  background: var(--editor-soft);
+}
+
+.theme-home-ink .ink-home-main {
+  max-width: 1200px;
+  padding: 0 24px 96px;
+}
+
+.theme-home-ink .ink-intro {
+  padding: 64px 0 40px;
+}
+
+.theme-home-ink .ink-intro-title {
+  margin: 0;
+  font-family: var(--workbench-serif);
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--editor-ink);
+}
+
+/* 首篇：一枚朱砂印 + 标题，不再占一整屏 */
+.theme-home-ink .ink-lead {
+  border-top: 1px solid var(--editor-ink);
+}
+
+.theme-home-ink .ink-lead-link {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: start;
+  padding: 36px 0 40px;
+  color: var(--editor-ink);
+  text-decoration: none;
+}
+
+.theme-home-ink .ink-seal {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--editor-accent);
+  color: var(--editor-accent-ink);
+  font-family: var(--workbench-serif);
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 700;
+  user-select: none;
+  transition: background-color 0.2s ease;
+}
+
+.theme-home-ink .ink-seal::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  opacity: 0.55;
+}
+
+.theme-home-ink .ink-lead-link:hover .ink-seal {
+  background: var(--editor-accent-strong);
+}
+
+.theme-home-ink .ink-lead-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.theme-home-ink .ink-lead-title {
+  margin: 0;
+  max-width: 24em;
+  font-family: var(--workbench-serif);
+  font-size: clamp(24px, 2.7vw, 34px);
+  line-height: 1.32;
+  font-weight: 700;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  transition: color 0.15s ease;
+}
+
+.theme-home-ink .ink-lead-link:hover .ink-lead-title {
+  color: var(--editor-accent);
+}
+
+.theme-home-ink .ink-lead-desc {
+  margin: 0;
+  max-width: 42em;
+  color: var(--editor-muted);
+  font-size: 16px;
+  line-height: 1.75;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.theme-home-ink .ink-lead-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--stone-gray);
+}
+
+.theme-home-ink .ink-lead-meta time {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.theme-home-ink .ink-lead-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--editor-accent);
+  font-weight: 600;
+}
+
+/* 文章索引：按年份分组，年份停在左侧栏 */
+.theme-home-ink .ink-list {
+  border-bottom: 1px solid var(--editor-line);
+}
+
+.theme-home-ink .ink-year {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: 24px;
+  border-top: 1px solid var(--editor-ink);
+}
+
+.theme-home-ink .ink-year-label {
+  position: sticky;
+  top: 76px;
+  align-self: start;
+  padding: 17px 0 20px;
+  font-family: var(--workbench-serif);
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--editor-ink);
+}
+
+.theme-home-ink .ink-year-posts > article + article {
+  border-top: 1px solid var(--editor-line);
+}
+
+.theme-home-ink .ink-post-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) minmax(100px, 180px);
+  column-gap: 24px;
+  row-gap: 8px;
+  align-items: start;
+  padding: 20px 0;
+  color: var(--editor-ink);
+  text-decoration: none;
+}
+
+.theme-home-ink .ink-post-date {
+  padding-top: 5px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--stone-gray);
+}
+
+.theme-home-ink .ink-post-content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.theme-home-ink .ink-post-title {
+  margin: 0;
+  font-family: var(--workbench-serif);
+  font-size: 20px;
+  line-height: 1.45;
+  font-weight: 700;
+  color: var(--editor-ink);
+  overflow-wrap: anywhere;
+  transition: color 0.15s ease;
+}
+
+.theme-home-ink .ink-post-row:hover .ink-post-title {
+  color: var(--editor-accent);
+}
+
+.theme-home-ink .ink-post-summary {
+  margin: 0;
+  max-width: 44em;
+  color: var(--editor-muted);
+  font-size: 14.5px;
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.theme-home-ink .ink-post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  padding-top: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--stone-gray);
+  text-align: right;
+}
+
+.theme-home-ink .ink-post-cat {
+  color: var(--editor-accent);
+  font-weight: 500;
+}
+
+.theme-home-ink .ink-post-pin {
+  color: var(--editor-accent);
+}
+
+.theme-home-ink .ink-empty-state {
+  border-top: 1px solid var(--editor-ink);
+  text-align: center;
+  padding: 64px 0;
+  color: var(--stone-gray);
+  font-size: 14px;
+}
+
+.theme-home-ink .ink-pagination-wrap {
+  padding-top: 8px;
+}
+
+.theme-home-ink :is(a, button):focus-visible {
+  outline: 2px solid var(--editor-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+  .theme-home-ink .ink-lead-link {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .theme-home-ink .ink-seal {
+    width: 64px;
+    height: 64px;
+    font-size: 23px;
+  }
+
+  .theme-home-ink .ink-seal::after {
+    inset: 4px;
+  }
+
+  .theme-home-ink .ink-year {
+    display: block;
+  }
+
+  .theme-home-ink .ink-year-label {
+    position: static;
+    padding: 16px 0 0;
+    font-size: 20px;
+  }
+
+  .theme-home-ink .ink-post-row {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .theme-home-ink .ink-post-meta {
+    grid-column: 2;
+    justify-content: flex-start;
+    padding-top: 0;
+    text-align: left;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1392,6 +1716,7 @@ html:has(dialog[data-app-dialog][open]) {
   [data-theme="refined"] .site-header-inner,
   [data-theme="porcelain"] .site-header-inner,
   [data-theme="mist"] .site-header-inner,
+  [data-theme="ink"] .site-header-inner,
   [data-theme="editorial"] .site-header-inner,
   [data-theme="terminal"] .site-header-inner {
     padding-left: 16px;
@@ -1400,6 +1725,7 @@ html:has(dialog[data-app-dialog][open]) {
 
   [data-theme="porcelain"] .page-main,
   [data-theme="mist"] .page-main,
+  [data-theme="ink"] .page-main,
   [data-theme="editorial"] .page-main,
   [data-theme="terminal"] .page-main {
     padding-left: 16px;
@@ -1431,6 +1757,45 @@ html:has(dialog[data-app-dialog][open]) {
 
   .theme-home-refined .refined-post-title {
     font-size: 20px !important;
+  }
+
+  .theme-home-ink .ink-home-main {
+    padding: 0 16px 72px;
+  }
+
+  .theme-home-ink .ink-intro {
+    padding: 36px 0 28px;
+  }
+
+  .theme-home-ink .ink-lead-link {
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 16px;
+    padding: 24px 0 28px;
+  }
+
+  .theme-home-ink .ink-seal {
+    width: 52px;
+    height: 52px;
+    font-size: 19px;
+  }
+
+  .theme-home-ink .ink-lead-title {
+    font-size: 22px;
+    text-wrap: wrap;
+  }
+
+  .theme-home-ink .ink-lead-desc {
+    font-size: 15px;
+  }
+
+  .theme-home-ink .ink-post-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 16px;
+    padding: 18px 0;
+  }
+
+  .theme-home-ink .ink-post-title {
+    font-size: 18px;
   }
 
   .theme-home-editorial .editorial-nav-bar {

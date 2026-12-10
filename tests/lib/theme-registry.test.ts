@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { THEME_OPTIONS, normalizeTheme } from '@/lib/appearance'
+import { DEFAULT_THEME, THEME_OPTIONS, normalizeTheme } from '@/lib/appearance'
 import { THEME_DEFINITIONS, getThemeDefinition } from '@/lib/themes'
 
 const REQUIRED_THEME_TOKENS = [
@@ -58,8 +58,8 @@ describe('#249 complete theme registry', () => {
     for (const definition of THEME_DEFINITIONS) {
       expect(definition.label.length).toBeGreaterThan(0)
       expect(definition.description.length).toBeGreaterThan(0)
-      expect(definition.home).toMatch(/^(default|refined|editorial|terminal)$/)
-      expect(definition.header).toMatch(/^(standard|editorial|terminal)$/)
+      expect(definition.home).toMatch(/^(default|refined|ink|editorial|terminal)$/)
+      expect(definition.header).toMatch(/^(standard|ink|editorial|terminal)$/)
       expect(definition.colorScheme).toMatch(/^(system|light|dark)$/)
       expect(definition.scope).toBe('public')
       expect(getThemeDefinition(definition.id)).toEqual(definition)
@@ -72,12 +72,15 @@ describe('#249 complete theme registry', () => {
       'refined',
       'porcelain',
       'mist',
+      'ink',
       'editorial',
       'terminal',
     ])
     expect(getThemeDefinition('porcelain')).toMatchObject({ home: 'refined', header: 'standard', colorScheme: 'system' })
     expect(getThemeDefinition('mist')).toMatchObject({ home: 'refined', header: 'standard', colorScheme: 'system' })
-    expect(normalizeTheme('not-a-theme')).toBe('default')
+    expect(getThemeDefinition('ink')).toMatchObject({ home: 'ink', header: 'ink', colorScheme: 'light' })
+    expect(normalizeTheme('not-a-theme')).toBe('ink')
+    expect(normalizeTheme(null)).toBe(DEFAULT_THEME)
   })
 
   it('keeps registry color-scheme policies consistent with the CSS dark-mode surface', () => {
@@ -110,6 +113,11 @@ describe('#249 complete theme registry', () => {
     expect(adminLayout).toContain('data-theme-scope="workbench"')
     expect(css).toContain('[data-theme-scope="workbench"]')
     expect(css).toContain('color-scheme: light;')
+  })
+
+  it('shares one ink-and-vermilion palette between the public ink theme and the workbench', () => {
+    const css = readFileSync('app/globals.css', 'utf8')
+    expect(css).toMatch(/\[data-theme="ink"\],\s*\[data-theme-scope="workbench"\]\s*\{[^}]*--editor-accent: #b8432f;/)
   })
 
   it.each(THEME_DEFINITIONS.map((theme) => theme.id))('declares the complete token surface for %s', (id) => {

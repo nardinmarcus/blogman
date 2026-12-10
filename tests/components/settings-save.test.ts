@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SettingsManager } from '@/app/admin/(protected)/settings/SettingsManager'
 import { ToastProvider } from '@/components/Toast'
+import { DEFAULT_THEME } from '@/lib/appearance'
 import { detectRuntimeCapabilities } from '@/lib/runtime-capabilities'
 
 // Keep the actual four editors, tab unmounting, and toast action lifetime.
@@ -243,10 +244,10 @@ describe('#254 real settings page coordination', () => {
 
   it.each(['', 'unrecognized-theme'])('preserves raw theme %j behind the normalized presentation', async raw => {
     await mount({ initialDefaultTheme: raw }); await tab('外观')
-    expect(selected()).toBe('default')
+    expect(selected()).toBe(DEFAULT_THEME)
     await select('editorial'); await finish(0)
     await click(buttons('撤销')[0]); expect(calls[1].value).toBe(raw)
-    await finish(1); expect(selected()).toBe('default')
+    await finish(1); expect(selected()).toBe(DEFAULT_THEME)
     await select('terminal'); await finish(2)
     await click(buttons('撤销')[0]); expect(calls[3].value).toBe(raw)
   })

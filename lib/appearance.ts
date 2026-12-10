@@ -1,4 +1,4 @@
-export { THEME_OPTIONS, isTheme, normalizeTheme } from './themes'
+export { DEFAULT_THEME, THEME_OPTIONS, isTheme, normalizeTheme } from './themes'
 export type { Theme } from './themes'
 
 export const FONT_PRESETS = [

@@ -7,7 +7,7 @@ import { SearchEntry } from './SearchEntry'
 import { SiteNavLink as ConfiguredSiteNavLink } from './SiteNavLink'
 import { useAdminSession } from '@/lib/admin-session-client'
 import type { Theme } from '@/lib/appearance'
-import { getThemeDefinition } from '@/lib/themes'
+import { DEFAULT_THEME, getThemeDefinition } from '@/lib/themes'
 import type { SiteCategoryLink, SiteNavLink } from '@/lib/site'
 
 export type NavLink = SiteNavLink
@@ -87,7 +87,7 @@ export function SiteHeader({
   categories = [],
   activeCategorySlug = null,
   stickyOnMobile = true,
-  initialTheme = 'default',
+  initialTheme = DEFAULT_THEME,
 }: SiteHeaderProps) {
   const links = navLinks && navLinks.length > 0 ? navLinks : defaultNavLinks
   const { authenticated: isAdmin } = useAdminSession()
@@ -95,6 +95,7 @@ export function SiteHeader({
   const [categoryOpen, setCategoryOpen] = useState(false)
   const categoryRef = useRef<HTMLDivElement>(null)
   const headerStyle = getThemeDefinition(initialTheme).header
+  const textLinks = headerStyle === 'ink'
 
   // 点击外部关闭分类下拉
   useEffect(() => {
@@ -108,11 +109,13 @@ export function SiteHeader({
   }, [])
   const activeCategory = categories.find(c => c.slug === activeCategorySlug)
 
-  const renderLink = (link: NavLink, onClick?: () => void, iconOnly = false) => {
-    const Icon = iconOnly ? getLinkIcon(link) : null
+  const renderLink = (link: NavLink, onClick?: () => void, mode: 'icon' | 'text' | 'plain' = 'plain') => {
+    const Icon = mode === 'icon' ? getLinkIcon(link) : null
     const className = Icon
       ? iconBtnClass
-      : 'text-[var(--editor-muted)] hover:text-[var(--editor-ink)] transition-colors duration-150'
+      : mode === 'text'
+        ? textBtnClass
+        : 'text-[var(--editor-muted)] hover:text-[var(--editor-ink)] transition-colors duration-150'
     const content = Icon ? (
       <span className="inline-flex items-center" title={link.label}>
         <Icon className="w-[18px] h-[18px]" />
@@ -237,11 +240,11 @@ export function SiteHeader({
               </div>
             )}
 
-            {categories.length > 0 && links.length > 0 && (
+            {!textLinks && categories.length > 0 && links.length > 0 && (
               <span aria-hidden="true" className="h-3.5 w-px bg-[var(--editor-muted)] opacity-30" />
             )}
-            {links.map(link => renderLink(link, undefined, true))}
-            {links.length > 0 && (
+            {links.map(link => renderLink(link, undefined, textLinks ? 'text' : 'icon'))}
+            {!textLinks && links.length > 0 && (
               <span aria-hidden="true" className="h-3.5 w-px bg-[var(--editor-muted)] opacity-30" />
             )}
             <SearchEntry />

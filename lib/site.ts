@@ -1,4 +1,4 @@
-import { normalizeTheme, type Theme } from '@/lib/appearance'
+import { DEFAULT_THEME, normalizeTheme, type Theme } from '@/lib/appearance'
 import { getPublicCategories } from '@/lib/db'
 import { getPublicSettingForRequest } from '@/lib/public-request-data'
 import { rethrowIfDatabaseMigrationRequired } from '@/lib/database-errors'
@@ -21,7 +21,7 @@ export async function getSiteHeaderData(db: D1Database): Promise<{
 }> {
   let navLinks: SiteNavLink[] = []
   let categories: SiteCategoryLink[] = []
-  let defaultTheme: Theme = 'default'
+  let defaultTheme: Theme = DEFAULT_THEME
 
   try {
     const [navJson, categoryRows, themeValue] = await Promise.all([

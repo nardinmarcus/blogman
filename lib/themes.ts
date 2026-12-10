@@ -53,6 +53,16 @@ export const THEME_DEFINITIONS = [
     fontResources: [THEME_FONT_RESOURCES.jetBrainsMono],
   },
   {
+    id: 'ink',
+    label: '墨与朱砂',
+    description: '纯白纸面、墨黑文字、朱砂一色强调，与后台一致',
+    home: 'ink',
+    header: 'ink',
+    colorScheme: 'light',
+    scope: 'public',
+    fontResources: [THEME_FONT_RESOURCES.jetBrainsMono, THEME_FONT_RESOURCES.notoSerifSc],
+  },
+  {
     id: 'editorial',
     label: '杂志编辑',
     description: '更强视觉层次的刊物风格',
@@ -77,6 +87,8 @@ export const THEME_DEFINITIONS = [
 export type Theme = (typeof THEME_DEFINITIONS)[number]['id']
 export type ThemeDefinition = (typeof THEME_DEFINITIONS)[number]
 
+export const DEFAULT_THEME: Theme = 'ink'
+
 export const THEME_OPTIONS = THEME_DEFINITIONS.map(({ id, label, description }) => ({
   id,
   label,
@@ -91,6 +103,6 @@ export function isTheme(value: string | null | undefined): value is Theme {
   return THEME_DEFINITIONS.some((theme) => theme.id === value)
 }
 
-export function normalizeTheme(value: string | null | undefined, fallback: Theme = 'default'): Theme {
+export function normalizeTheme(value: string | null | undefined, fallback: Theme = DEFAULT_THEME): Theme {
   return isTheme(value) ? value : fallback
 }
