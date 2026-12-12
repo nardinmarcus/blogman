@@ -18,7 +18,7 @@ interface DialogProps {
   /** When false, Escape and backdrop clicks are ignored (e.g. while submitting or for a forced choice). */
   dismissible?: boolean
   size?: keyof typeof SIZE_CLASS
-  placement?: 'center' | 'top'
+  placement?: 'center' | 'top' | 'left'
   /** Accessible name for dialogs without a visible DialogTitle. */
   label?: string
   /** Focused after opening; otherwise the browser focuses the first focusable descendant. */
@@ -110,15 +110,26 @@ function OpenDialog({
     if (latest.current.dismissible) latest.current.onClose()
   }
 
+  const placementClass =
+    placement === 'left'
+      ? 'items-stretch justify-start p-0 sm:p-0'
+      : placement === 'top'
+        ? 'items-start justify-center p-3 pt-[12vh] sm:p-4 sm:pt-[18vh]'
+        : 'items-center justify-center p-3 sm:p-4'
+
+  const panelChromeClass =
+    placement === 'left'
+      ? 'h-full w-64 max-w-[80vw] rounded-none border-r border-[var(--editor-line)] bg-[var(--editor-panel)] shadow-[0_24px_64px_rgba(0,0,0,0.22)]'
+      : `w-full ${SIZE_CLASS[size]} rounded-2xl border border-[var(--editor-line)] bg-[var(--editor-panel)] shadow-[0_24px_64px_rgba(0,0,0,0.22)]`
+
   return (
     <dialog
       ref={ref}
       aria-label={label}
       aria-labelledby={label ? undefined : titleId}
       data-app-dialog=""
-      className={`app-dialog fixed inset-0 m-0 border-0 h-full max-h-none w-full max-w-none overflow-y-auto bg-transparent p-3 text-[var(--editor-ink)] backdrop:bg-black/45 open:flex sm:p-4 ${
-        placement === 'top' ? 'items-start justify-center pt-[12vh] sm:pt-[18vh]' : 'items-center justify-center'
-      }`}
+      data-placement={placement}
+      className={`app-dialog fixed inset-0 m-0 border-0 h-full max-h-none w-full max-w-none overflow-y-auto bg-transparent text-[var(--editor-ink)] backdrop:bg-black/45 open:flex ${placementClass}`}
       onCancel={(event) => {
         event.preventDefault()
         requestClose()
@@ -143,7 +154,7 @@ function OpenDialog({
     >
       <DialogTitleContext.Provider value={titleId}>
         <div
-          className={`app-dialog-panel relative w-full ${SIZE_CLASS[size]} rounded-2xl border border-[var(--editor-line)] bg-[var(--editor-panel)] shadow-[0_24px_64px_rgba(0,0,0,0.22)] ${className}`}
+          className={`app-dialog-panel relative ${panelChromeClass} ${className}`}
         >
           {children}
         </div>
