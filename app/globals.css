@@ -311,6 +311,12 @@ html:has(dialog[data-app-dialog][open]) {
   }
 }
 
+@keyframes app-dialog-left-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
 @keyframes app-dialog-backdrop-in {
   from {
     opacity: 0;
@@ -321,12 +327,17 @@ html:has(dialog[data-app-dialog][open]) {
   animation: app-dialog-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.app-dialog[data-placement="left"][open] > .app-dialog-panel {
+  animation: app-dialog-left-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .app-dialog[open]::backdrop {
   animation: app-dialog-backdrop-in 200ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-dialog[open] > .app-dialog-panel {
+  .app-dialog[open] > .app-dialog-panel,
+  .app-dialog[data-placement="left"][open] > .app-dialog-panel {
     animation-name: app-dialog-backdrop-in;
   }
 }
