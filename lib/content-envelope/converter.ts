@@ -5,9 +5,6 @@
  *   parse(input)          → ContentEnvelope  (markdown | tiptap)
  *   normalize(tiptap)     → ContentEnvelope
  *   renderHtml(envelope)  → string
- *   serializeMarkdown(envelope) → string
- *   plainText(envelope)   → string
- *   searchProjection(envelope) → SearchProjection
  *   interpret(envelope)   → normalized doc, honoring recorded schema version
  *
  * Every produced envelope carries `provenance` (converter + schema version) so
@@ -29,11 +26,6 @@ import { ContentEnvelopeError } from './whitelist'
 import { EnvelopeSchema, normalizeDocument, toCanonicalJson } from './schema'
 import { markdownToDocument } from './markdown'
 import { renderHtml as renderHtmlImpl } from './renderer'
-import { serializeMarkdown as serializeMarkdownImpl } from './serializer'
-import {
-  plainText as plainTextImpl,
-  searchProjection as searchProjectionImpl,
-} from './plaintext'
 
 /** The most recent document schema version this converter understands. */
 export const LATEST_SCHEMA_VERSION = DOCUMENT_SCHEMA_VERSION
@@ -125,21 +117,6 @@ function assertEnvelope(envelope: ContentEnvelope): TiptapJSONDocument {
 /** Render the envelope's payload to HTML. */
 export function renderHtml(envelope: ContentEnvelope): string {
   return renderHtmlImpl(assertEnvelope(envelope))
-}
-
-/** Serialize the envelope's payload to Markdown (lossy for media nodes). */
-export function serializeMarkdown(envelope: ContentEnvelope): string {
-  return serializeMarkdownImpl(assertEnvelope(envelope))
-}
-
-/** Plain-text projection of the envelope's payload. */
-export function plainText(envelope: ContentEnvelope): string {
-  return plainTextImpl(assertEnvelope(envelope))
-}
-
-/** Search projection (text + tokens + media URLs + headings). */
-export function searchProjection(envelope: ContentEnvelope) {
-  return searchProjectionImpl(assertEnvelope(envelope))
 }
 
 export { toCanonicalJson }

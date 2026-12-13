@@ -2,8 +2,8 @@
  * B2-01 canonical content envelope — test matrix (Issue #24).
  *
  * Covers: equivalent-node normalization (attr order), empty paragraphs, mark
- * combos, complex block nesting, media references, markdown↔envelope↔markdown
- * round-trip, tiptap→HTML/plain/search projections, old-schema interpretation,
+ * combos, complex block nesting, media references, tiptap→HTML projection,
+ * old-schema interpretation,
  * separated snapshot/sync hashing, and fail-closed unknown nodes.
  */
 
@@ -19,10 +19,7 @@ import {
   normalize,
   normalizeDocument,
   parse,
-  plainText,
   renderHtml,
-  searchProjection,
-  serializeMarkdown,
   sourceSyncHash,
   toCanonicalJson,
 } from '@/lib/content-envelope'
@@ -166,83 +163,12 @@ describe('media references', () => {
     expect(html).toContain('data-math-latex')
   })
 
-  it('round-trips image through markdown serialization', () => {
-    const md = serializeMarkdown(
-      normalize({
-        type: 'doc',
-        content: [
-          {
-            type: 'paragraph',
-            content: [{ type: 'image', attrs: { src: 'http://x/i.png', alt: 'pic' } }],
-          },
-        ],
-      }),
-    )
-    expect(md).toContain('![pic](http://x/i.png)')
-  })
-
-  it('degrades non-markdown media nodes to explicit directives', () => {
-    const md = serializeMarkdown(
-      normalize({
-        type: 'doc',
-        content: [{ type: 'youtube', attrs: { src: 'https://youtu.be/x' } }],
-      }),
-    )
-    expect(md).toContain('[[blogman:youtube:https://youtu.be/x]]')
-  })
 })
 
-describe('markdown ↔ envelope ↔ markdown round-trip', () => {
-  it('is lossless across the core whitelist', () => {
-    const input = [
-      '# Title',
-      '',
-      'Intro with **bold**, *italic*, ~~strike~~, `code` and [a link](https://e.com).',
-      '',
-      '```js',
-      'const a = 1',
-      '```',
-      '',
-      '- item one',
-      '- item two',
-      '',
-      '1. first',
-      '2. second',
-      '',
-      '> a blockquote',
-      '',
-      '![alt](http://x/i.png)',
-    ].join('\n')
-
-    const envelope = parse({ markdown: input })
-    const output = serializeMarkdown(envelope)
-    // Re-parse the serialized markdown and compare normalized docs.
-    const reprocessed = parse({ markdown: output })
-    expect(toCanonicalJson(reprocessed.normalized)).toBe(toCanonicalJson(envelope.normalized))
-  })
-})
-
-describe('tiptap → envelope → projections', () => {
-  it('produces correct HTML, plain text, and search projection', () => {
+describe('tiptap → envelope → HTML', () => {
+  it('produces correct HTML', () => {
     const envelope = normalize(coreDoc())
     expect(renderHtml(envelope)).toBe('<h1>Hello</h1><p>world <strong>and</strong></p>')
-    expect(plainText(envelope)).toBe('Hello\nworld and')
-
-    const proj = searchProjection(envelope)
-    expect(proj.headings).toEqual(['Hello'])
-    expect(proj.tokens).toContain('hello')
-    expect(proj.tokens).toContain('world')
-  })
-
-  it('collects media URLs into the search projection', () => {
-    const envelope = normalize({
-      type: 'doc',
-      content: [
-        { type: 'image', attrs: { src: 'http://x/a.png' } },
-        { type: 'paragraph', content: [{ type: 'text', text: 'text body' }] },
-      ],
-    })
-    expect(searchProjection(envelope).mediaUrls).toEqual(['http://x/a.png'])
   })
 })
 
@@ -343,18 +269,8 @@ describe('representative historical sample (clean-start D1 — no live posts)', 
     '![hero](https://img.x/hero.png)',
   ].join('\n')
 
-  it('produces a stable round-trip fixed point from the representative sample', () => {
+  it('renders the representative sample', () => {
     const env = parse({ markdown: SAMPLE })
-    // serialize → re-parse is a fixed point (no drift on second pass).
-    const again = parse({ markdown: serializeMarkdown(env) })
-    expect(toCanonicalJson(again.normalized)).toBe(toCanonicalJson(env.normalized))
-  })
-
-  it('exposes media references in the search projection', () => {
-    const env = parse({ markdown: SAMPLE })
-    expect(searchProjection(env).mediaUrls).toContain('https://img.x/hero.png')
-    expect(searchProjection(env).headings).toEqual(['Blog Title', 'Section'])
-    expect(searchProjection(env).text).toContain('bullet one')
     expect(renderHtml(env)).toContain('class="language-python"')
   })
 })
