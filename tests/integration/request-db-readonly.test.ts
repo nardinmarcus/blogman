@@ -1,6 +1,3 @@
-import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { verifyApiToken } from '@/lib/admin-auth'
@@ -24,142 +21,18 @@ import {
 } from '@/lib/database-errors'
 import { getPostBySlug, getPosts, getSetting } from '@/lib/db'
 import { getSiteHeaderData } from '@/lib/site'
+import {
+  applyD1File,
+  applyLedger,
+  cleanupStates,
+  createState as createD1State,
+  literal,
+  openD1,
+  query as queryD1,
+  repoRoot,
+} from '@/tests/helpers/article-identity-state'
 
-const repoRoot = process.cwd()
-const runnerPath = join(repoRoot, 'scripts', 'migrations.mjs')
-const wranglerPath = join(repoRoot, 'node_modules', '.bin', 'wrangler')
-const stateDirectories: string[] = []
-
-function createD1State(): string {
-  const directory = mkdtempSync(join(tmpdir(), 'blogman-request-d1-'))
-  stateDirectories.push(directory)
-  return directory
-}
-
-function runD1(stateDirectory: string, sql: string) {
-  const result = spawnSync(
-    wranglerPath,
-    [
-      'd1', 'execute', 'DB', '--local', '--persist-to', stateDirectory,
-      '--config', join(repoRoot, 'wrangler.toml'), '--command', sql, '--json',
-    ],
-    { cwd: repoRoot, encoding: 'utf8' },
-  )
-  if (result.status !== 0) {
-    throw new Error(result.stdout || result.stderr)
-  }
-  return JSON.parse(result.stdout) as Array<{
-    results?: unknown[]
-    success?: boolean
-    meta?: Record<string, unknown>
-  }>
-}
-
-function queryD1<T>(stateDirectory: string, sql: string): T[] {
-  return (runD1(stateDirectory, sql).at(-1)?.results || []) as T[]
-}
-
-function applyLedger(stateDirectory: string): void {
-  const result = spawnSync(
-    process.execPath,
-    [
-      runnerPath, 'apply', '--candidate', 'request-readonly-fixture',
-      '--database', 'DB', '--local', '--persist-to', stateDirectory,
-      '--config', join(repoRoot, 'wrangler.toml'),
-    ],
-    { cwd: repoRoot, encoding: 'utf8' },
-  )
-  if (result.status !== 0) throw new Error(result.stderr || result.stdout)
-}
-
-function applyD1File(stateDirectory: string, path: string): void {
-  const result = spawnSync(
-    wranglerPath,
-    [
-      'd1', 'execute', 'DB', '--local', '--persist-to', stateDirectory,
-      '--config', join(repoRoot, 'wrangler.toml'), '--file', path, '--json',
-    ],
-    { cwd: repoRoot, encoding: 'utf8' },
-  )
-  if (result.status !== 0) throw new Error(result.stderr || result.stdout)
-}
-
-function sqlLiteral(value: unknown): string {
-  if (value === null || value === undefined) return 'NULL'
-  if (typeof value === 'number') return Number.isFinite(value) ? String(value) : 'NULL'
-  if (typeof value === 'boolean') return value ? '1' : '0'
-  return `'${String(value).replaceAll("'", "''")}'`
-}
-
-function bindSql(sql: string, values: unknown[]): string {
-  let index = 0
-  return sql.replace(/\?/g, () => {
-    if (index >= values.length) throw new Error('Missing D1 test binding')
-    return sqlLiteral(values[index++])
-  })
-}
-
-function createWranglerD1Database(stateDirectory: string): D1Database {
-  class Statement {
-    constructor(
-      private readonly sql: string,
-      private readonly values: unknown[] = [],
-    ) {}
-
-    bind(...values: unknown[]) {
-      return new Statement(this.sql, values)
-    }
-
-    async all<T>() {
-      const response = runD1(stateDirectory, bindSql(this.sql, this.values)).at(-1)
-      return {
-        results: (response?.results || []) as T[],
-        success: response?.success ?? true,
-        meta: response?.meta || {},
-      }
-    }
-
-    async first<T>() {
-      const response = await this.all<T>()
-      return response.results[0] ?? null
-    }
-
-    async run<T>() {
-      const response = runD1(stateDirectory, bindSql(this.sql, this.values)).at(-1)
-      return {
-        results: (response?.results || []) as T[],
-        success: response?.success ?? true,
-        meta: response?.meta || {},
-      }
-    }
-
-    toSql() {
-      return bindSql(this.sql, this.values)
-    }
-  }
-
-  return {
-    prepare(sql: string) {
-      return new Statement(sql)
-    },
-    async batch(statements: Statement[]) {
-      return statements.map((statement) => {
-        const response = runD1(stateDirectory, statement.toSql()).at(-1)
-        return {
-          results: response?.results || [],
-          success: response?.success ?? true,
-          meta: response?.meta || {},
-        }
-      })
-    },
-  } as unknown as D1Database
-}
-
-afterEach(() => {
-  for (const directory of stateDirectories.splice(0)) {
-    rmSync(directory, { recursive: true, force: true })
-  }
-})
+afterEach(() => cleanupStates())
 
 /**
  * #234 Phase A — seed one published article through CANONICAL facts
@@ -204,7 +77,7 @@ CREATE TABLE IF NOT EXISTS formal_publications (
   event_id TEXT NOT NULL
 );
 `
-function seedCanonicalArticle(stateDirectory: string, opts: {
+async function seedCanonicalArticle(stateDirectory: string, opts: {
   postRef?: number
   slug: string
   title: string
@@ -212,7 +85,7 @@ function seedCanonicalArticle(stateDirectory: string, opts: {
   status?: string
   password?: string | null
   isHidden?: number
-}): void {
+}): Promise<void> {
   const postRef = opts.postRef ?? 1
   const fields: Record<string, unknown> = {
     slug: opts.slug,
@@ -244,7 +117,7 @@ function seedCanonicalArticle(stateDirectory: string, opts: {
     fidelity_detail: null,
     published_at: (opts.status ?? 'draft') === 'published' ? 1700000000 : null,
   }).replaceAll("'", "''")
-  queryD1(stateDirectory, `${CANONICAL_SEED_ARTICLES}
+  await queryD1(stateDirectory, `${CANONICAL_SEED_ARTICLES}
 INSERT INTO articles (post_ref, slug, draft_ref) VALUES (${postRef}, '${opts.slug}', 'seed-${postRef}');
 INSERT INTO article_versions (article_id, version, operation_id, snapshot_json, content_snapshot_sha256)
 VALUES (${postRef}, 1, 'seed-op-${postRef}', '${snapshot}', '${'c'.repeat(64)}');
@@ -260,31 +133,31 @@ VALUES (${postRef}, 1, '${opts.slug}', 'published', 1700000000, 1700000000, 'htt
 describe('request-time D1 behavior', () => {
   it('keeps schema and mutable rows byte-for-byte stable across representative reads', { timeout: 600_000 }, async () => {
     const stateDirectory = createD1State()
-    applyLedger(stateDirectory)
+    await applyLedger(stateDirectory)
     const secret = '0123456789abcdef0123456789abcdef'
     const encryptedKey = await encryptApiKey('sk-author-runtime', secret)
-    queryD1(stateDirectory, `
+    await queryD1(stateDirectory, `
 UPDATE site_settings SET value = 'noto-serif-sc' WHERE key = 'body_font';
 INSERT INTO ai_provider_profiles (
   name, base_url, model, api_key_encrypted, api_key_masked, is_default
-) VALUES ('作者文本配置', 'https://ai.example.com/v1', 'author-text', ${sqlLiteral(encryptedKey)}, 'sk-aut...time', 1);
+) VALUES ('作者文本配置', 'https://ai.example.com/v1', 'author-text', ${literal(encryptedKey)}, 'sk-aut...time', 1);
 INSERT INTO ai_image_provider_profiles (
   name, base_url, model, api_key_encrypted, api_key_masked, is_default
-) VALUES ('作者图像配置', 'https://image.example.com/v1', 'author-image', ${sqlLiteral(encryptedKey)}, 'sk-aut...time', 1);
+) VALUES ('作者图像配置', 'https://image.example.com/v1', 'author-image', ${literal(encryptedKey)}, 'sk-aut...time', 1);
 UPDATE ai_actions SET profile_id = 1 WHERE action_key = 'improve';
 UPDATE ai_image_actions SET profile_id = 1 WHERE action_key = 'mondo_landscape';
 UPDATE ai_post_generators SET text_profile_id = 1 WHERE target_key = 'summary';
 UPDATE ai_post_generators SET image_profile_id = 1 WHERE target_key = 'cover';
 `)
-    seedCanonicalArticle(stateDirectory, { slug: 'ledger-ready', title: 'Ledger Ready', content: 'body', status: 'published' })
-    const db = createWranglerD1Database(stateDirectory)
-    const schemaBefore = queryD1(stateDirectory, `
+    await seedCanonicalArticle(stateDirectory, { slug: 'ledger-ready', title: 'Ledger Ready', content: 'body', status: 'published' })
+    const db = await openD1(stateDirectory)
+    const schemaBefore = await queryD1(stateDirectory, `
 SELECT type, name, sql FROM sqlite_schema
 WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'
   AND name NOT LIKE 'migration_ledger%'
 ORDER BY type, name
 `)
-    const rowsBefore = queryD1(stateDirectory, `
+    const rowsBefore = await queryD1(stateDirectory, `
 SELECT 'setting' AS kind, key AS row_key, json_object('value', value) AS row_value FROM site_settings
 UNION ALL SELECT 'action', action_key, json_object('id', id, 'label', label, 'description', description, 'prompt', prompt, 'temperature', temperature, 'profile_id', profile_id, 'sort_order', sort_order, 'is_enabled', is_enabled, 'is_builtin', is_builtin, 'created_at', created_at, 'updated_at', updated_at) FROM ai_actions
 UNION ALL SELECT 'image_action', action_key, json_object('id', id, 'label', label, 'description', description, 'prompt', prompt, 'aspect_ratio', aspect_ratio, 'resolution', resolution, 'size', size, 'quality', quality, 'profile_id', profile_id, 'sort_order', sort_order, 'is_enabled', is_enabled, 'is_builtin', is_builtin, 'created_at', created_at, 'updated_at', updated_at) FROM ai_image_actions
@@ -293,8 +166,8 @@ UNION ALL SELECT 'article_version', article_id || ':' || version, json_object('o
 ORDER BY kind, row_key
 `)
     const profilesBefore = {
-      text: queryD1(stateDirectory, 'SELECT * FROM ai_provider_profiles ORDER BY id'),
-      image: queryD1(stateDirectory, 'SELECT * FROM ai_image_provider_profiles ORDER BY id'),
+      text: await queryD1(stateDirectory, 'SELECT * FROM ai_provider_profiles ORDER BY id'),
+      image: await queryD1(stateDirectory, 'SELECT * FROM ai_image_provider_profiles ORDER BY id'),
     }
 
     await expect(getSetting(db, 'body_font')).resolves.toBe('noto-serif-sc')
@@ -315,13 +188,13 @@ ORDER BY kind, row_key
       expect.objectContaining({ model: 'author-image', api_key: 'sk-author-runtime' }),
     )
 
-    expect(queryD1(stateDirectory, `
+    expect(await queryD1(stateDirectory, `
 SELECT type, name, sql FROM sqlite_schema
 WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'
   AND name NOT LIKE 'migration_ledger%'
 ORDER BY type, name
 `)).toEqual(schemaBefore)
-    expect(queryD1(stateDirectory, `
+    expect(await queryD1(stateDirectory, `
 SELECT 'setting' AS kind, key AS row_key, json_object('value', value) AS row_value FROM site_settings
 UNION ALL SELECT 'action', action_key, json_object('id', id, 'label', label, 'description', description, 'prompt', prompt, 'temperature', temperature, 'profile_id', profile_id, 'sort_order', sort_order, 'is_enabled', is_enabled, 'is_builtin', is_builtin, 'created_at', created_at, 'updated_at', updated_at) FROM ai_actions
 UNION ALL SELECT 'image_action', action_key, json_object('id', id, 'label', label, 'description', description, 'prompt', prompt, 'aspect_ratio', aspect_ratio, 'resolution', resolution, 'size', size, 'quality', quality, 'profile_id', profile_id, 'sort_order', sort_order, 'is_enabled', is_enabled, 'is_builtin', is_builtin, 'created_at', created_at, 'updated_at', updated_at) FROM ai_image_actions
@@ -330,14 +203,14 @@ UNION ALL SELECT 'article_version', article_id || ':' || version, json_object('o
 ORDER BY kind, row_key
 `)).toEqual(rowsBefore)
     expect({
-      text: queryD1(stateDirectory, 'SELECT * FROM ai_provider_profiles ORDER BY id'),
-      image: queryD1(stateDirectory, 'SELECT * FROM ai_image_provider_profiles ORDER BY id'),
+      text: await queryD1(stateDirectory, 'SELECT * FROM ai_provider_profiles ORDER BY id'),
+      image: await queryD1(stateDirectory, 'SELECT * FROM ai_image_provider_profiles ORDER BY id'),
     }).toEqual(profilesBefore)
   })
 
   it('fails missing-schema paths as migration-required without leaking request secrets', { timeout: 60_000 }, async () => {
     const stateDirectory = createD1State()
-    const db = createWranglerD1Database(stateDirectory)
+    const db = await openD1(stateDirectory)
 
     await expect(getSetting(db, 'body_font')).rejects.toBeInstanceOf(DatabaseMigrationRequiredError)
     await expect(getSiteHeaderData(db)).rejects.toBeInstanceOf(DatabaseMigrationRequiredError)
@@ -362,7 +235,7 @@ ORDER BY kind, row_key
 
   it('reports a missing canonical schema as migration-required', { timeout: 60_000 }, async () => {
     const stateDirectory = createD1State()
-    const db = createWranglerD1Database(stateDirectory)
+    const db = await openD1(stateDirectory)
     let error: unknown
     try {
       await getPostBySlug(db, 'cached-post')
@@ -380,9 +253,9 @@ ORDER BY kind, row_key
 
   it('resolves a seeded canonical article by slug', { timeout: 600_000 }, async () => {
     const stateDirectory = createD1State()
-    applyLedger(stateDirectory)
-    seedCanonicalArticle(stateDirectory, { slug: 'canonical-slug', title: 'Canonical title', content: 'canonical body', status: 'published' })
-    const db = createWranglerD1Database(stateDirectory)
+    await applyLedger(stateDirectory)
+    await seedCanonicalArticle(stateDirectory, { slug: 'canonical-slug', title: 'Canonical title', content: 'canonical body', status: 'published' })
+    const db = await openD1(stateDirectory)
     await expect(getPostBySlug(db, 'canonical-slug')).resolves.toEqual(
       expect.objectContaining({ slug: 'canonical-slug', title: 'Canonical title', status: 'published' }),
     )
@@ -390,12 +263,12 @@ ORDER BY kind, row_key
 
   it('reads current canonical existence and visibility state', { timeout: 600_000 }, async () => {
     const stateDirectory = createD1State()
-    applyLedger(stateDirectory)
-    seedCanonicalArticle(stateDirectory, {
+    await applyLedger(stateDirectory)
+    await seedCanonicalArticle(stateDirectory, {
       slug: 'current-state', title: 'Current draft', content: 'current body',
       status: 'draft', password: 'new-password', isHidden: 1,
     })
-    const db = createWranglerD1Database(stateDirectory)
+    const db = await openD1(stateDirectory)
     await expect(getPostBySlug(db, 'current-state')).resolves.toEqual(
       expect.objectContaining({
         title: 'Current draft',
@@ -406,28 +279,28 @@ ORDER BY kind, row_key
       }),
     )
 
-    queryD1(stateDirectory, "DELETE FROM articles WHERE post_ref = 1")
+    await queryD1(stateDirectory, "DELETE FROM articles WHERE post_ref = 1")
     await expect(getPostBySlug(db, 'current-state')).resolves.toBeNull()
   })
 
   it('forward-migrates the versioned schema and seed fixture while preserving custom and deleted rows across domain reads', { timeout: 600_000 }, async () => {
     const stateDirectory = createD1State()
-    applyD1File(stateDirectory, join(repoRoot, 'db', 'schema.sql'))
-    applyD1File(stateDirectory, join(repoRoot, 'db', 'seed-template.sql'))
-    queryD1(stateDirectory, `
+    await applyD1File(stateDirectory, join(repoRoot, 'db', 'schema.sql'))
+    await applyD1File(stateDirectory, join(repoRoot, 'db', 'seed-template.sql'))
+    await queryD1(stateDirectory, `
 UPDATE site_settings SET value = 'author-font' WHERE key = 'body_font';
 UPDATE ai_actions SET prompt = '作者 action prompt', updated_at = 111 WHERE action_key = 'improve';
 UPDATE ai_post_generators SET prompt = '作者 summary prompt', temperature = 0, max_tokens = 1, updated_at = 222 WHERE target_key = 'summary';
 DELETE FROM ai_post_generators WHERE target_key = 'cover';
 `)
-    applyLedger(stateDirectory)
-    seedCanonicalArticle(stateDirectory, { postRef: 1, slug: 'current-fixture', title: 'Current fixture', content: 'body', status: 'published' })
-    const db = createWranglerD1Database(stateDirectory)
-    const schemaBefore = queryD1(stateDirectory, `
+    await applyLedger(stateDirectory)
+    await seedCanonicalArticle(stateDirectory, { postRef: 1, slug: 'current-fixture', title: 'Current fixture', content: 'body', status: 'published' })
+    const db = await openD1(stateDirectory)
+    const schemaBefore = await queryD1(stateDirectory, `
 SELECT type, name, sql FROM sqlite_schema
 WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY type, name
 `)
-    const rowsBefore = queryD1(stateDirectory, `
+    const rowsBefore = await queryD1(stateDirectory, `
 SELECT 'setting' AS kind, key AS row_key, value AS row_value FROM site_settings
 UNION ALL SELECT 'action', action_key, json_object('prompt', prompt, 'updated_at', updated_at) FROM ai_actions
 UNION ALL SELECT 'image_action', action_key, json_object('prompt', prompt, 'updated_at', updated_at) FROM ai_image_actions
@@ -446,11 +319,11 @@ ORDER BY kind, row_key
     )
     await expect(getAiPostGeneratorByTarget(db, 'cover')).resolves.toBeNull()
 
-    expect(queryD1(stateDirectory, `
+    expect(await queryD1(stateDirectory, `
 SELECT type, name, sql FROM sqlite_schema
 WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY type, name
 `)).toEqual(schemaBefore)
-    expect(queryD1(stateDirectory, `
+    expect(await queryD1(stateDirectory, `
 SELECT 'setting' AS kind, key AS row_key, value AS row_value FROM site_settings
 UNION ALL SELECT 'action', action_key, json_object('prompt', prompt, 'updated_at', updated_at) FROM ai_actions
 UNION ALL SELECT 'image_action', action_key, json_object('prompt', prompt, 'updated_at', updated_at) FROM ai_image_actions
@@ -462,9 +335,9 @@ ORDER BY kind, row_key
 
   it('backfills generator references only inside explicit first-profile mutations, then keeps reads pure', { timeout: 600_000 }, async () => {
     const stateDirectory = createD1State()
-    applyLedger(stateDirectory)
-    const db = createWranglerD1Database(stateDirectory)
-    expect(queryD1(stateDirectory, `
+    await applyLedger(stateDirectory)
+    const db = await openD1(stateDirectory)
+    expect(await queryD1(stateDirectory, `
 SELECT target_key, text_profile_id, image_profile_id
 FROM ai_post_generators ORDER BY target_key
 `)).toEqual([
@@ -474,7 +347,7 @@ FROM ai_post_generators ORDER BY target_key
       { target_key: 'tags', text_profile_id: null, image_profile_id: null },
     ])
 
-    queryD1(stateDirectory, `
+    await queryD1(stateDirectory, `
 INSERT INTO ai_provider_profiles (name, base_url, model, is_default)
 VALUES ('首次文本配置', 'https://text.example.com/v1', 'text-model', 0);
 INSERT INTO ai_image_provider_profiles (name, base_url, model, is_default)
@@ -483,7 +356,7 @@ VALUES ('首次图像配置', 'https://image.example.com/v1', 'image-model', 0);
     await reconcileTextProfileReferencesAfterMutation(db)
     await reconcileImageProfileReferencesAfterMutation(db)
 
-    const rowsAfterMutation = queryD1(stateDirectory, `
+    const rowsAfterMutation = await queryD1(stateDirectory, `
 SELECT target_key, text_profile_id, image_profile_id, updated_at
 FROM ai_post_generators ORDER BY target_key
 `)
@@ -493,10 +366,10 @@ FROM ai_post_generators ORDER BY target_key
       expect.objectContaining({ target_key: 'summary', text_profile_id: 1, image_profile_id: null }),
       expect.objectContaining({ target_key: 'tags', text_profile_id: 1, image_profile_id: null }),
     ])
-    expect(queryD1(stateDirectory, 'SELECT id, is_default FROM ai_provider_profiles')).toEqual([
+    expect(await queryD1(stateDirectory, 'SELECT id, is_default FROM ai_provider_profiles')).toEqual([
       { id: 1, is_default: 1 },
     ])
-    expect(queryD1(stateDirectory, 'SELECT id, is_default FROM ai_image_provider_profiles')).toEqual([
+    expect(await queryD1(stateDirectory, 'SELECT id, is_default FROM ai_image_provider_profiles')).toEqual([
       { id: 1, is_default: 1 },
     ])
 
@@ -504,7 +377,7 @@ FROM ai_post_generators ORDER BY target_key
     await expect(getAiPostGeneratorByTarget(db, 'cover')).resolves.toEqual(
       expect.objectContaining({ image_profile_id: 1 }),
     )
-    expect(queryD1(stateDirectory, `
+    expect(await queryD1(stateDirectory, `
 SELECT target_key, text_profile_id, image_profile_id, updated_at
 FROM ai_post_generators ORDER BY target_key
 `)).toEqual(rowsAfterMutation)
