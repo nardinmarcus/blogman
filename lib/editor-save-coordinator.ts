@@ -191,6 +191,7 @@ export class EditorSaveCoordinator {
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private retryAttempt = 0
   private inFlight: Promise<boolean> | null = null
+  private performing = false
   private pending = false
   /** Stable operation for the current unconfirmed snapshot (reused on retry/replay). */
   private currentOperation: { operationId: string; snapshotKey: string } | null = null
@@ -352,35 +353,61 @@ export class EditorSaveCoordinator {
     if (target.password !== undefined) this.state.applied.password = target.password
     if (target.isHidden !== undefined) this.state.applied.isHidden = target.isHidden
 
-    const contentSaved = await this.flush()
+    let contentSaved = await this.flush()
+    // A save or status change that started meanwhile lands first: this
+    // command needs the version it produces.
+    while (contentSaved && this.performing && this.inFlight !== null) contentSaved = await this.inFlight
     if (!contentSaved) {
       return { ok: false, error: this.state.conflict !== null ? 'conflict' : 'network' }
     }
 
     if (this.state.applied.status === target.status) return { ok: true, articleId: this.state.articleId ?? undefined }
 
-    const res = await this.opts.transport.publishTemp({
-      articleId: this.state.articleId as number,
-      expectedVersion: this.state.version as number,
-      currentStatus: this.state.applied.status,
-      operationId: this.newOperationId(),
-      status: target.status,
-    })
+    // The status change holds the save pipeline: an autosave that fires
+    // meanwhile waits and then saves on top of the new version, instead of
+    // racing this command on the same expected version.
+    let release!: (drained: boolean) => void
+    this.performing = true
+    this.pending = false
+    this.inFlight = new Promise<boolean>((resolve) => { release = resolve })
+    const resume = (): void => {
+      this.performing = false
+      if (this.pending) void this.run().then(release)
+      else release(this.state.status !== 'conflict' && this.state.status !== 'error')
+    }
+    let res: CommandResult
+    try {
+      res = await this.opts.transport.publishTemp({
+        articleId: this.state.articleId as number,
+        expectedVersion: this.state.version as number,
+        currentStatus: this.state.applied.status,
+        operationId: this.newOperationId(),
+        status: target.status,
+      })
+    } catch (error) {
+      resume()
+      throw error
+    }
     if (res.outcome === 'applied' || res.outcome === 'replayed') {
       this.state.applied.status = target.status
       if (res.publishedAt !== undefined) this.state.applied.publishedAt = res.publishedAt
       this.state.version = res.version
       this.confirmedApplied = { ...this.state.applied }
       this.confirmedVersion = res.version
-      this.setStateSaved()
+      // Input typed during the status change is still unconfirmed.
+      if (this.needsSave()) this.setStateDirty()
+      else this.setStateSaved()
+      resume()
       return { ok: true, articleId: this.state.articleId ?? undefined }
     }
     if (res.outcome === 'conflict') {
       this.enterConflict(res)
+      resume()
       return { ok: false, error: 'conflict' }
     }
     // status-conflict — never auto-resolve.
     this.enterError('文章状态已被其他设备修改，请刷新后重试', this.buildSnapshot(), { retry: false })
+    resume()
     return { ok: false, error: 'status-conflict' }
   }
 
@@ -607,55 +634,59 @@ export class EditorSaveCoordinator {
    * meanwhile sets `pending` and is processed by the loop afterwards. This is
    * what makes a stale success unable to mark new input as saved.
    */
-  private async run(): Promise<boolean> {
-    if (this.state.status === 'conflict') return false
-    if (this.inFlight !== null) {
+  private run(): Promise<boolean> {
+    if (this.state.status === 'conflict') return Promise.resolve(false)
+    // `performing`, not the promise, says whether a pipeline is still running:
+    // one that had nothing to send has already finished by the time it returns.
+    if (this.performing && this.inFlight !== null) {
       this.pending = true
       return this.inFlight
     }
     this.inFlight = this.perform()
-    try {
-      return await this.inFlight
-    } finally {
-      this.inFlight = null
-    }
+    return this.inFlight
   }
 
   private async perform(): Promise<boolean> {
-    for (;;) {
-      if (this.state.status === 'conflict') return false
-      const snapshot = this.buildSnapshot()
+    this.performing = true
+    this.pending = false
+    try {
+      for (;;) {
+        if (this.state.status === 'conflict') return false
+        const snapshot = this.buildSnapshot()
 
-      // Blank session — the kernel would skip it; nothing to confirm.
-      if (isBlank(snapshot)) {
-        this.setStateSaved()
-        return true
-      }
-      if (!this.needsSave()) {
-        this.setStateSaved()
-        return true
-      }
+        // Blank session — the kernel would skip it; nothing to confirm.
+        if (isBlank(snapshot)) {
+          this.setStateSaved()
+          return true
+        }
+        if (!this.needsSave()) {
+          this.setStateSaved()
+          return true
+        }
 
-      // Stable operation id: reuse while the unconfirmed snapshot is unchanged
-      // (response-lost retries replay server-side; never duplicates versions).
-      const snapshotKey = contentKey(snapshot)
-      let operationId: string
-      if (this.currentOperation && this.currentOperation.snapshotKey === snapshotKey) {
-        operationId = this.currentOperation.operationId
-      } else {
-        operationId = this.newOperationId()
-        this.currentOperation = { operationId, snapshotKey }
-      }
+        // Stable operation id: reuse while the unconfirmed snapshot is unchanged
+        // (response-lost retries replay server-side; never duplicates versions).
+        const snapshotKey = contentKey(snapshot)
+        let operationId: string
+        if (this.currentOperation && this.currentOperation.snapshotKey === snapshotKey) {
+          operationId = this.currentOperation.operationId
+        } else {
+          operationId = this.newOperationId()
+          this.currentOperation = { operationId, snapshotKey }
+        }
 
-      this.setStateSaving()
-      this.persistLocalDraftAt(snapshot)
+        this.setStateSaving()
+        this.persistLocalDraftAt(snapshot)
 
-      const ok = await this.execute(snapshot, operationId)
-      if (this.pending) {
-        this.pending = false
-        continue
+        const ok = await this.execute(snapshot, operationId)
+        if (this.pending) {
+          this.pending = false
+          continue
+        }
+        return ok
       }
-      return ok
+    } finally {
+      this.performing = false
     }
   }
 
