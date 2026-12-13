@@ -284,7 +284,8 @@ afterEach(() => {
   }
 })
 
-describe('remote baseline replacement runner', () => {
+// Each test spawns the runner, which spawns a stub wrangler per query; 5 s is too tight on a loaded machine.
+describe('remote baseline replacement runner', { timeout: 30_000 }, () => {
   it.each(['ledger', 'application'].flatMap((query) => (
     invalidCountRows.map(([shape, rows]) => [query, shape, rows] as const)
   )))('fails closed on invalid %s count response: %s', (query, _shape, rows) => {

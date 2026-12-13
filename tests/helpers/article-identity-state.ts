@@ -59,16 +59,17 @@ function runLedger(state: string): void {
   ])
 }
 
-function ledgerSnapshot(): string {
-  const hash = createHash('sha256')
-  const migrations = join(repoRoot, 'db', 'ledger-migrations')
-  for (const name of readdirSync(migrations).sort()) hash.update(name).update(readFileSync(join(migrations, name)))
-  for (const path of [runnerPath, configPath, join(repoRoot, 'node_modules', 'wrangler', 'package.json')]) hash.update(readFileSync(path))
-  const cache = join(repoRoot, 'node_modules', '.cache', 'blogman-ledger-state')
-  const snapshot = join(cache, hash.digest('hex').slice(0, 32))
+/**
+ * A state directory built once per content of `inputs` and reused afterwards.
+ * Test files run in parallel workers: one builds, the others wait for it.
+ */
+export function snapshotState(name: string, inputs: string[], build: (state: string) => void): string {
+  const hash = createHash('sha256').update(name)
+  for (const path of [...inputs, join(repoRoot, 'node_modules', 'wrangler', 'package.json')]) hash.update(path).update(readFileSync(path))
+  const cache = join(repoRoot, 'node_modules', '.cache', 'blogman-d1-states')
+  const snapshot = join(cache, `${name}-${hash.digest('hex').slice(0, 32)}`)
   const building = `${snapshot}.building`
   mkdirSync(cache, { recursive: true })
-  // Test files run in parallel workers: one builds, the others wait for it.
   for (const deadline = Date.now() + 240_000; !existsSync(snapshot);) {
     try {
       mkdirSync(building)
@@ -78,7 +79,7 @@ function ledgerSnapshot(): string {
       continue
     }
     try {
-      runLedger(building)
+      build(building)
       renameSync(building, snapshot)
     } finally {
       rmSync(building, { recursive: true, force: true })
@@ -87,10 +88,31 @@ function ledgerSnapshot(): string {
   return snapshot
 }
 
+/** True until something has written a local D1 into the state. */
+export function isFreshState(state: string): boolean {
+  return !existsSync(join(state, 'v3'))
+}
+
+export function copySnapshot(snapshot: string, state: string): void {
+  cpSync(snapshot, state, { recursive: true })
+}
+
+function ledgerSnapshot(): string {
+  const migrations = join(repoRoot, 'db', 'ledger-migrations')
+  const inputs = [...readdirSync(migrations).sort().map((name) => join(migrations, name)), runnerPath, configPath]
+  return snapshotState('ledger', inputs, runLedger)
+}
+
+/** Synchronous form for suites that drive the runner with spawnSync. */
+export function applyLedgerSync(state: string): void {
+  if (isFreshState(state)) copySnapshot(ledgerSnapshot(), state)
+  else runLedger(state)
+}
+
 /** Migrate a state through the full ledger; a fresh state gets a copy of the cached result of the real runner. */
 export async function applyLedger(state: string): Promise<void> {
   await closeState(state)
-  if (readdirSync(state).length === 0) cpSync(ledgerSnapshot(), state, { recursive: true })
+  if (isFreshState(state)) copySnapshot(ledgerSnapshot(), state)
   else runLedger(state)
 }
 
