@@ -3,52 +3,21 @@ import {
   applyLedger,
   cleanupStates,
   createState,
+  openD1,
   query,
   runD1,
 } from '@/tests/helpers/article-identity-state'
-import type { Database } from '@/lib/repositories/schema'
 import { appendVersion, getByPostRef, latestAppliedFacts, latestVersionAuthority, listVersions } from '@/lib/repositories/articles'
-
-function literal(value: unknown): string {
-  if (value === null || value === undefined) return 'NULL'
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value)
-  return `'${String(value).replaceAll("'", "''")}'`
-}
-
-function createDatabase(state: string): Database {
-  class Statement {
-    constructor(private readonly sql: string, private readonly values: unknown[] = []) {}
-    bind(...values: unknown[]) { return new Statement(this.sql, values) }
-    render() {
-      let index = 0
-      return this.sql.replace(/\?/g, () => literal(this.values[index++]))
-    }
-    async all<T>() {
-      const result = runD1(state, this.render()).at(-1)
-      return { results: (result?.results || []) as T[], success: result?.success ?? true, meta: result?.meta || {} }
-    }
-    async first<T>() { return (await this.all<T>()).results[0] ?? null }
-    async run<T>() { return this.all<T>() }
-  }
-  return {
-    prepare(sql: string) { return new Statement(sql) },
-    async batch(statements: Statement[]) {
-      const results = []
-      for (const s of statements) results.push(await s.run())
-      return results
-    },
-  } as unknown as Database
-}
 
 afterEach(() => cleanupStates())
 
 describe('lib/repositories/articles', () => {
   it('appendVersion is idempotent by operation_id and monotonic by version', { timeout: 300_000 }, async () => {
     const state = createState()
-    applyLedger(state)
-    runD1(state, "INSERT INTO articles (post_ref) VALUES (101)")
-    const db = createDatabase(state)
-    const articleId = query<{ id: number }>(state, 'SELECT id FROM articles WHERE post_ref = 101')[0].id
+    await applyLedger(state)
+    await runD1(state, "INSERT INTO articles (post_ref) VALUES (101)")
+    const db = await openD1(state)
+    const articleId = (await query<{ id: number }>(state, 'SELECT id FROM articles WHERE post_ref = 101'))[0].id
 
     const v1 = await appendVersion(db, articleId, {
       operationId: 'op-a',
@@ -95,9 +64,9 @@ describe('lib/repositories/articles', () => {
 
   it('getByPostRef returns the identity and preserves the not-guessed NULL identity columns', { timeout: 300_000 }, async () => {
     const state = createState()
-    applyLedger(state)
-    runD1(state, "INSERT INTO articles (post_ref) VALUES (7)")
-    const db = createDatabase(state)
+    await applyLedger(state)
+    await runD1(state, "INSERT INTO articles (post_ref) VALUES (7)")
+    const db = await openD1(state)
 
     const ident = await getByPostRef(db, 7)
     expect(ident).not.toBeNull()
@@ -111,12 +80,12 @@ describe('lib/repositories/articles', () => {
 
   it('latestVersionAuthority returns the current version and null for versionless identities', { timeout: 300_000 }, async () => {
     const state = createState()
-    applyLedger(state)
-    runD1(state, "INSERT INTO articles (post_ref) VALUES (11)")
-    runD1(state, "INSERT INTO articles (post_ref) VALUES (12)")
-    const db = createDatabase(state)
-    const versionedId = query<{ id: number }>(state, 'SELECT id FROM articles WHERE post_ref = 11')[0].id
-    const versionlessId = query<{ id: number }>(state, 'SELECT id FROM articles WHERE post_ref = 12')[0].id
+    await applyLedger(state)
+    await runD1(state, "INSERT INTO articles (post_ref) VALUES (11)")
+    await runD1(state, "INSERT INTO articles (post_ref) VALUES (12)")
+    const db = await openD1(state)
+    const versionedId = (await query<{ id: number }>(state, 'SELECT id FROM articles WHERE post_ref = 11'))[0].id
+    const versionlessId = (await query<{ id: number }>(state, 'SELECT id FROM articles WHERE post_ref = 12'))[0].id
 
     // Versionless identity and unknown article both refuse (null — the write paths' 409).
     expect(await latestVersionAuthority(db, versionlessId)).toBeNull()
@@ -139,12 +108,12 @@ describe('lib/repositories/articles', () => {
 
   it('latestAppliedFacts prefers the registry current address and falls back to the snapshot slug', { timeout: 300_000 }, async () => {
     const state = createState()
-    applyLedger(state)
-    runD1(state, "INSERT INTO articles (post_ref) VALUES (21)")
-    runD1(state, "INSERT INTO articles (post_ref) VALUES (22)")
-    const db = createDatabase(state)
-    const registryId = query<{ id: number }>(state, 'SELECT id FROM articles WHERE post_ref = 21')[0].id
-    const fallbackId = query<{ id: number }>(state, 'SELECT id FROM articles WHERE post_ref = 22')[0].id
+    await applyLedger(state)
+    await runD1(state, "INSERT INTO articles (post_ref) VALUES (21)")
+    await runD1(state, "INSERT INTO articles (post_ref) VALUES (22)")
+    const db = await openD1(state)
+    const registryId = (await query<{ id: number }>(state, 'SELECT id FROM articles WHERE post_ref = 21'))[0].id
+    const fallbackId = (await query<{ id: number }>(state, 'SELECT id FROM articles WHERE post_ref = 22'))[0].id
 
     // No version snapshots → null (nothing applied yet).
     expect(await latestAppliedFacts(db, 21)).toBeNull()
@@ -163,7 +132,7 @@ describe('lib/repositories/articles', () => {
     })
 
     // Registry current address wins over the snapshot slug.
-    runD1(state, `INSERT INTO article_slug_addresses (slug, article_id, kind, created_at, updated_at) VALUES ('registry-slug', ${registryId}, 'current', 1, 1)`)
+    await runD1(state, `INSERT INTO article_slug_addresses (slug, article_id, kind, created_at, updated_at) VALUES ('registry-slug', ${registryId}, 'current', 1, 1)`)
     const withRegistry = await latestAppliedFacts(db, 21)
     expect(withRegistry).toEqual({ slug: 'registry-slug', publishedAt: 1_700_000_100 })
 

@@ -55,10 +55,11 @@ function slugifyHeading(text: string) {
   return normalized || 'section'
 }
 
-function uniqueId(base: string, seen: Map<string, number>) {
-  const count = seen.get(base) ?? 0
-  seen.set(base, count + 1)
-  return count === 0 ? base : `${base}-${count + 1}`
+function uniqueId(base: string, seen: Set<string>) {
+  let id = base
+  for (let suffix = 2; seen.has(id); suffix += 1) id = `${base}-${suffix}`
+  seen.add(id)
+  return id
 }
 
 function escapeAttribute(value: string) {
@@ -94,7 +95,7 @@ function buildOutlineTree(items: FlatArticleOutlineItem[]) {
 }
 
 export function buildArticleOutline(html: string): { html: string; items: ArticleOutlineItem[] } {
-  const seenIds = new Map<string, number>()
+  const seenIds = new Set<string>()
   const outlineItems: FlatArticleOutlineItem[] = []
 
   const nextHtml = html.replace(HEADING_RE, (match: string, rawLevel: string, attrs: string, innerHtml: string) => {

@@ -12,6 +12,8 @@
 
 export const LOGIN_FALLBACK_TARGET = '/admin/posts'
 
+const SAME_ORIGIN_PROBE = 'https://same-origin.invalid'
+
 /**
  * Sanitize a redirect target for the post-login hop. Accepts only same-origin
  * absolute paths (so `/editor?edit=hello` is preserved) and rejects
@@ -24,5 +26,11 @@ export function safeRedirectTarget(
   if (!raw) return fallback
   if (!raw.startsWith('/')) return fallback
   if (raw.startsWith('//') || raw.startsWith('/\\')) return fallback
+  // The URL parser drops tabs and newlines, so `/\t/host` also reads as `//host`.
+  try {
+    if (new URL(raw, SAME_ORIGIN_PROBE).origin !== SAME_ORIGIN_PROBE) return fallback
+  } catch {
+    return fallback
+  }
   return raw
 }

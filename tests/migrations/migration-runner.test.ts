@@ -1,12 +1,22 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it as vitestIt, vi } from 'vitest'
 import { decryptApiKey } from '@/lib/ai-provider-profiles'
 import { DEFAULT_GENERATORS, LEGACY_PROMPT_VARIANTS } from '@/lib/ai-post-generator/constants'
+import { applyLedgerSync, copySnapshot, isFreshState, snapshotState } from '@/tests/helpers/article-identity-state'
 import { parseShard, shardTests } from './shard'
+
+// node:sqlite ships with Node 22, but the repo's @types/node (v20) has no types for it.
+const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as {
+  DatabaseSync: new (path: string, options?: { readOnly?: boolean }) => {
+    prepare(sql: string): { all(): Array<Record<string, unknown>> }
+    close(): void
+  }
+}
 
 const it = shardTests(vitestIt, parseShard(process.env.MIGRATION_SHARD))
 const repoRoot = process.cwd()
@@ -99,12 +109,37 @@ function readCommandOutput<T>(result: ReturnType<typeof runMigrationCommand>): T
 }
 
 function queryD1<T>(stateDirectory: string, sql: string): T[] {
+  const rows = readD1<T>(stateDirectory, sql)
+  if (rows && !process.env.MIGRATION_READ_CROSSCHECK) return rows
   const result = runD1Sql(stateDirectory, sql)
   if (result.status !== 0) {
     throw new Error(result.stdout || result.stderr)
   }
   const response = JSON.parse(result.stdout) as Array<{ results: T[] }>
-  return response[0]?.results ?? []
+  const results = response[0]?.results ?? []
+  if (rows) expect(rows).toEqual(results)
+  return results
+}
+
+/**
+ * A single SELECT is read straight from the SQLite file wrangler persists,
+ * which skips a wrangler CLI spawn. Everything that writes, and every
+ * statement whose outcome depends on D1 itself, still goes through wrangler.
+ * MIGRATION_READ_CROSSCHECK=1 runs both and compares the rows.
+ */
+function readD1<T>(stateDirectory: string, sql: string): T[] | null {
+  const statement = sql.trim().replace(/;\s*$/, '')
+  if (!/^(SELECT|WITH)\b/i.test(statement) || statement.includes(';')) return null
+  const directory = join(stateDirectory, 'v3', 'd1', 'miniflare-D1DatabaseObject')
+  if (!existsSync(directory)) return null
+  const files = readdirSync(directory).filter((name) => name.endsWith('.sqlite') && name !== 'metadata.sqlite')
+  if (files.length !== 1) return null
+  const database = new DatabaseSync(join(directory, files[0]), { readOnly: true })
+  try {
+    return database.prepare(statement).all().map((row) => ({ ...row })) as T[]
+  } finally {
+    database.close()
+  }
 }
 
 function runD1Sql(stateDirectory: string, sql: string) {
@@ -147,16 +182,29 @@ function applySqlFile(stateDirectory: string, path: string): void {
   )
 }
 
+/** A fixture built by wrangler once per content of its SQL files, then copied into each fresh state. */
+function applyFixture(stateDirectory: string, name: string, inputs: string[], build: (state: string) => void): void {
+  if (isFreshState(stateDirectory)) copySnapshot(snapshotState(name, inputs, build), stateDirectory)
+  else build(stateDirectory)
+}
+
 function applyCurrentSchemaFixture(stateDirectory: string): void {
-  applySqlFile(stateDirectory, currentSchemaPath)
-  applySqlFile(stateDirectory, seedTemplatePath)
+  applyFixture(stateDirectory, 'current-schema', [currentSchemaPath, seedTemplatePath], (state) => {
+    applySqlFile(state, currentSchemaPath)
+    applySqlFile(state, seedTemplatePath)
+  })
 }
 
 function applyHistoricalAiSchemaFixture(stateDirectory: string): void {
-  applySqlFile(stateDirectory, join(canonicalMigrationsPath, '001_initial_schema.sql'))
-  queryD1(stateDirectory, 'DROP TABLE ai_actions; DROP TABLE ai_provider_profiles;')
-  applySqlFile(stateDirectory, join(historicalMigrationsPath, '002_add_ai_actions.sql'))
-  applySqlFile(stateDirectory, join(historicalMigrationsPath, '004_add_ai_provider_profiles.sql'))
+  const initialSchema = join(canonicalMigrationsPath, '001_initial_schema.sql')
+  const addActions = join(historicalMigrationsPath, '002_add_ai_actions.sql')
+  const addProfiles = join(historicalMigrationsPath, '004_add_ai_provider_profiles.sql')
+  applyFixture(stateDirectory, 'historical-ai-schema', [initialSchema, addActions, addProfiles], (state) => {
+    applySqlFile(state, initialSchema)
+    queryD1(state, 'DROP TABLE ai_actions; DROP TABLE ai_provider_profiles;')
+    applySqlFile(state, addActions)
+    applySqlFile(state, addProfiles)
+  })
 }
 
 function applyCurrentSchemaVariant(
@@ -217,25 +265,15 @@ function expectBaselineRejected(
 }
 
 function snapshotHistoricalTextAiRows(stateDirectory: string) {
-  const result = runD1Sql(stateDirectory, `
-SELECT * FROM ai_actions ORDER BY id;
-SELECT * FROM ai_provider_profiles ORDER BY id;
-SELECT * FROM ai_post_generators ORDER BY id;
-SELECT * FROM site_settings ORDER BY key;
-SELECT * FROM categories ORDER BY id;
-SELECT * FROM posts ORDER BY id;
-SELECT * FROM api_tokens ORDER BY id;
-`)
-  if (result.status !== 0) throw new Error(result.stdout || result.stderr)
-  const response = JSON.parse(result.stdout) as Array<{ results: unknown[] }>
+  const rows = (table: string, order: string) => queryD1(stateDirectory, `SELECT * FROM ${table} ORDER BY ${order}`)
   return {
-    actions: response[0]?.results ?? [],
-    profiles: response[1]?.results ?? [],
-    generators: response[2]?.results ?? [],
-    settings: response[3]?.results ?? [],
-    categories: response[4]?.results ?? [],
-    posts: response[5]?.results ?? [],
-    tokens: response[6]?.results ?? [],
+    actions: rows('ai_actions', 'id'),
+    profiles: rows('ai_provider_profiles', 'id'),
+    generators: rows('ai_post_generators', 'id'),
+    settings: rows('site_settings', 'key'),
+    categories: rows('categories', 'id'),
+    posts: rows('posts', 'id'),
+    tokens: rows('api_tokens', 'id'),
   }
 }
 
@@ -1749,13 +1787,7 @@ FROM ai_post_generators WHERE target_key = 'summary'
 
   it('rejects direct updates and deletes from the immutable migration ledger', { timeout: 300_000 }, () => {
     const stateDirectory = createD1State()
-    const apply = runMigrationCommand(
-      stateDirectory,
-      'apply',
-      '--candidate',
-      'immutable-original',
-    )
-    expect(apply.status).toBe(0)
+    applyLedgerSync(stateDirectory)
     const originalLedger = queryD1(
       stateDirectory,
       'SELECT number, name, checksum, applied_at, candidate_id FROM migration_ledger',
@@ -1781,13 +1813,7 @@ FROM ai_post_generators WHERE target_key = 'summary'
 
   it('rejects INSERT OR REPLACE when recursive delete triggers are disabled', { timeout: 300_000 }, () => {
     const stateDirectory = createD1State()
-    const apply = runMigrationCommand(
-      stateDirectory,
-      'apply',
-      '--candidate',
-      'replace-original',
-    )
-    expect(apply.status).toBe(0)
+    applyLedgerSync(stateDirectory)
     const originalLedger = queryD1(
       stateDirectory,
       'SELECT number, name, checksum, applied_at, candidate_id FROM migration_ledger',
@@ -1877,13 +1903,7 @@ FROM migration_ledger WHERE number = 1;
 
   it('fails plan and status when a ledger guard trigger is missing', { timeout: 300_000 }, () => {
     const stateDirectory = createD1State()
-    const initialApply = runMigrationCommand(
-      stateDirectory,
-      'apply',
-      '--candidate',
-      'missing-guard',
-    )
-    expect(initialApply.status).toBe(0)
+    applyLedgerSync(stateDirectory)
     queryD1(stateDirectory, 'DROP TRIGGER migration_ledger_no_delete')
 
     const plan = runMigrationCommand(stateDirectory, 'plan')
@@ -2105,14 +2125,7 @@ CREATE TABLE migration_ledger (
 
   it('includes conditional preflight and data sidecars in the immutable checksum', { timeout: 300_000 }, () => {
     const stateDirectory = createD1State()
-    const applied = runMigrationCommand(
-      stateDirectory,
-      'apply',
-      '--candidate',
-      'sidecar-checksum-original',
-    )
-    expect(applied.stderr).toBe('')
-    expect(applied.status).toBe(0)
+    applyLedgerSync(stateDirectory)
     const originalLedger = queryD1(
       stateDirectory,
       'SELECT number, name, checksum, applied_at, candidate_id FROM migration_ledger ORDER BY number',
