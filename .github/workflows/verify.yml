@@ -49,8 +49,9 @@ jobs:
   verify-migrations:
     runs-on: ubuntu-latest
     name: verify-migrations (${{ matrix.shard }}/4)
-    # #297 — the file applies the whole ledger through the Wrangler CLI per
-    # test (78 minutes serially); four shards deal the tests round-robin.
+    # #297 — the runner tests drive real migrations through the Wrangler CLI
+    # (one spawn per write, ~10-15 minutes per shard); four shards deal the
+    # tests round-robin.
     timeout-minutes: 45
     strategy:
       fail-fast: false
