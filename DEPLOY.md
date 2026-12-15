@@ -63,8 +63,6 @@ node scripts/migrations.mjs plan --database DB --remote --config wrangler.local.
 node scripts/migrations.mjs verify --database DB --remote --config wrangler.local.toml
 ```
 
-完整迁移接口和前向修复规则见 [`db/MIGRATIONS.md`](db/MIGRATIONS.md)。
-
 ## 本地 Worker 预览
 
 ```bash
@@ -86,7 +84,7 @@ npm run deploy
 
 - 以 `scripts/cf-config.sh` 实际选出的配置为准（优先 `wrangler.local.toml`），再与提供方核对 Worker、账户、域名和资源绑定；不要仅凭文件名判定生产配置。
 - `.github/workflows/verify.yml` 负责验证，不会自动部署。分别记录推送的 commit、CI 结果、实际部署的 commit、Worker version 和流量比例；后续仅文档提交不表示生产代码已重新部署。
-- 上传前用 migration runner 的 `plan` / `verify` 核对账本；数据库变更仍只通过 [迁移接口](db/MIGRATIONS.md)，不以临时 DDL 修补部署。
+- 上传前用 migration runner 的 `plan` / `verify` 核对账本；数据库变更仍只通过 `scripts/migrations.mjs`，不以临时 DDL 修补部署。
 - 对同一候选的构建产物做身份校验，上传前重新读取线上版本以排除并发发布。提供方成功后，还要分别核验实际域名、现有版本 URL 和页面引用的资源；构建成功或首页 200 不能替代所有这些证据。
 - 结果未知时先查询原部署，不重复上传来探测状态；部署、切流、回滚是不同操作。
 

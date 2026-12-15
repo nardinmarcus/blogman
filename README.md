@@ -118,7 +118,7 @@ External publishing tools that all route back to the same blog backend:
 <details>
 <summary>Schema migrations</summary>
 
-D1 schema changes go through a fail-closed, ledger-based migration runner (`scripts/migrations.mjs`) with `plan` / `status` / `verify` / `apply` commands. See [`db/MIGRATIONS.md`](db/MIGRATIONS.md).
+D1 schema changes go through a fail-closed, ledger-based migration runner (`scripts/migrations.mjs`) with `plan` / `status` / `verify` / `apply` commands.
 
 </details>
 
@@ -139,7 +139,6 @@ D1 schema changes go through a fail-closed, ledger-based migration runner (`scri
 ## Docs
 
 - [DEPLOY.md](DEPLOY.md), deployment guide
-- [db/MIGRATIONS.md](db/MIGRATIONS.md), D1 migration runner
 - [ecosystem/README.md](ecosystem/README.md), companion publishing tools
 
 ## License

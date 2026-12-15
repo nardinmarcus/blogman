@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Work lives in GitHub Issues for `nardinmarcus/blogman`; pass `--repo nardinmarcus/blogman` to every `gh` command (this checkout also has an `upstream` remote). Conventions: `docs/agents/issue-tracker.md`.
+Work lives in GitHub Issues for `nardinmarcus/blogman`; pass `--repo nardinmarcus/blogman` to every `gh` command (this checkout also has an `upstream` remote).
 
 ### Verification
 

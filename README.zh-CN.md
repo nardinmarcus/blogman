@@ -118,7 +118,7 @@ npm run deploy
 <details>
 <summary>Schema 迁移</summary>
 
-D1 schema 变更统一走 fail-closed、基于账本的迁移 runner（`scripts/migrations.mjs`），提供 `plan` / `status` / `verify` / `apply` 命令。详见 [`db/MIGRATIONS.md`](db/MIGRATIONS.md)。
+D1 schema 变更统一走 fail-closed、基于账本的迁移 runner（`scripts/migrations.mjs`），提供 `plan` / `status` / `verify` / `apply` 命令。
 
 </details>
 
@@ -139,7 +139,6 @@ D1 schema 变更统一走 fail-closed、基于账本的迁移 runner（`scripts/
 ## 文档
 
 - [DEPLOY.md](DEPLOY.md) —— 部署指南
-- [db/MIGRATIONS.md](db/MIGRATIONS.md) —— D1 迁移 runner
 - [ecosystem/README.md](ecosystem/README.md) —— 配套发布工具
 
 ## 许可证

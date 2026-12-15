@@ -47,3 +47,22 @@ describe('public reads', () => {
     expect(found).toEqual(reviewed)
   })
 })
+
+describe('static assets', () => {
+  // Workers static assets default to `max-age=0, must-revalidate`; only
+  // content-hashed paths may be `immutable`.
+  const rules = readFileSync('public/_headers', 'utf8').split(/\n(?=\S)/).map(block => {
+    const [path, ...headers] = block.trim().split('\n')
+    return { path, cacheControl: headers.find(line => /cache-control:/i.test(line)) ?? '' }
+  })
+
+  it('give every public/ asset directory a cache rule', () => {
+    const directories = readdirSync('public').filter(name => statSync(join('public', name)).isDirectory())
+    const uncached = directories.filter(name => !rules.some(rule => rule.path === `/${name}/*` && /max-age=[1-9]/.test(rule.cacheControl)))
+    expect(uncached).toEqual([])
+  })
+
+  it('mark only hashed Next output immutable', () => {
+    expect(rules.filter(rule => /immutable/.test(rule.cacheControl)).map(rule => rule.path)).toEqual(['/_next/static/*'])
+  })
+})
