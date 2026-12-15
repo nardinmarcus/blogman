@@ -16,6 +16,7 @@
     "worktree:prune": "git worktree prune",
     "cf-typegen": "bash scripts/cf-typegen.sh",
     "cf:init": "bash scripts/cf-init.sh",
+    "migrations:rehearse": "bash scripts/migrations-rehearse.sh",
     "start": "next start",
     "lint": "eslint"
   },

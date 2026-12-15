@@ -11,7 +11,7 @@
 
 ## 它做什么
 
-Blogman 让你拥有一个完全属于自己的博客：在 Notion 风格的编辑器里写作，用 AI 润色、总结、打标签、配插图，从四套首页主题里挑一套直接用，再用细粒度的发布状态控制每篇文章的可见范围。所有东西都跑在 Cloudflare 边缘平台上 —— 没有服务器、数据库、CDN 需要你维护。
+Blogman 让你拥有一个完全属于自己的博客：在 Notion 风格的编辑器里写作，用 AI 润色、总结、打标签、配插图，从内置首页主题里挑一套直接用，再用细粒度的发布状态控制每篇文章的可见范围。所有东西都跑在 Cloudflare 边缘平台上 —— 没有服务器、数据库、CDN 需要你维护。
 
 ## 功能
 
@@ -27,7 +27,7 @@ Blogman 让你拥有一个完全属于自己的博客：在 Notion 风格的编�
 - 图片右键菜单：下载、设为封面、裁剪、作为生图参考
 
 **主题与发布**
-- 4 套首页主题，移动端友好，开箱即用
+- 内置多套首页主题，移动端友好，开箱即用
 - 发布状态：公开、草稿、密码访问、仅链接访问
 - 首次初始化自动生成：导航、分类、字体、AI 模型模板
 
@@ -118,7 +118,7 @@ npm run deploy
 <details>
 <summary>Schema 迁移</summary>
 
-D1 schema 变更统一走 fail-closed、基于账本的迁移 runner（`scripts/migrations.mjs`），提供 `plan` / `status` / `verify` / `apply` 命令。详见 [`db/MIGRATIONS.md`](db/MIGRATIONS.md)。
+D1 schema 变更统一走 fail-closed、基于账本的迁移 runner（`scripts/migrations.mjs`），提供 `plan` / `status` / `verify` / `apply` 命令。
 
 </details>
 
@@ -139,7 +139,6 @@ D1 schema 变更统一走 fail-closed、基于账本的迁移 runner（`scripts/
 ## 文档
 
 - [DEPLOY.md](DEPLOY.md) —— 部署指南
-- [db/MIGRATIONS.md](db/MIGRATIONS.md) —— D1 迁移 runner
 - [ecosystem/README.md](ecosystem/README.md) —— 配套发布工具
 
 ## 许可证
