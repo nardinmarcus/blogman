@@ -25,6 +25,7 @@ import { migrationRequiredResponse } from '@/lib/database-errors'
 import { getSiteUrl } from '@/lib/site-config'
 import { confirmMobilePublish, getMobilePublishConfirmation } from '@/lib/mobile-publish'
 import type { MobilePublishPath } from '@/lib/mobile-publish'
+import { triggerHomepageRebuild } from '@/lib/homepage-rebuild'
 
 export async function GET(req: NextRequest) {
   try {
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
   try {
     const route = await getRouteContextWithDb('数据库未配置')
     if (!route.ok) return route.response
-    const { env, db } = route
+    const { env, db, ctx } = route
 
     const authError = await ensureAuthenticatedRequest(req, db)
     if (authError) return authError
@@ -82,6 +83,8 @@ export async function POST(req: NextRequest) {
         expectedVersion: rawExpected,
         actor: 'mobile-publish',
         siteUrl: (env.NEXT_PUBLIC_SITE_URL?.trim() || getSiteUrl()).replace(/\/+$/, ''),
+        // Runs only after a fresh publish commits (not on replay / already-published).
+        afterCommit: () => triggerHomepageRebuild(env, ctx),
       })
       return jsonOk(result)
     }

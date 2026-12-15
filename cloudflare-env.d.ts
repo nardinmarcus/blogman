@@ -67,4 +67,6 @@ declare interface CloudflareEnv {
   ENABLE_WORKERS_AI?: string
   ENABLE_VECTOR_SEARCH?: string
   ENABLE_CF_IMAGE_PIPELINE?: string
+  HOMEPAGE_DISPATCH_TOKEN?: string
+  HOMEPAGE_DISPATCH_REPO?: string
 }

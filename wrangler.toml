@@ -68,3 +68,4 @@ ENABLE_WORKERS_AI = "true"
 # - AI_API_KEY
 # - CLOUDFLARE_ACCOUNT_ID (optional, for Workers AI model discovery)
 # - CLOUDFLARE_API_TOKEN (optional, for Workers AI model discovery)
+# - HOMEPAGE_DISPATCH_TOKEN (optional, rebuilds the homepage after a publish; see DEPLOY.md)

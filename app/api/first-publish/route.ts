@@ -36,13 +36,14 @@ import {
 import { getSiteUrl } from '@/lib/site-config'
 import { normalizePostSlug, slugLookupCandidates } from '@/lib/post-utils'
 import { getPostBySlug } from '@/lib/db'
+import { triggerHomepageRebuild } from '@/lib/homepage-rebuild'
 
 
 export async function POST(req: NextRequest) {
   try {
     const route = await getRouteContextWithDb('数据库未配置')
     if (!route.ok) return route.response
-    const { env, db } = route
+    const { env, db, ctx } = route
 
     const payload = await parseJsonBody<Record<string, unknown>>(req)
     const action = payload.action
@@ -104,6 +105,7 @@ export async function POST(req: NextRequest) {
         expectedVersion,
         actor,
         siteUrl: (env.NEXT_PUBLIC_SITE_URL?.trim() || getSiteUrl()).replace(/\/+$/, ''),
+        afterCommit: () => triggerHomepageRebuild(env, ctx),
       })
       return jsonOk(result)
     }
