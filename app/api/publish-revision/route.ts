@@ -29,6 +29,7 @@ import {
 } from '@/lib/server/route-helpers'
 import { migrationRequiredResponse } from '@/lib/database-errors'
 import { discardRevision, promoteRevision, readRevisionState, compareRevision, restoreRevisionSnapshot, saveRestorePoint, undoRestoreOperation } from '@/lib/publish-revision'
+import { triggerHomepageRebuild } from '@/lib/homepage-rebuild'
 import { getSiteUrl } from '@/lib/site-config'
 import { slugLookupCandidates } from '@/lib/post-utils'
 import { resolveArticleAddress } from '@/lib/slug-address'
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
   try {
     const route = await getRouteContextWithDb('数据库未配置')
     if (!route.ok) return route.response
-    const { env, db } = route
+    const { env, db, ctx } = route
 
     const authError = await ensureAuthenticatedRequest(req, db)
     if (authError) return authError
@@ -60,6 +61,7 @@ export async function POST(req: NextRequest) {
         articleId,
         actor,
         siteUrl: (env.NEXT_PUBLIC_SITE_URL?.trim() || getSiteUrl()).replace(/\/+$/, ''),
+        afterCommit: () => triggerHomepageRebuild(env, ctx),
       })
       return jsonOk(result)
     }

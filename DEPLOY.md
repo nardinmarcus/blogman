@@ -48,6 +48,14 @@ npx wrangler secret put AI_CONFIG_ENCRYPTION_SECRET -c wrangler.local.toml
 npx wrangler secret put AI_API_KEY -c wrangler.local.toml
 ```
 
+如需发文后立刻重建个人主页（向主页仓库发送 `repository_dispatch: blog-published`）：
+
+```bash
+npx wrangler secret put HOMEPAGE_DISPATCH_TOKEN -c wrangler.local.toml
+```
+
+填一个只对主页仓库有效的 GitHub fine-grained token（Repository permissions → Contents: Read and write）。默认目标仓库是 `nardinmarcus/homepage`，可用 `HOMEPAGE_DISPATCH_REPO`（`owner/name`）改掉。不设这个 secret 时功能关闭。首次发布和已发布文章的修订上线都会触发；撤回、删除不会。
+
 ### 5. 生成类型并部署
 
 ```bash
