@@ -9,16 +9,41 @@ function sources(dir: string): string[] {
   })
 }
 
+const appSources = () => ['app', 'lib'].flatMap(sources).concat('next.config.ts', 'worker.ts')
+
+// Password, hidden and unpublish state must apply on the next request.
+// Define invalidation and access-control semantics before changing any of this.
 describe('public reads', () => {
-  // Password, hidden and unpublish state must apply on the next request.
-  // Define invalidation and access-control semantics before changing this.
   it('are never cached across requests', () => {
     const crossRequestCache = /\bunstable_cache\b|['"]use cache(:[a-z]+)?['"]|\bcacheLife\(|\bcacheTag\(/
-    const offending = ['app', 'lib'].flatMap(sources).flatMap(file =>
+    const offending = appSources().flatMap(file =>
       readFileSync(file, 'utf8').split('\n')
         .map((line, index) => ({ line, at: `${file}:${index + 1}` }))
         .filter(({ line }) => crossRequestCache.test(line))
         .map(({ at }) => at))
     expect(offending).toEqual([])
+  })
+
+  it('keep the OpenNext incremental cache off, so page `revalidate` exports stay inert', () => {
+    // With the default (dummy) cache, production article pages measure `no-store`.
+    expect(readFileSync('open-next.config.ts', 'utf8')).not.toMatch(/incrementalCache|tagCache|queue\s*:/)
+  })
+
+  it('send shared-cache headers only from the reviewed responses', () => {
+    const sharedCache = /s-maxage|stale-while-revalidate|public,\s*max-age=[1-9]|export const revalidate\s*=\s*[1-9]/
+    const reviewed = [
+      'app/[slug]/page.tsx', // revalidate: inert, see above
+      'app/api/images/[...key]/route.ts', // content-addressed R2 keys
+      'app/api/settings/appearance/route.ts', // site-wide theme, 60 s
+      'app/api/settings/font/route.ts', // site-wide font, 60 s
+      'app/api/uploads/route.ts', // R2 object metadata for new image keys
+      'app/category/[slug]/page.tsx', // revalidate: inert, see above
+      'app/feed.xml/route.ts', // public posts only, 1 h
+      'app/page.tsx', // revalidate: inert, see above
+      'lib/ai-image.ts', // R2 object metadata for new image keys
+      'lib/ai-post-generators.ts', // R2 object metadata for new image keys
+    ]
+    const found = appSources().filter(file => sharedCache.test(readFileSync(file, 'utf8'))).sort()
+    expect(found).toEqual(reviewed)
   })
 })

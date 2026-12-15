@@ -11,6 +11,19 @@ cd "${REPO_ROOT}"
 echo "==> using wrangler config: ${CONFIG_PATH}"
 bash "${SCRIPT_DIR}/cf-validate-config.sh" "${CONFIG_PATH}"
 
+# The build inlines NEXT_PUBLIC_SITE_URL from .env.local; the Worker reads the
+# config's value at runtime. A mismatch points RSS, sitemap and canonical URLs
+# at the wrong host.
+site_url_of() { sed -nE 's/^[[:space:]]*NEXT_PUBLIC_SITE_URL[[:space:]]*=[[:space:]]*"?([^"[:space:]]*)"?.*/\1/p' "$1" | tail -n 1; }
+if [[ -f .env.local ]]; then
+  BUILD_SITE_URL="$(site_url_of .env.local)"
+  RUNTIME_SITE_URL="$(site_url_of "${CONFIG_PATH}")"
+  if [[ -n "${BUILD_SITE_URL}" && "${BUILD_SITE_URL%/}" != "${RUNTIME_SITE_URL%/}" ]]; then
+    echo "❌ NEXT_PUBLIC_SITE_URL differs: .env.local has ${BUILD_SITE_URL}, ${CONFIG_PATH} has ${RUNTIME_SITE_URL}" >&2
+    exit 1
+  fi
+fi
+
 rm -rf .next .open-next
 npx opennextjs-cloudflare build
 

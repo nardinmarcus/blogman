@@ -11,7 +11,7 @@
 
 ## What it does
 
-Blogman gives you a complete blog you own end to end: write in a Notion-style editor, let AI polish, summarize, tag, and illustrate your posts, pick one of four homepage themes, and publish with fine-grained visibility controls. Everything runs on Cloudflare's edge platform, no server, database, or CDN to operate.
+Blogman gives you a complete blog you own end to end: write in a Notion-style editor, let AI polish, summarize, tag, and illustrate your posts, pick a built-in homepage theme, and publish with fine-grained visibility controls. Everything runs on Cloudflare's edge platform, no server, database, or CDN to operate.
 
 ## Features
 
@@ -27,7 +27,7 @@ Blogman gives you a complete blog you own end to end: write in a Notion-style ed
 - Image right-click: download, set as cover, crop, reuse as image-gen reference
 
 **Themes & publishing**
-- 4 homepage themes, mobile-friendly, out of the box
+- Built-in homepage themes, mobile-friendly, out of the box
 - Publish states: public, draft, password-protected, link-only
 - First-run initialization: navigation, categories, fonts, AI model templates
 

@@ -94,9 +94,9 @@ npm run deploy
 
 OpenNext 的部署准备会通过 `getPlatformProxy` 读取环境；AI binding 可能因此触发只接受 OAuth 的 remote proxy。此处报未登录，不等于用于 Worker 上传的 API Token 无效。
 
-`npm run deploy` 在构建和迁移之后由 `scripts/open-next-deploy-mode.mjs` 读取 `.open-next/.build/open-next.config.mjs`：default 与 middleware 的 `incrementalCache`、`tagCache` 都为 `dummy`，且 `cloudflare.skewProtection.enabled` 不为 `true` 时，缓存准备和版本映射无事可做，脚本直接用仓库安装的 Wrangler 上传，并设置 `OPEN_NEXT_DEPLOY=true` 防止递归回到 OpenNext deploy。其余情况（包括配置读取失败）走完整的 `opennextjs-cloudflare deploy`，此时需要 OAuth 登录（`npx wrangler login`）。
+未配置 OpenNext 缓存或 skew protection 时，`npm run deploy` 直接用 Wrangler 上传，不经过这个代理（`scripts/open-next-deploy-mode.mjs`）；否则需要 `npx wrangler login`。
 
-上传结果未知时先查询原部署，不重复上传。保留 AI binding 和现有密钥，不为满足代理登录而删除绑定或换凭据。使用已打包的只读快照手动上传时，显式 `--no-bundle`，并将 `--outdir` 指向快照外的可写目录。
+保留 AI binding 和现有密钥，不为满足代理登录而删除绑定或换凭据。使用已打包的只读快照手动上传时，显式 `--no-bundle`，并将 `--outdir` 指向快照外的可写目录。
 
 ## 常见问题
 
@@ -123,9 +123,4 @@ npx wrangler secret put ADMIN_TOKEN_SALT -c wrangler.local.toml
 
 ### RSS / sitemap / canonical 指向错域名
 
-检查：
-
-- `.env.local`
-- `wrangler.local.toml`
-
-两处的 `NEXT_PUBLIC_SITE_URL` 必须一致。
+`.env.local`（构建时）与 `wrangler.local.toml`（运行时）的 `NEXT_PUBLIC_SITE_URL` 不一致；`npm run deploy` 会在构建前拒绝这种情况。
