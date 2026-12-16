@@ -24,20 +24,9 @@ function sources(path: string): string[] {
   return readdirSync(path).flatMap(name => sources(join(path, name))).filter(file => /\.(ts|tsx|mjs)$/.test(file))
 }
 
-// Left behind when scheduling, the today workbench, notifications and AI
-// publish suggestions were retired. Drop them in a guarded migration, then
-// delete them here; do not add new entries.
-const UNREFERENCED = [
-  'activity_notifications',
-  'publish_attempts',
-  'publish_preparations',
-  'publish_schedules',
-  'publish_suggestions',
-  'rollout_control_events',
-  'rollout_controls',
-  'schedule_control_ops',
-  'workbench_controls',
-]
+// retired_table_rows is the archive migration 012 filled with the rows
+// of the tables it dropped. Do not add new entries: retire dead tables instead.
+const UNREFERENCED = ['retired_table_rows']
 
 describe('D1 tables', () => {
   it('are each read or written by application code', () => {
