@@ -78,6 +78,8 @@ function copyCanonicalMigrationSet(directory: string): void {
     '010_align_schedule_and_wechat_tables.preflight.sql',
     '011_retire_unwired_fact_surfaces.sql',
     '011_retire_unwired_fact_surfaces.data.mjs',
+    '012_retire_unreferenced_tables.sql',
+    '012_retire_unreferenced_tables.preflight.sql',
   ]) {
     writeFileSync(
       join(directory, name),
@@ -349,7 +351,66 @@ describe('D1 migration runner', () => {
       { number: 9, candidate_id: 'test-candidate-empty' },
       { number: 10, candidate_id: 'test-candidate-empty' },
       { number: 11, candidate_id: 'test-candidate-empty' },
+      { number: 12, candidate_id: 'test-candidate-empty' },
     ])
+  })
+
+  it('archives the rows of retired tables before dropping them, and refuses unknown columns', { timeout: 300_000 }, () => {
+    const stateDirectory = createD1State()
+    const migrationsDirectory = createMigrationsDirectory(stateDirectory)
+    copyCanonicalMigrationSet(migrationsDirectory)
+    const retired = readdirSync(migrationsDirectory).filter((name) => name.startsWith('012_'))
+    for (const name of retired) rmSync(join(migrationsDirectory, name))
+    const apply = () => runMigrationCommand(
+      stateDirectory, 'apply', '--candidate', 'retire-tables', '--migrations-dir', migrationsDirectory,
+    )
+
+    expect(apply().status).toBe(0)
+    queryD1(stateDirectory, `
+INSERT INTO workbench_controls (key, enabled, updated_at) VALUES ('today', 1, 5);
+INSERT INTO rollout_control_events (
+  operation_id, control_key, control_kind, previous_enabled, desired_enabled,
+  candidate_id, evidence_sha256, evidence_state, actor, reason, occurred_at
+)
+SELECT 'op-1', control_key, control_kind, 0, desired_enabled,
+       candidate_id, evidence_sha256, evidence_state, actor, reason, '2026-01-01T00:00:00.000Z'
+FROM rollout_controls;
+ALTER TABLE workbench_controls ADD COLUMN note TEXT;
+`)
+    for (const name of retired) {
+      writeFileSync(join(migrationsDirectory, name), readFileSync(join(canonicalMigrationsPath, name), 'utf8'))
+    }
+
+    const refused = apply()
+    expect(refused.status).toBe(1)
+    expect(refused.stderr).toContain('workbench_controls columns differ from migration 012')
+    expect(queryD1(stateDirectory, 'SELECT MAX(number) AS number FROM migration_ledger')).toEqual([{ number: 11 }])
+    expect(queryD1(stateDirectory, 'SELECT key FROM workbench_controls')).toEqual([{ key: 'today' }])
+
+    queryD1(stateDirectory, 'ALTER TABLE workbench_controls DROP COLUMN note')
+    const result = apply()
+    expect(result.stderr).toBe('')
+    expect(result.status).toBe(0)
+    const archived = queryD1<{ table_name: string; row_json: string }>(
+      stateDirectory,
+      'SELECT table_name, row_json FROM retired_table_rows ORDER BY id',
+    ).map(({ table_name, row_json }) => ({ table_name, row: JSON.parse(row_json) }))
+    expect(archived).toEqual([
+      {
+        table_name: 'rollout_control_events',
+        row: expect.objectContaining({ id: 1, operation_id: 'op-1', control_key: 'executor:scheduled', occurred_at: '2026-01-01T00:00:00.000Z' }),
+      },
+      {
+        table_name: 'rollout_controls',
+        row: expect.objectContaining({ control_key: 'executor:scheduled', desired_enabled: 0, actor: 'migrations:seed' }),
+      },
+      { table_name: 'workbench_controls', row: { id: 1, key: 'today', enabled: 1, updated_at: 5 } },
+    ])
+    expect(queryD1(stateDirectory, `
+SELECT name FROM sqlite_schema
+WHERE tbl_name IN ('activity_notifications', 'publish_attempts', 'publish_preparations', 'publish_schedules',
+  'publish_suggestions', 'rollout_control_events', 'rollout_controls', 'schedule_control_ops', 'workbench_controls')
+`)).toEqual([])
   })
 
   it('baselines an existing current schema without changing unrelated schema, seed, or data', { timeout: 300_000 }, () => {
@@ -389,6 +450,7 @@ VALUES ('kept', 'Kept', 'body', '<p>body</p>', 'draft');
       expect.objectContaining({ number: 9, action: 'apply' }),
       expect.objectContaining({ number: 10, action: 'apply' }),
       expect.objectContaining({ number: 11, action: 'apply' }),
+      expect.objectContaining({ number: 12, action: 'apply' }),
     ])
 
     const result = runMigrationCommand(
@@ -460,6 +522,7 @@ DROP INDEX idx_posts_slug;
       expect.objectContaining({ number: 9, action: 'apply' }),
       expect.objectContaining({ number: 10, action: 'apply' }),
       expect.objectContaining({ number: 11, action: 'apply' }),
+      expect.objectContaining({ number: 12, action: 'apply' }),
     ])
     expect(queryD1(stateDirectory, "SELECT COUNT(*) AS count FROM sqlite_schema WHERE name LIKE 'migration_ledger%'"))
       .toEqual([{ count: 0 }])
@@ -522,6 +585,7 @@ FROM ai_actions ORDER BY id
       { number: 9, name: '009_retire_posts_projection' },
       { number: 10, name: '010_align_schedule_and_wechat_tables' },
       { number: 11, name: '011_retire_unwired_fact_surfaces' },
+      { number: 12, name: '012_retire_unreferenced_tables' },
     ])
     expect(queryD1(stateDirectory, `
 SELECT action_key, label, description, prompt, temperature, sort_order,
@@ -548,7 +612,7 @@ FROM ai_actions ORDER BY id
     )
     expect(repeated.stderr).toBe('')
     expect(repeated.status).toBe(0)
-    expect(queryD1(stateDirectory, 'SELECT COUNT(*) AS count FROM migration_ledger')).toEqual([{ count: 11 }])
+    expect(queryD1(stateDirectory, 'SELECT COUNT(*) AS count FROM migration_ledger')).toEqual([{ count: 12 }])
   })
 
   it('accepts the repository historical text AI schema after old runtime ensure and preserves author references', { timeout: 300_000 }, () => {
@@ -592,6 +656,7 @@ FROM ai_actions WHERE action_key = 'improve'
       { number: 9, name: '009_retire_posts_projection' },
       { number: 10, name: '010_align_schedule_and_wechat_tables' },
       { number: 11, name: '011_retire_unwired_fact_surfaces' },
+      { number: 12, name: '012_retire_unreferenced_tables' },
     ])
     expect(queryD1(stateDirectory, 'SELECT * FROM ai_provider_profiles ORDER BY id')).toEqual(profilesBefore)
     expect(queryD1(stateDirectory, `
@@ -612,7 +677,7 @@ FROM ai_actions WHERE action_key = 'improve'
     )
     expect(repeated.stderr).toBe('')
     expect(repeated.status).toBe(0)
-    expect(queryD1(stateDirectory, 'SELECT COUNT(*) AS count FROM migration_ledger')).toEqual([{ count: 11 }])
+    expect(queryD1(stateDirectory, 'SELECT COUNT(*) AS count FROM migration_ledger')).toEqual([{ count: 12 }])
     expect(queryD1(stateDirectory, 'SELECT * FROM ai_provider_profiles ORDER BY id')).toEqual(profilesBefore)
   })
 
@@ -899,6 +964,7 @@ BEGIN SELECT 1; END;
       { number: 9, candidate_id: 'mutable-data-baseline' },
       { number: 10, candidate_id: 'mutable-data-baseline' },
       { number: 11, candidate_id: 'mutable-data-baseline' },
+      { number: 12, candidate_id: 'mutable-data-baseline' },
     ])
   })
 
@@ -1040,6 +1106,7 @@ ORDER BY action_key
       { number: 9, name: '009_retire_posts_projection' },
       { number: 10, name: '010_align_schedule_and_wechat_tables' },
       { number: 11, name: '011_retire_unwired_fact_surfaces' },
+      { number: 12, name: '012_retire_unreferenced_tables' },
     ])
   })
 
@@ -1249,6 +1316,7 @@ ORDER BY key
       { number: 9, name: '009_retire_posts_projection' },
       { number: 10, name: '010_align_schedule_and_wechat_tables' },
       { number: 11, name: '011_retire_unwired_fact_surfaces' },
+      { number: 12, name: '012_retire_unreferenced_tables' },
     ])
   })
 
@@ -1406,6 +1474,7 @@ WHERE key = 'ai_provider_config';
       { number: 9 },
       { number: 10 },
       { number: 11 },
+      { number: 12 },
     ])
     expect(queryD1(stateDirectory, 'SELECT COUNT(*) AS count FROM ai_provider_profiles')).toEqual([{ count: 1 }])
 
@@ -1707,6 +1776,7 @@ FROM ai_post_generators WHERE target_key = 'summary'
         { number: 9, name: '009_retire_posts_projection' },
         { number: 10, name: '010_align_schedule_and_wechat_tables' },
         { number: 11, name: '011_retire_unwired_fact_surfaces' },
+        { number: 12, name: '012_retire_unreferenced_tables' },
       ],
     })
     expect(status.status).toBe(0)
@@ -1898,6 +1968,7 @@ FROM migration_ledger WHERE number = 1;
       { number: 9, candidate_id: 'guard-original' },
       { number: 10, candidate_id: 'guard-original' },
       { number: 11, candidate_id: 'guard-original' },
+      { number: 12, candidate_id: 'guard-original' },
     ])
   })
 
