@@ -15,6 +15,13 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
 
+  webpack(config, { isServer }) {
+    // Only browser export handlers call juice. Its Node build pulls in
+    // Cheerio/Undici and tries to compile WASM on the Worker.
+    if (isServer) config.resolve.alias['juice$'] = false
+    return config
+  },
+
   turbopack: {
     root: resolve(process.cwd()),
   },

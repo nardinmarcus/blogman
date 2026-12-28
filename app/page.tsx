@@ -10,8 +10,6 @@ import { rethrowIfDatabaseMigrationRequired } from '@/lib/database-errors'
 const PAGE_SIZE = 25
 const BASE_URL = getSiteUrl()
 
-// Cloudflare Workers 缓存策略
-export const revalidate = 3600 // 1小时缓存
 export const dynamicParams = true
 
 export const metadata = {
@@ -33,6 +31,7 @@ export default async function Home({
   let navLinks: SiteNavLink[] = []
   let categories: SiteCategoryLink[] = []
   let defaultTheme: Theme = DEFAULT_THEME
+  let loaded = false
   try {
     const env = await getAppCloudflareEnv()
     if (env?.DB) {
@@ -40,9 +39,10 @@ export default async function Home({
       let headerData: Awaited<ReturnType<typeof getSiteHeaderData>>
       ;[headerData, posts, totalCount] = await Promise.all([
         getSiteHeaderData(env.DB),
-        listPublicArticles(env.DB, { limit: PAGE_SIZE, offset: (currentPage - 1) * PAGE_SIZE }),
+        listPublicArticles(env.DB, { limit: PAGE_SIZE, offset: (currentPage - 1) * PAGE_SIZE }, 'card'),
         countPublicArticles(env.DB),
       ])
+      loaded = true
       navLinks = headerData.navLinks
       categories = headerData.categories
       defaultTheme = headerData.defaultTheme
@@ -60,6 +60,7 @@ export default async function Home({
   return (
     <>
       <script
+        data-public-page={loaded ? "home" : undefined}
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({

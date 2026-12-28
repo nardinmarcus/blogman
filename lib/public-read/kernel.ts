@@ -15,6 +15,9 @@ import { throwDatabaseMigrationRequired } from '@/lib/database-errors'
 import {
   articleFromCanonicalRow,
   CANONICAL_ROW_COLUMNS,
+  CARD_COLUMNS,
+  FEED_COLUMNS,
+  LATEST_FIELDS,
   CANONICAL_LATEST_JOIN,
   MANAGEMENT,
   discoveryConditions,
@@ -78,7 +81,7 @@ SELECT
   f.article_id, f.version, f.slug AS slug, f.lifecycle,
   f.first_published_at, f.published_at,
   v.snapshot_json,
-  lv.snapshot_json AS latest_snapshot_json,
+  ${LATEST_FIELDS} AS latest_snapshot_json,
   COALESCE(a.post_ref, 0) AS post_ref
 FROM article_slug_addresses reg
 LEFT JOIN article_slug_addresses regcur
@@ -94,7 +97,7 @@ SELECT
   f.article_id, f.version, f.slug, f.lifecycle,
   f.first_published_at, f.published_at,
   v.snapshot_json,
-  lv.snapshot_json,
+  ${LATEST_FIELDS},
   COALESCE(a.post_ref, 0)
 FROM formal_publications f
 JOIN article_versions v ON v.article_id = f.article_id AND v.version = f.version
@@ -201,6 +204,7 @@ export async function resolvePublicArticle(
 export async function listPublicArticles(
   db: Database,
   options: PublicListOptions = {},
+  projection: 'full' | 'card' | 'feed' = 'full',
 ): Promise<PublicArticle[]> {
   const {
     limit = 50,
@@ -219,9 +223,10 @@ export async function listPublicArticles(
   }
 
   const where = conditions.join(' AND ')
+  const columns = projection === 'card' ? CARD_COLUMNS : projection === 'feed' ? FEED_COLUMNS : CANONICAL_ROW_COLUMNS
   const rows = await readCanonicalRows(
     db,
-    `SELECT ${CANONICAL_ROW_COLUMNS}
+    `SELECT ${columns}
      FROM formal_publications f
      JOIN article_versions v ON v.article_id = f.article_id AND v.version = f.version
      ${CANONICAL_LATEST_JOIN}

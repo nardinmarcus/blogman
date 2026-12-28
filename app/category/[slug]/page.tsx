@@ -14,7 +14,6 @@ const PAGE_SIZE = 25
 const BASE_URL = getSiteUrl()
 
 export const dynamicParams = true
-export const revalidate = 3600
 
 function formatDate(ts: number) {
   return new Date(ts * 1000).toLocaleDateString('zh-CN', {
@@ -71,7 +70,7 @@ export default async function CategoryPage({
   if (!category) notFound()
 
   const [posts, totalCount, headerData] = await Promise.all([
-    listPublicArticles(env.DB, { limit: PAGE_SIZE, offset: (currentPage - 1) * PAGE_SIZE, category: category.name }),
+    listPublicArticles(env.DB, { limit: PAGE_SIZE, offset: (currentPage - 1) * PAGE_SIZE, category: category.name }, 'card'),
     countPublicArticles(env.DB, { category: category.name }),
     getSiteHeaderData(env.DB),
   ])
@@ -87,7 +86,7 @@ export default async function CategoryPage({
         activeCategorySlug={slug}
       />
 
-      <main className="page-main flex-1 mx-auto max-w-3xl w-full px-4 sm:px-6 py-10 sm:py-14">
+      <main data-public-page="category" className="page-main flex-1 mx-auto max-w-3xl w-full px-4 sm:px-6 py-10 sm:py-14">
         <div className="mb-8 border-b border-[var(--editor-line)] pb-6">
           <div className="text-xs uppercase tracking-[0.18em] text-[var(--stone-gray)] mb-3">
             分类

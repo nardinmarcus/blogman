@@ -111,12 +111,23 @@ export function postFromAdminRow(row: CanonicalPublicRow): PostWithTags {
 export const LIVE_SLUG = `COALESCE((SELECT slug FROM article_slug_addresses
   WHERE article_id = f.article_id AND kind = 'current'), f.slug)`
 
-/** Internal projection shared by all full-article discovery reads. */
-export const CANONICAL_ROW_COLUMNS = `
+// Only the formal snapshot supplies bodies. Never transfer the latest
+// revision's Markdown, HTML or editor envelope for management fields.
+export const LATEST_FIELDS = "json_object('fields', json_extract(lv.snapshot_json, '$.fields'))"
+
+const IDENTITY_COLUMNS = `
   a.post_ref,
   f.article_id, f.version, ${LIVE_SLUG} AS slug, f.lifecycle, f.first_published_at, f.published_at,
-  v.snapshot_json,
-  lv.snapshot_json AS latest_snapshot_json`
+  ${LATEST_FIELDS} AS latest_snapshot_json`
+
+export const CANONICAL_ROW_COLUMNS = `${IDENTITY_COLUMNS}, v.snapshot_json`
+
+// Keep the same mapper and visibility rules for list/related cards and RSS.
+export const CARD_COLUMNS = `${IDENTITY_COLUMNS},
+  json_object('fields', json_extract(v.snapshot_json, '$.fields')) AS snapshot_json`
+export const FEED_COLUMNS = `${IDENTITY_COLUMNS},
+  json_object('fields', json_extract(v.snapshot_json, '$.fields'),
+              'original_html', json_extract(v.snapshot_json, '$.original_html')) AS snapshot_json`
 
 /** The LATEST version join — management fields read from it (ADR 0007). */
 export const CANONICAL_LATEST_JOIN = `

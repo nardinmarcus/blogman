@@ -33,7 +33,7 @@ export async function GET() {
     if (env?.DB) {
       // RSS reads the CANONICAL public surface (lifecycle published, public,
       // non-hidden) and the frozen version body — not the legacy posts row.
-      const canonical = await listPublicArticles(env.DB, { limit: 50 })
+      const canonical = await listPublicArticles(env.DB, { limit: 50 }, 'feed')
       posts = canonical.map((p) => ({
         slug: p.slug,
         title: p.title,
@@ -78,7 +78,7 @@ ${items}
   return new Response(xml, {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'private, no-store',
     },
   })
 }

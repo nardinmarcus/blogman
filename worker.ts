@@ -3,6 +3,9 @@
 // @ts-ignore -- generated artifact may be absent during clean Next type-checks
 import { default as handler } from './.open-next/worker.js'
 import { consumeBackgroundJobBatch, type BackgroundJob, type BackgroundJobEnv } from './lib/background-jobs'
+import { servePublicPage } from './lib/public-page-cache'
+// Generated alongside the OpenNext worker. Each Next build has its own JS URLs.
+import { lowPriorityFiles } from './.next/build-manifest.json'
 
 interface QueueMessage<T> {
   body: T
@@ -15,7 +18,10 @@ interface QueueBatch<T> {
 }
 
 const customWorker = {
-  fetch: handler.fetch,
+  fetch(request: Request, env: CloudflareEnv, ctx: { waitUntil(promise: Promise<unknown>): void }) {
+    const build = lowPriorityFiles[0]?.split('/')[1]
+    return servePublicPage(request, env, ctx, build, req => handler.fetch(req, env, ctx))
+  },
 
   async queue(batch: QueueBatch<BackgroundJob>, env: BackgroundJobEnv) {
     await consumeBackgroundJobBatch(batch, env)
