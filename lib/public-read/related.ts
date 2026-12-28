@@ -1,6 +1,7 @@
 import type { PostWithTags } from '@/lib/repositories/types'
 import {
   CANONICAL_ROW_COLUMNS,
+  CARD_COLUMNS,
   CANONICAL_LATEST_JOIN,
   postFromCanonicalRow,
   discoveryConditions,
@@ -33,11 +34,10 @@ export async function recallPublicPosts(db: D1Database, slugs: string[]): Promis
 }
 
 /** Recent public articles (exclude one slug), read from canonical facts. */
-export async function recentPublicPosts(db: D1Database, excludeSlug: string, limit: number): Promise<PostWithTags[]> {
-
+export async function recentPublicPosts(db: D1Database, excludeSlug: string, limit: number, cardsOnly = false): Promise<PostWithTags[]> {
   const results = await readCanonicalRows(
     db,
-    `SELECT ${CANONICAL_ROW_COLUMNS}
+    `SELECT ${cardsOnly ? CARD_COLUMNS : CANONICAL_ROW_COLUMNS}
      FROM articles a
      JOIN formal_publications f ON f.article_id = a.id
      JOIN article_versions v ON v.article_id = f.article_id AND v.version = f.version

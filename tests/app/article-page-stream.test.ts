@@ -202,6 +202,27 @@ describe('app/[slug] — real PostPage streaming (#244)', { timeout: 120_000 }, 
       relatedGate.release()
     }
   })
+  it.each([undefined, 'wrong'])('锁定文章不向客户端组件传正文和密码，输入 %s', async (pwd) => {
+    const original = DETAIL_ROW.snapshot_json
+    const snapshot = JSON.parse(original)
+    snapshot.fields.password = 'locked-fixture'
+    DETAIL_ROW.snapshot_json = JSON.stringify(snapshot)
+    try {
+      const { default: PostPage } = await import('@/app/[slug]/page')
+      const element = await PostPage({
+        params: Promise.resolve({ slug: SLUG }),
+        searchParams: Promise.resolve({ pwd }),
+      })
+      // Inspect the props before React renders them away, as RSC serializes them.
+      const props = JSON.stringify(element.props)
+      expect(props).not.toContain('路由正文')
+      expect(props).not.toContain(snapshot.fields.password)
+      if (pwd) expect(props).toContain('密码错误')
+    } finally {
+      DETAIL_ROW.snapshot_json = original
+    }
+  })
+
   it('header 非 migration DB 故障原样传播（不降级为空导航）', async () => {
     relatedGate.reset()
     try {

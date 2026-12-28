@@ -24,8 +24,6 @@ import {
 } from '@/lib/database-errors'
 
 
-// Cloudflare Workers 缓存策略
-export const revalidate = 86400 // 24小时缓存
 export const dynamicParams = true
 
 export async function generateMetadata({
@@ -151,84 +149,24 @@ export default async function PostPage({
 
   const activeCategorySlug = headerData.categories.find((category) => category.name === post.category)?.slug ?? null
 
-  // 密码保护逻辑保持公开路径纯粹，由前台管理员增强层在客户端接管编辑能力
-  let passwordError: string | undefined
-  const needsPassword = Boolean(post.password)
-
-  if (needsPassword) {
-    if (!pwd) {
-      return (
-        <div className="min-h-screen bg-[var(--background)] flex flex-col">
-          <SiteHeader
-            initialTheme={headerData.defaultTheme}
-            navLinks={headerData.navLinks}
-            categories={headerData.categories}
-            activeCategorySlug={activeCategorySlug}
-            stickyOnMobile={false}
-          />
-          <main className="page-main mx-auto w-full max-w-3xl px-4 sm:px-6 flex-1 py-8 sm:py-12">
-            <FrontPostAdminBoundary
-              slug={post.slug}
-              title={post.title}
-              html={post.html}
-              category={post.category}
-              coverImage={post.cover_image}
-              password={post.password}
-              publishedAt={post.published_at}
-              viewCount={post.view_count}
-              content={post.content}
-              articleId={inlineEditorFacts.articleId}
-              version={inlineEditorFacts.version}
-              status={inlineEditorFacts.status}
-              description={inlineEditorFacts.description}
-              tags={inlineEditorFacts.tags}
-              isHidden={inlineEditorFacts.isHidden}
-            >
-              <PasswordPrompt />
-            </FrontPostAdminBoundary>
-          </main>
-          <SiteFooter />
-        </div>
-      )
-    }
-
-    const isValid = await verifyPassword(pwd, post.password!)
-    if (!isValid) {
-      passwordError = '密码错误，请重试'
-      return (
-        <div className="min-h-screen bg-[var(--background)] flex flex-col">
-          <SiteHeader
-            initialTheme={headerData.defaultTheme}
-            navLinks={headerData.navLinks}
-            categories={headerData.categories}
-            activeCategorySlug={activeCategorySlug}
-            stickyOnMobile={false}
-          />
-          <main className="page-main mx-auto w-full max-w-3xl px-4 sm:px-6 flex-1 py-8 sm:py-12">
-            <FrontPostAdminBoundary
-              slug={post.slug}
-              title={post.title}
-              html={post.html}
-              category={post.category}
-              coverImage={post.cover_image}
-              password={post.password}
-              publishedAt={post.published_at}
-              viewCount={post.view_count}
-              content={post.content}
-              articleId={inlineEditorFacts.articleId}
-              version={inlineEditorFacts.version}
-              status={inlineEditorFacts.status}
-              description={inlineEditorFacts.description}
-              tags={inlineEditorFacts.tags}
-              isHidden={inlineEditorFacts.isHidden}
-            >
-              <PasswordPrompt error={passwordError} />
-            </FrontPostAdminBoundary>
-          </main>
-          <SiteFooter />
-        </div>
-      )
-    }
+  // A client component's props are serialized even when it renders only
+  // its children. Never send the editor payload with a locked page.
+  if (post.password && (!pwd || !await verifyPassword(pwd, post.password))) {
+    return (
+      <div className="min-h-screen bg-[var(--background)] flex flex-col">
+        <SiteHeader
+          initialTheme={headerData.defaultTheme}
+          navLinks={headerData.navLinks}
+          categories={headerData.categories}
+          activeCategorySlug={activeCategorySlug}
+          stickyOnMobile={false}
+        />
+        <main className="page-main mx-auto w-full max-w-3xl px-4 sm:px-6 flex-1 py-8 sm:py-12">
+          <PasswordPrompt error={pwd ? '密码错误，请重试' : undefined} />
+        </main>
+        <SiteFooter />
+      </div>
+    )
   }
 
   // 阅读时间估算（中文按 400 字/分钟）
@@ -314,7 +252,7 @@ export default async function PostPage({
               </aside>
             ) : null}
 
-            <article className="article-reading-main">
+            <article data-public-page={searchIndexable ? "article" : undefined} className="article-reading-main">
               <header className="mb-10 sm:mb-12">
                 <h1
                   className="article-display-title text-2xl sm:text-3xl lg:text-4xl font-bold text-[var(--editor-ink)] leading-snug mb-4 sm:mb-5"

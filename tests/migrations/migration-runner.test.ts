@@ -80,6 +80,7 @@ function copyCanonicalMigrationSet(directory: string): void {
     '011_retire_unwired_fact_surfaces.data.mjs',
     '012_retire_unreferenced_tables.sql',
     '012_retire_unreferenced_tables.preflight.sql',
+    '013_public_cache_generation.sql',
   ]) {
     writeFileSync(
       join(directory, name),
@@ -352,6 +353,7 @@ describe('D1 migration runner', () => {
       { number: 10, candidate_id: 'test-candidate-empty' },
       { number: 11, candidate_id: 'test-candidate-empty' },
       { number: 12, candidate_id: 'test-candidate-empty' },
+      { number: 13, candidate_id: 'test-candidate-empty' },
     ])
   })
 
@@ -359,7 +361,7 @@ describe('D1 migration runner', () => {
     const stateDirectory = createD1State()
     const migrationsDirectory = createMigrationsDirectory(stateDirectory)
     copyCanonicalMigrationSet(migrationsDirectory)
-    const retired = readdirSync(migrationsDirectory).filter((name) => name.startsWith('012_'))
+    const retired = readdirSync(migrationsDirectory).filter((name) => name.startsWith('012_') || name.startsWith('013_'))
     for (const name of retired) rmSync(join(migrationsDirectory, name))
     const apply = () => runMigrationCommand(
       stateDirectory, 'apply', '--candidate', 'retire-tables', '--migrations-dir', migrationsDirectory,
@@ -451,6 +453,7 @@ VALUES ('kept', 'Kept', 'body', '<p>body</p>', 'draft');
       expect.objectContaining({ number: 10, action: 'apply' }),
       expect.objectContaining({ number: 11, action: 'apply' }),
       expect.objectContaining({ number: 12, action: 'apply' }),
+      expect.objectContaining({ number: 13, action: 'apply' }),
     ])
 
     const result = runMigrationCommand(
@@ -523,6 +526,7 @@ DROP INDEX idx_posts_slug;
       expect.objectContaining({ number: 10, action: 'apply' }),
       expect.objectContaining({ number: 11, action: 'apply' }),
       expect.objectContaining({ number: 12, action: 'apply' }),
+      expect.objectContaining({ number: 13, action: 'apply' }),
     ])
     expect(queryD1(stateDirectory, "SELECT COUNT(*) AS count FROM sqlite_schema WHERE name LIKE 'migration_ledger%'"))
       .toEqual([{ count: 0 }])
@@ -586,6 +590,7 @@ FROM ai_actions ORDER BY id
       { number: 10, name: '010_align_schedule_and_wechat_tables' },
       { number: 11, name: '011_retire_unwired_fact_surfaces' },
       { number: 12, name: '012_retire_unreferenced_tables' },
+      { number: 13, name: '013_public_cache_generation' },
     ])
     expect(queryD1(stateDirectory, `
 SELECT action_key, label, description, prompt, temperature, sort_order,
@@ -612,7 +617,7 @@ FROM ai_actions ORDER BY id
     )
     expect(repeated.stderr).toBe('')
     expect(repeated.status).toBe(0)
-    expect(queryD1(stateDirectory, 'SELECT COUNT(*) AS count FROM migration_ledger')).toEqual([{ count: 12 }])
+    expect(queryD1(stateDirectory, 'SELECT COUNT(*) AS count FROM migration_ledger')).toEqual([{ count: 13 }])
   })
 
   it('accepts the repository historical text AI schema after old runtime ensure and preserves author references', { timeout: 300_000 }, () => {
@@ -657,6 +662,7 @@ FROM ai_actions WHERE action_key = 'improve'
       { number: 10, name: '010_align_schedule_and_wechat_tables' },
       { number: 11, name: '011_retire_unwired_fact_surfaces' },
       { number: 12, name: '012_retire_unreferenced_tables' },
+      { number: 13, name: '013_public_cache_generation' },
     ])
     expect(queryD1(stateDirectory, 'SELECT * FROM ai_provider_profiles ORDER BY id')).toEqual(profilesBefore)
     expect(queryD1(stateDirectory, `
@@ -677,7 +683,7 @@ FROM ai_actions WHERE action_key = 'improve'
     )
     expect(repeated.stderr).toBe('')
     expect(repeated.status).toBe(0)
-    expect(queryD1(stateDirectory, 'SELECT COUNT(*) AS count FROM migration_ledger')).toEqual([{ count: 12 }])
+    expect(queryD1(stateDirectory, 'SELECT COUNT(*) AS count FROM migration_ledger')).toEqual([{ count: 13 }])
     expect(queryD1(stateDirectory, 'SELECT * FROM ai_provider_profiles ORDER BY id')).toEqual(profilesBefore)
   })
 
@@ -965,6 +971,7 @@ BEGIN SELECT 1; END;
       { number: 10, candidate_id: 'mutable-data-baseline' },
       { number: 11, candidate_id: 'mutable-data-baseline' },
       { number: 12, candidate_id: 'mutable-data-baseline' },
+      { number: 13, candidate_id: 'mutable-data-baseline' },
     ])
   })
 
@@ -1107,6 +1114,7 @@ ORDER BY action_key
       { number: 10, name: '010_align_schedule_and_wechat_tables' },
       { number: 11, name: '011_retire_unwired_fact_surfaces' },
       { number: 12, name: '012_retire_unreferenced_tables' },
+      { number: 13, name: '013_public_cache_generation' },
     ])
   })
 
@@ -1317,6 +1325,7 @@ ORDER BY key
       { number: 10, name: '010_align_schedule_and_wechat_tables' },
       { number: 11, name: '011_retire_unwired_fact_surfaces' },
       { number: 12, name: '012_retire_unreferenced_tables' },
+      { number: 13, name: '013_public_cache_generation' },
     ])
   })
 
@@ -1475,6 +1484,7 @@ WHERE key = 'ai_provider_config';
       { number: 10 },
       { number: 11 },
       { number: 12 },
+      { number: 13 },
     ])
     expect(queryD1(stateDirectory, 'SELECT COUNT(*) AS count FROM ai_provider_profiles')).toEqual([{ count: 1 }])
 
@@ -1777,6 +1787,7 @@ FROM ai_post_generators WHERE target_key = 'summary'
         { number: 10, name: '010_align_schedule_and_wechat_tables' },
         { number: 11, name: '011_retire_unwired_fact_surfaces' },
         { number: 12, name: '012_retire_unreferenced_tables' },
+        { number: 13, name: '013_public_cache_generation' },
       ],
     })
     expect(status.status).toBe(0)
@@ -1969,6 +1980,7 @@ FROM migration_ledger WHERE number = 1;
       { number: 10, candidate_id: 'guard-original' },
       { number: 11, candidate_id: 'guard-original' },
       { number: 12, candidate_id: 'guard-original' },
+      { number: 13, candidate_id: 'guard-original' },
     ])
   })
 

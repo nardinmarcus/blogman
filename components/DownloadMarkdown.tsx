@@ -1,7 +1,6 @@
 'use client'
 
 import { useToast } from '@/components/Toast'
-import { copyAsWechatArticleFormat, downloadArticleAsPdf } from '@/lib/wechat-copy'
 import { Copy, Download, FileDown } from 'lucide-react'
 import TurndownService from 'turndown'
 
@@ -60,8 +59,12 @@ export function DownloadMarkdown({ title, html }: { title: string; html: string 
     URL.revokeObjectURL(url)
   }
 
+  // The export module pulls in a DOM/CSS inliner and a Node HTTP parser.
+  // Keep it out of the Worker render and load it only on an export click.
   const handleCopyWechat = async () => {
+    if (typeof window === 'undefined') return
     try {
+      const { copyAsWechatArticleFormat } = await import('@/lib/wechat-copy')
       await copyAsWechatArticleFormat(title, html)
       toast.success('已复制公众号格式')
     } catch (error) {
@@ -70,7 +73,9 @@ export function DownloadMarkdown({ title, html }: { title: string; html: string 
   }
 
   const handleDownloadPdf = async () => {
+    if (typeof window === 'undefined') return
     try {
+      const { downloadArticleAsPdf } = await import('@/lib/wechat-copy')
       await downloadArticleAsPdf(title, html)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : '导出 PDF 失败')

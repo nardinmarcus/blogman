@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // Sitemap reads the CANONICAL public surface (live, non-hidden, public)
       // with the canonical first-published time as lastModified.
       const [posts, categories] = await Promise.all([
-        listPublicArticles(env.DB, { limit: 1000 }),
+        listPublicArticles(env.DB, { limit: 1000 }, 'card'),
         getPublicCategories(env.DB),
       ])
       for (const post of posts) {

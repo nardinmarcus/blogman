@@ -209,10 +209,10 @@ function scoreCandidate(candidate: PostWithTags, current: PostWithTags, currentT
   return score
 }
 
-async function getRuleBasedRelatedPosts(db: D1Database, current: PostWithTags, limit: number): Promise<PostWithTags[]> {
+async function getRuleBasedRelatedPosts(db: D1Database, current: PostWithTags, limit: number, cardsOnly: boolean): Promise<PostWithTags[]> {
   const query = buildRelatedQuery(current)
   const fromSearch = query ? await searchPublicPosts(db, query, Math.max(limit * 4, 12)) : []
-  const recentPosts = await recentPublicPosts(db, current.slug, Math.max(limit * 12, 48))
+  const recentPosts = await recentPublicPosts(db, current.slug, Math.max(limit * 12, 48), cardsOnly)
 
   const merged = new Map<string, PostWithTags>()
   for (const post of [...fromSearch, ...recentPosts]) {
@@ -271,6 +271,7 @@ export async function getRelatedPosts(
   env: Partial<CloudflareEnv> | null | undefined,
   post: PostWithTags,
   limit = 3,
+  cardsOnly = false,
 ): Promise<RelatedSearchResult> {
   const vectorResults = await tryVectorLookup(db, env, buildPostVectorText(post), post.slug, limit)
   if (vectorResults && vectorResults.length > 0) {
@@ -281,7 +282,7 @@ export async function getRelatedPosts(
     }
   }
 
-  const ruleResults = await getRuleBasedRelatedPosts(db, post, limit)
+  const ruleResults = await getRuleBasedRelatedPosts(db, post, limit, cardsOnly)
   if (ruleResults.length > 0) {
     return {
       strategy: 'fts',

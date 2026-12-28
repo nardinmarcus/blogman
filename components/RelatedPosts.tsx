@@ -26,7 +26,7 @@ const EMPTY = { strategy: 'fts' as const, source: 'rules' as const, results: [] 
 export async function RelatedPosts({ db, env, post, categories }: RelatedPostsProps) {
   if (post.password) return null
 
-  const related = await getRelatedPosts(db, env, post, 3).catch(() => EMPTY)
+  const related = await getRelatedPosts(db, env, post, 3, true).catch(() => EMPTY)
   if (related.results.length === 0) return null
 
   const categorySlugMap = new Map(categories.map((category) => [category.name, category.slug]))
