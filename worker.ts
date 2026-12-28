@@ -20,7 +20,7 @@ interface QueueBatch<T> {
 const customWorker = {
   fetch(request: Request, env: CloudflareEnv, ctx: { waitUntil(promise: Promise<unknown>): void }) {
     const build = lowPriorityFiles[0]?.split('/')[1]
-    return servePublicPage(request, env, ctx, build, req => handler.fetch(req, env, ctx))
+    return servePublicPage(request, env, ctx, build, (req, renderEnv) => handler.fetch(req, renderEnv, ctx))
   },
 
   async queue(batch: QueueBatch<BackgroundJob>, env: BackgroundJobEnv) {

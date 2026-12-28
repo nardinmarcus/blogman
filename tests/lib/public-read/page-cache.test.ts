@@ -34,7 +34,7 @@ function fixture() {
       entries.set((key as Request).url, response)
     }),
   }
-  const render = vi.fn(async (req: Request) => html(req.url === site + '/' ? 'home' : 'article'))
+  const render = vi.fn(async (req: Request, env: CloudflareEnv) => (void env, html(req.url === site + '/' ? 'home' : 'article')))
   async function fetchPage(path: string, init?: RequestInit, build = 'build1', database = db) {
     const tasks: Promise<unknown>[] = []
     const result = await servePublicPage(new Request(new URL(path, site), init),
@@ -163,6 +163,25 @@ describe('Worker public page cache', () => {
     cache.match.mockRejectedValueOnce(Error('cache unavailable'))
     await fetchPage('/')
     expect(render).toHaveBeenCalledTimes(3)
+    expect(cache.put).toHaveBeenCalledTimes(1)
+  })
+
+  it('serves but never stores a page rendered with defaults after a failed read', async () => {
+    const { fetchPage, cache, render } = fixture()
+    // The header and settings readers swallow faults and fall back like this.
+    render.mockImplementationOnce(async (_req, env) => {
+      await env.DB!.prepare('SELECT value FROM missing_table WHERE key = ?').bind('x').first().catch(() => null)
+      return html()
+    })
+    expect((await fetchPage('/')).headers.get('X-Blog-Cache')).toBe('MISS')
+    expect(cache.put).not.toHaveBeenCalled()
+
+    render.mockImplementationOnce(async (_req, env) => {
+      const db = env.DB!
+      const [row] = await db.batch<{ n: number }>([db.prepare('SELECT ? AS n').bind(7)])
+      return html('home', String(row.results[0].n))
+    })
+    expect(await (await fetchPage('/')).text()).toContain('>7<')
     expect(cache.put).toHaveBeenCalledTimes(1)
   })
 

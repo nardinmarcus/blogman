@@ -54,9 +54,44 @@ function deliver(response: Response, status: 'HIT' | 'MISS') {
   return new Response(response.body, { status: response.status, headers })
 }
 
+// Pages survive a failed read by rendering defaults (no navigation, theme or
+// related posts). Report every failure so such a page is served but not kept.
+function watchReads(db: D1Database, onFailure: () => void): D1Database {
+  const originals = new WeakMap<object, D1PreparedStatement>()
+  const observe = <T>(result: T): T => {
+    if (result instanceof Promise) result.catch(onFailure)
+    return result
+  }
+  const watchStatement = (statement: D1PreparedStatement): D1PreparedStatement => {
+    const watched = new Proxy(statement, {
+      get(target, property) {
+        const value = Reflect.get(target, property, target)
+        if (typeof value !== 'function') return value
+        return (...args: unknown[]) => {
+          const result = value.apply(target, args)
+          return property === 'bind' ? watchStatement(result) : observe(result)
+        }
+      },
+    })
+    originals.set(watched, statement)
+    return watched
+  }
+  return new Proxy(db, {
+    get(target, property) {
+      if (property === 'prepare') return (sql: string) => watchStatement(target.prepare(sql))
+      if (property === 'batch') {
+        return (statements: D1PreparedStatement[]) =>
+          observe(target.batch(statements.map(statement => originals.get(statement) ?? statement)))
+      }
+      const value = Reflect.get(target, property, target)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+  })
+}
+
 async function store(
   cache: PageCache, key: Request, response: Response, page: Page,
-  db: D1Database, version: string,
+  db: D1Database, version: string, readFailed: () => boolean,
 ) {
   // Next can stream a redirect, a 404 or an error AFTER committing HTTP 200.
   // Consume the clone off the response path, with a bound on memory per fill.
@@ -75,6 +110,7 @@ async function store(
     text += decoder.decode(value, { stream: true })
   }
   text += decoder.decode()
+  if (readFailed()) return
   if (!text || /NEXT_HTTP_ERROR_FALLBACK|NEXT_REDIRECT|:E\{\\"digest|id="__next_error__"/.test(text)) return
   if (page === 'feed' && (!text.includes('<item>') || !text.includes('</rss>'))) return
   if (page === 'sitemap' && (text.indexOf('<url>') === text.lastIndexOf('<url>') || !text.includes('</urlset>'))) return
@@ -92,12 +128,12 @@ async function store(
 
 export async function servePublicPage(
   request: Request, env: CloudflareEnv, ctx: Context, build: string | undefined,
-  render: (request: Request) => Promise<Response> | Response,
+  render: (request: Request, env: CloudflareEnv) => Promise<Response> | Response,
   openCache: () => Promise<PageCache> = () => caches.open('blogman-public'),
 ): Promise<Response> {
   const page = publicPage(request, env.NEXT_PUBLIC_SITE_URL)
   const db = env.DB
-  if (!page || !db || !build) return render(request)
+  if (!page || !db || !build) return render(request, env)
 
   const url = new URL(request.url)
   const userAgent = request.headers.get('user-agent') ?? ''
@@ -113,9 +149,9 @@ export async function servePublicPage(
       if (hit) return deliver(hit, 'HIT')
     }
   } catch {
-    return render(request)
+    return render(request, env)
   }
-  if (!version || !cache || !key) return render(request)
+  if (!version || !cache || !key) return render(request, env)
 
   // Only the user agent participates in rendering. Never forward cookies,
   // arbitrary host overrides, middleware rewrites or flight headers.
@@ -123,7 +159,8 @@ export async function servePublicPage(
     headers: { accept: '*/*', 'user-agent': userAgent },
     signal: request.signal,
   })
-  const response = await render(anonymous)
+  let failed = false
+  const response = await render(anonymous, { ...env, DB: watchReads(db, () => { failed = true }) })
   const type = response.headers.get('content-type')?.split(';')[0]
   const expected = page === 'robots' ? 'text/plain'
     : page === 'feed' || page === 'sitemap' ? 'application/xml' : 'text/html'
@@ -131,6 +168,6 @@ export async function servePublicPage(
       ['set-cookie', 'content-encoding', 'content-range', 'location'].some(h => response.headers.has(h))) {
     return response
   }
-  ctx.waitUntil(store(cache, key, response.clone(), page, db, version).catch(() => undefined))
+  ctx.waitUntil(store(cache, key, response.clone(), page, db, version, () => failed).catch(() => undefined))
   return deliver(response, 'MISS')
 }
